@@ -1,0 +1,262 @@
+# CLAUDE.md — Staj Yönetim Sistemi
+
+Bu dosya, bu repoda çalışan Claude Code için proje bağlamı ve çalışma kurallarını içerir.
+
+## Proje
+
+Balıkesir Üniversitesi Bilgisayar Mühendisliği, **İleri İnternet Programlama** dönem projesi.
+
+Staj sürecini başvurudan danışmana aktarıma kadar tek bir web uygulamasında toplayan sistem:
+- **Staj Bilgi Merkezi:** stajla ilgili tüm bilgi, evrak ve 17 adımlık süreç tek sayfada
+- Staj başvurusu ve **yapay zekâ ile EK-1 evrak denetimi**
+- Komisyon onayı ve staj bürosuna toplu e-posta (tek Excel eki)
+- Staj defteri yükleme, yapay zekâ özeti, sicil fişi arşivi
+- Danışmana aktarım
+- Staj soru-cevap chatbot'u
+- Bildirimler ve durum takibi
+
+## Kaynak belgeler (öncelik sırasıyla)
+
+1. `docs/denetim_kurallari.md` (veya `.html`): **EK-1 denetim kuralları, staj komisyonunun resmî listesi.** Evrak denetimiyle ilgili her konuda tek doğru kaynak budur. Diğer belgelerle çeliştiğinde bu kazanır.
+2. `docs/GEREKSINIMLER.md`: sistem gereksinimleri (GR-xx, FO-xx). Bir özelliği geliştirmeden önce ilgili numarayı oku ve commit mesajında belirt.
+
+Denetim kurallarında yazmayan bir şeyi kural gibi uygulama. Emin değilsen sor.
+
+## Teknoloji yığını
+
+İki parçalı yapı: **web uygulaması (TypeScript)** + **denetim servisi (Python)**.
+
+| Parça | Teknoloji |
+|---|---|
+| Web (arayüz + backend) | Next.js (App Router), TypeScript, React, Tailwind CSS |
+| Veritabanı | PostgreSQL, ORM: Prisma |
+| Giriş | Auth.js (e-posta + şifre, bkz. "Giriş") |
+| Dosya depolama | Nesne depolama (S3 uyumlu); yerelde disk |
+| E-posta | Nodemailer (SMTP); geliştirmede Mailpit |
+| Telegram | Telegram Bot API |
+| Denetim servisi | Python, FastAPI; PDF işleme (ör. PyMuPDF), algısal hash |
+| Görsel dil modeli | Yayında ve varsayılan: **Gemini Flash** (Google AI Studio, ücretsiz katman). İkinci sağlayıcı: Ollama ile yerel model |
+
+- Web uygulaması veritabanının **tek sahibidir**. Denetim servisi veritabanına yazmaz; PDF alır, madde listesini JSON olarak döndürür.
+- Servisler arası istekler paylaşılan bir gizli anahtarla (`DENETIM_API_KEY`) doğrulanır.
+- Yukarıdakiler dışında bağımlılık eklemeden önce sor.
+
+## Klasör yapısı
+
+```
+apps/web/                     Next.js uygulaması (TypeScript)
+services/denetim/             FastAPI denetim servisi (Python)
+  denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
+  denetim/takvim/             iş günü hesabı
+  denetim/model/              VisionProvider ve sağlayıcılar (gemini, ollama)
+  denetim/pdf/                PDF yapı incelemesi
+  tests/
+docs/                         kurallar, gereksinimler, kararlar, raporlar
+test-data/ek1/                SAHTE EK-1 belgeleri (PDF)
+test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanlış
+```
+
+## Yayın (deploy)
+
+Site yayınlanacak; hoca canlı adres üzerinden inceleyecek.
+- Web: Vercel. Veritabanı ve dosya depolama: ücretsiz katmanı olan bir yönetilen PostgreSQL ve S3 uyumlu depolama.
+- Denetim servisi: Docker ile paketlenir; Python barındırabilen bir platformda çalışır.
+- **Yayındaki sürüm yalnızca sahte belgelerle çalışır** ve Gemini Flash kullanır. Yerel model (Ollama) karşılaştırma deneylerinde kullanılır.
+- Ortam değişkenleri: `.env.example` her iki parça için güncel tutulur.
+
+## Giriş
+
+- Öğrenci kendi kaydını yapar; yalnızca `@ogr.balikesir.edu.tr` uzantılı e-posta kabul edilir ve e-posta doğrulaması yapılır.
+- Komisyon ve danışman hesaplarını admin (komisyon) oluşturur; kendi kendine kayıt yoktur.
+- **Danışman–öğrenci eşleşmesi:** öğrenci kayıtta (ve sonra profilinde) danışmanını, komisyonun oluşturduğu danışman listesinden seçer. Danışman seçilmeden başvuru yapılamaz. Komisyon bir öğrencinin danışmanını değiştirebilir; değişiklik loglanır.
+- Danışman paneli yalnızca kendi öğrencilerinin `TRANSFERRED` ve `GRADE_PENDING` durumundaki stajlarını gösterir (ad, numara, başlangıç–bitiş, firma). Danışman "not girildi" diye işaretleyebilir.
+- Bir staj danışmana aktarıldığında **danışmana da bildirim gider** (site içi + e-posta).
+- **Demo hesapları:** giriş sayfasında "öğrenci / komisyon / danışman olarak dene" seçenekleri. Bunlar sahte verilerle dolu bir demo ortamına bağlanır ve yalnızca `DEMO_MODE=true` iken görünür.
+
+## Roller
+
+| Rol | Yetki |
+|---|---|
+| `student` | Kendi başvurusu, evrakları, defteri, bildirimleri, chatbot |
+| `commission` | Tüm başvurular, onay/red, toplu gönderim, arşiv, chatbot denetimi, içerik ve ayarlar |
+| `advisor` | Yalnızca kendi öğrencilerinin aktarılmış stajları |
+
+Staj bürosu sisteme girmez; yalnızca e-posta alır. Yetki kontrolü her endpoint'te sunucu tarafında yapılır.
+
+## Durum akışı
+
+Staj kaydının durumu tek bir enum'da tutulur. Yeni durum eklemeden önce sor.
+
+```
+DRAFT → AI_CHECK → COMMISSION_REVIEW → SENT_TO_OFFICE → SGK_CHECK → IN_INTERNSHIP
+      → LOGBOOK_PENDING → LOGBOOK_REVIEW → RECORD_PENDING → APPROVED → TRANSFERRED → GRADE_PENDING
+
+AI_CHECK (yanlış madde var) ─┐
+COMMISSION_REVIEW (red) ─────┴→ NEEDS_FIX → DRAFT
+LOGBOOK_REVIEW (sayfa reddi) → LOGBOOK_PENDING
+```
+
+- Her durum değişikliği `status_history` tablosuna yazılır ve bildirim üretir.
+- Yurt dışı stajda `SGK_CHECK` atlanır.
+
+## Belge denetimi (EK-1)
+
+### Kapsam
+- Şimdilik yalnızca **EK-1 Zorunlu Yaz Stajı Kabul Formu (KDYS.FR.0296)**.
+- EK-1A (dönem içi) için kural seti henüz yok. Madde 0 belgeyi EK-1A olarak tanırsa sistem onu "kural seti tanımlı değil, komisyon elle inceler" olarak işaretler; reddetmez.
+
+### Karar biçimi
+- Her madde için sonuç **yalnızca `dogru` ya da `yanlis`**. Her sonuçla birlikte bir **gerekçe** yazılır.
+- Çıktı yapılandırılmış JSON:
+  ```json
+  { "madde": 19, "sonuc": "yanlis", "gerekce": "Kaşe çevresinde düz renkli dikdörtgen zemin var; PDF içinde ayrı resim olarak eklenmiş.", "okunan_deger": null, "karar_turu": "model_pdf" }
+  ```
+- Bir belgede tek bir `yanlis` madde varsa başvuru `NEEDS_FIX` olur ve öğrenciye **hangi madde, neden** gösterilir.
+- Öğrenci bir maddeye itiraz edebilir (GR-16); itirazlı başvuru komisyona işaretli gider.
+
+### Üç karar türü (mimarinin temeli)
+
+| Tür | Kod | Nasıl çalışır |
+|---|---|---|
+| Kuralla karar | `kural` | Model **yalnızca alandaki değeri okur** (ör. TC numarasını metin olarak çıkarır). Doğru/yanlış kararını **kod** verir. Bu doğrulayıcılar saf fonksiyondur ve birim testi yazılır. |
+| Modelle karar | `model` | Görsel dil modeli belgeye bakıp mantıksal değerlendirmeyle karar verir. |
+| Model ve PDF incelemesi | `model_pdf` | Model kararına ek olarak PDF'in iç yapısı incelenir (gömülü resimler, çözünürlük, başka belgelerde aynı görüntünün tekrarı). |
+
+Akış: `PDF → (1) alan çıkarımı: model, alan başına ham değer → (2) kural doğrulayıcıları: kod → (3) model kararları → (4) PDF yapı incelemesi → madde listesi`.
+
+**Kural türündeki maddelerde modelden doğru/yanlış kararı isteme.** Model okur, kod karar verir.
+
+### Aktif maddeler
+
+| No | Konu | Tür |
+|---|---|---|
+| 0 | Belge EK-1 yaz stajı formu mu | model |
+| 1 | Öğrenci numarası (`YYYY13709NNN`, yıl 2015…bu yıl) | kural |
+| 2 | Öğrenci ad soyad | kural |
+| 3 | TC kimlik numarası (algoritma; 99 ile başlıyorsa uyruk) | kural |
+| 4 | Öğrenci e-posta ve telefonu (telefon yalnızca cep) | kural |
+| 5 | Firma adı | kural |
+| 6 | Faaliyet alanı (yalnızca doluluk) | kural |
+| 7 | Firma telefonu | kural |
+| 8 | Firma e-postası | kural |
+| 9 | Çalışan sayısı | model |
+| 10 | Mühendis sayısı **ve alanı** | model |
+| 11 | Yurt dışı stajı (E/H) | kural |
+| 12 | Başlama ve bitiş tarihleri | kural |
+| 13 | Cumartesi çalışma (E/H) | kural |
+| 14 | Ücret (E/H) | kural |
+| 15 | Yetkili ad soyad (unvan ve "H." kısaltması kabul) | kural |
+| 16 | Yetkili görev unvanı | kural |
+| 17 | Yetkili e-postası | kural |
+| 18 | Yetkili telefonu (firma no varsa dahili kabul) | kural |
+| 19 | Kaşe: var, ıslak, resim olarak yapıştırılmamış | model_pdf |
+| 20 | Yetkili imzası: var, ıslak, yapıştırılmamış | model_pdf |
+| 21 | Onay tarihi ve teslim (yükleme ≥ 20 gün önce) | kural |
+| 22 | Öğrenci imzası: var, ıslak, yapıştırılmamış | model_pdf |
+| 25 | Form başlık kutusu (iki geçerli sürümden biri) | model |
+| 26 | Staj tarihleri uygun mu (tam 20 iş günü, takvim) | kural |
+
+Madde 23 ve 24 **kaldırıldı**; uygulama. Numaralar korunur (23, 24 boşluk olarak kalır), yeniden numaralandırma yapma.
+
+Maddeler veritabanında tutulur (no, başlık, tür, aktif mi, kural seti sürümü). Her denetim sonucu hangi kural seti sürümüyle üretildiğini kaydeder.
+
+### Ortak tanımlar (doğrulayıcılar bunları paylaşır)
+
+Her biri tek bir yardımcı fonksiyon olarak yazılır; maddeler bunları çağırır.
+
+- **Boş değer:** hiçbir şey yazılmamış ya da yalnızca `-`, `—`, `yok`.
+- **E/H alanı:** `E`, `H`, `Evet`, `Hayır` doğru; boş yanlış.
+- **Tarih:** gün-ay-yıl sırası; ayraç `.` `/` `-`; ay yazıyla da olabilir (`3 Ağustos 2026`); takvimde gerçekten var olmalı.
+- **E-posta:** tek `@`, öncesi boş değil, alan adında en az bir nokta, boşluk yok.
+- **Telefon:** boşluk/tire/parantez ve baştaki `+90`/`90`/`0` atılır; kalan 10 hane ve 2, 3, 4, 5 ya da 850 ile başlar; ya da 444 ile başlayan 7 hane.
+- **Kaşe istisnası:** ilgili bölüme kaşe basılmışsa ve kaşede o bilgi yazıyorsa alan boş kalabilir; alan doluysa değer yine kurala uymalı.
+- **Islak:** mürekkep koyuluğu ve çizgi kalınlığı değişken, kenarlar hafif dağınık, matbu yazıyla üst üste biner.
+- **Resim olarak yapıştırılmamış:** çevresinde düz renkli dikdörtgen zemin yok; kenarları keskin değil, çözünürlüğü belgenin geri kalanıyla aynı; PDF içinde ayrı resim olarak eklenmemiş; aynı görüntü başka belgelerde birebir tekrar etmiyor.
+
+### Madde 26: iş günü hesabı
+- "Gün Sayısı" alanında 20 yazmalı ve tarihler arasındaki iş günü **tam 20** olmalı (eksik de fazla da yanlış).
+- Pazar sayılmaz. Cumartesi, madde 13 `E`/`Evet` ise sayılır.
+- Resmî ve dinî bayramlar sayılmaz. 28 Ekim yarım gün.
+- Staj bahar bütünleme sınavları bittikten sonra başlar, sonraki güz yarıyılı başlamadan biter.
+- Tatiller ve akademik takvim **kodda sabit yazılmaz**; `academic_calendar` ve `holidays` tablolarından okunur. İlk veri, denetim kuralları belgesindeki akademik takvim bölümünden seed edilir.
+
+### Madde 21: teslim zamanı
+- Belgenin **yükleme zaman damgası** her yüklemede saklanır; bu madde onu kullanır.
+- Onay tarihi yükleme tarihinden sonra olamaz; yükleme staj başlangıcından **en az 20 gün** önce olmalı.
+
+### Madde 19, 20, 22: PDF yapı incelemesi
+- PDF içindeki gömülü resimler çıkarılır; imza/kaşe kutusu bölgesine düşen ayrı bir resim varsa işaretlenir.
+- Kaşe ve imza görüntülerinin algısal özeti (perceptual hash) saklanır; başka bir belgede birebir aynısı varsa yapıştırma şüphesi olarak işaretlenir.
+- Bu özetler kişisel veri sayılır; yalnızca karşılaştırma için tutulur.
+
+### Model
+- Varsayılan sağlayıcı: **Gemini Flash** (Google AI Studio ücretsiz katmanı). Model adı `.env` içinde (`GEMINI_MODEL`); kodda sabit yazılmaz.
+- Tüm model çağrıları tek bir sağlayıcı arayüzünden geçer (ör. `VisionProvider.extract_fields()`, `judge()`). Sağlayıcı `.env` ile seçilir (`VISION_PROVIDER=gemini|ollama`). Kodun başka yerinde doğrudan model SDK'sı çağrılmaz.
+- Ücretsiz katmanda gönderilen veriler sağlayıcı tarafından ürün geliştirmede kullanılabilir. Bu yüzden projede **yalnızca sahte belgeler** kullanılır; gerçek bir öğrencinin belgesi asla gönderilmez.
+- Gerçek kullanımda hedef mimari yerel modeldir (komisyonun sistemiyle aynı: veriler kurum dışına çıkmaz). Bu nedenle `ollama` sağlayıcısı da çalışır halde tutulur.
+- Ücretsiz katmanın istek sınırları vardır: istekler sıraya alınır, 429 hatasında bekleyip yeniden denenir, kota dolarsa öğrenciye "denetim sırada" durumu gösterilir.
+- Değerlendirme komutu aynı test setini iki sağlayıcıyla da çalıştırıp karşılaştırma tablosu üretebilmeli.
+
+### Değerlendirme
+- `test-data/ek1/etiketler.csv`: her satır `belge, madde, beklenen (dogru/yanlis)`.
+- Bir değerlendirme komutu tüm test belgelerini denetler ve **madde bazında** doğruluk, yanlış pozitif ve yanlış negatif sayılarını raporlar. Sonuçlar `docs/raporlar/` altına yazılır.
+- Etiketi olmayan madde değerlendirme dışında kalır (komisyonun uzlaşmadığı maddelerin dışarıda bırakılmasıyla aynı mantık).
+
+## Bildirimler
+
+Kanallar: **site içi** (her zaman açık), **e-posta**, **Telegram**. WhatsApp yapılmayacak.
+
+- Durum değişikliği bir **olay** üretir; bildirim kodu durum değiştiren kodun içine yazılmaz.
+- Bir bildirim servisi olaya göre şablonu seçer ve öğrencinin açtığı kanallara gönderir. Her kanal ayrı bir adaptördür (`InAppChannel`, `EmailChannel`, `TelegramChannel`).
+- Gönderim arka planda yapılır; bir kanal hata verirse diğerleri etkilenmez ve hata loglanır.
+- Telegram bağlama: öğrenci profilinde "Telegram'ı bağla" → bota tek kullanımlık kodlu bağlantı (`t.me/<bot>?start=<kod>`) → bot gelen `chat_id`'yi hesaba bağlar. Kod 15 dakikada geçersiz olur.
+- Öğrenci profilinden e-posta ve Telegram'ı açıp kapatabilir.
+- Danışman ve komisyon da bildirim alır (site içi + e-posta): danışmana "yeni staj aktarıldı", komisyona "yeni başvuru / itirazlı başvuru / chatbot cevaplayamadı".
+- Öğrenci bildirim olayları: başvuru alındı, denetim sonucu (yanlış maddeler ve gerekçeleriyle), komisyon onayı/reddi, staj bürosuna gönderildi, SGK hatırlatması (stajdan 3 gün önce), defter bekleniyor, sayfa reddi, staj onaylandı, danışmana aktarıldı, chatbot sorusu cevaplandı.
+
+## KVKK ve güvenlik
+
+- **Gerçek öğrenci verisi kullanma ve commit etme.** `test-data/` içindeki her şey sahtedir.
+- Belge yüklemeden önce açık rıza alınır; rıza kaydı (metin sürümü, tarih) saklanır.
+- API anahtarları ve şifreler yalnızca `.env` içinde; `.env` commit edilmez, `.env.example` güncel tutulur.
+- Öğrenci yalnızca kendi dosyalarına erişir; dosya URL'leri tahmin edilemez olmalı.
+- Belge görüntüleme ve onay/red işlemleri loglanır.
+
+## Diğer kurallar
+
+Kurallar ayarlar tablosundan okunur, kodda sabit yazılmaz.
+- Yaz başvurusu 1 Haziran–15 Temmuz; dönem içi her ayın 10'una kadar (10'u dahil).
+- Yaz stajı 20 iş günü (madde 26).
+- Başvuru staj başlangıcından en az 20 gün önce (madde 21; formdaki ifade esas alınır).
+
+## Arayüz
+
+- Arayüz dili Türkçe. Kod, değişken ve tablo adları İngilizce; madde numaraları kuralların numaralarıyla aynı.
+- Mobil uyumlu.
+- Hata mesajı öğrenciye maddeyi ve gerekçeyi söyler: "Madde 7, firma telefonu: 612 1400 kısa numara; 10 haneli numara yazılmalı."
+
+## Çalışma şekli
+
+- **Her adımdan sonra commit ve push.**
+- Commit mesajı Türkçe ve numaralı: `M26: iş günü hesaplayıcı` veya `GR-23: staj bürosuna toplu e-posta`.
+- Büyük bir değişiklikten önce planı yaz ve onay bekle.
+- Her aşamanın sonunda `docs/raporlar/` altına kısa rapor: ne yapıldı, hangi maddeler/gereksinimler karşılandı, ne kaldı.
+- Yeni bağımlılık eklemeden önce sor.
+- Kural doğrulayıcılarının her biri için, kural belgesindeki doğru/yanlış örnekleriyle birim testi yaz (ör. `202313709045` doğru, `201213709045` yanlış).
+
+## Geliştirme sırası (MVP)
+
+1. Repo iskeleti: `apps/web` ve `services/denetim` çalışır halde, boş bir sayfa Vercel'de yayında (yayın erkenden test edilir)
+2. Kural doğrulayıcıları ve ortak tanımlar (saf fonksiyonlar + birim testleri; model gerekmez)
+3. Akademik takvim ve tatil verisi, iş günü hesaplayıcı (madde 26)
+4. Sahte EK-1 test seti ve `etiketler.csv`
+5. Alan çıkarımı (görsel dil modeli) ve değerlendirme komutu
+6. Model ve PDF maddeleri (0, 9, 10, 19, 20, 22, 25)
+7. Veritabanı şeması, roller, giriş, demo hesapları
+8. Staj Bilgi Merkezi
+9. Başvuru ve denetim entegrasyonu
+10. Bildirimler: site içi + e-posta, ardından Telegram
+11. Komisyon paneli ve toplu e-posta
+12. Defter, sicil fişi, danışmana aktarım
+13. Chatbot
+14. Durum çizelgesi ve son yayın
