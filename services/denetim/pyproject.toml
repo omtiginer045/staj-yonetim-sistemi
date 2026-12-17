@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "denetim"
+version = "0.1.0"
+description = "Staj Yönetim Sistemi EK-1 belge denetim servisi"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168,<0.169",
+    "uvicorn[standard]>=0.58,<0.59",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2,<10",
+    "httpx2>=2.18,<3",
+]
+
+[tool.setuptools.packages.find]
+include = ["denetim*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

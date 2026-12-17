@@ -19,7 +19,39 @@ test-data/ek1/                SAHTE EK-1 belgeleri (PDF)
 test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanlış
 ```
 
-**Kurulum ve çalıştırma:** iskelet kurulunca eklenecek.
+## Kurulum ve çalıştırma
+
+Gerekenler: Node.js 22, Python 3.12, Docker (isteğe bağlı). Komutlar Windows PowerShell içindir.
+
+**Web uygulaması** (http://localhost:3000):
+
+```powershell
+cd apps/web
+npm install
+copy .env.example .env.local
+npm run dev
+```
+
+**Denetim servisi** (http://localhost:8000/health):
+
+```powershell
+cd services/denetim
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+copy .env.example .env
+pytest
+uvicorn denetim.main:app --reload --env-file .env
+```
+
+**Denetim servisi Docker ile:**
+
+```powershell
+docker build -t staj-denetim services/denetim
+docker run --rm -p 8000:8000 --env-file services/denetim/.env staj-denetim
+```
+
+`DENETIM_API_KEY` iki `.env` dosyasında aynı olmalıdır. Web uygulaması Vercel'de `apps/web` kök klasörüyle yayınlanır.
 
 ## Belgeler
 
