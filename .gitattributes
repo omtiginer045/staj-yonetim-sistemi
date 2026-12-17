@@ -1,0 +1,11 @@
+# Metin dosyaları depoda ve çalışma klasöründe LF satır sonuyla tutulur.
+* text=auto eol=lf
+*.sh text eol=lf
+
+# İkili dosyalar: satır sonu dönüşümü yapılmaz.
+*.pdf binary
+*.png binary
+*.jpg binary
+
+# Staj komisyonunun resmî belgesi: özgün baytlarıyla (CRLF) saklanır, hiç dönüştürülmez.
+docs/denetim_kurallari.html -text
