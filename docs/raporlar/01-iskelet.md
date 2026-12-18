@@ -44,7 +44,7 @@ Tarih: 18.12.2026 · Geliştirme sırası adımı: 1 (CLAUDE.md, "Geliştirme s�
 
 ## Kalanlar
 
-- Vercel'e bağlama: proje içe aktarılırken Root Directory olarak `apps/web` seçilecek (kullanıcı yapacak).
+- ~~Vercel'e bağlama~~: 18.12.2026'da yapıldı. Site: https://staj-yonetim-sistemi-web.vercel.app/ (Root Directory `apps/web`, Application Preset Next.js; içe aktarma ekranında preset önce "Other" geldi, elle Next.js seçildi).
 - Denetim servisinin yayın platformu seçilmedi; Dockerfile hazır.
 - Prisma, Auth.js ve diğer bağımlılıklar 7. adımda eklenecek.
 - Sonraki aşama: 2. adım, kural doğrulayıcıları ve ortak tanımlar.
