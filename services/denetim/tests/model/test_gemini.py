@@ -92,6 +92,22 @@ def test_judge_retries_when_busy():
     assert len(client.models.calls) == 2 and len(sleeps) == 1
 
 
+def test_judge_marks_sends_captioned_png_crops():
+    from denetim.model.istem import MARKS_PROMPT
+    from denetim.model.karar import Ek1MarksJudgement
+    from tests.sahte import perfect_marks
+
+    marks = perfect_marks("ek1_09.pdf")
+    provider, client = _provider([FakeResponse(marks)], [])
+    assert provider.judge_marks({"authority_stamp": b"png-1", "authority_signature": b"png-2"}) == marks
+    contents = client.models.calls[0]["contents"]
+    assert contents[0].startswith("Görüntü: authority_stamp") and contents[2].startswith("Görüntü: authority_signature")
+    assert [c.inline_data.data for c in contents if isinstance(c, types.Part)] == [b"png-1", b"png-2"]
+    assert all(c.inline_data.mime_type == "image/png" for c in contents if isinstance(c, types.Part))
+    assert contents[-1] == MARKS_PROMPT
+    assert client.models.calls[0]["config"].response_schema is Ek1MarksJudgement
+
+
 def test_parses_text_when_sdk_does_not():
     response = FakeResponse(READING)
     response.parsed = None

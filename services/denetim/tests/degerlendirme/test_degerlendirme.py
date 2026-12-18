@@ -10,7 +10,7 @@ from denetim.degerlendirme.olcum import acceptance, field_accuracy, mark_scores_
 from denetim.degerlendirme.rapor import write_report
 from denetim.kurallar.maddeler import RULE_CHECKS
 from denetim.model.saglayici import ProviderBusyError
-from tests.sahte import DOCS, TRUTH, FakeProvider, cached_render, perfect_judgement, perfect_reading
+from tests.sahte import DOCS, TRUTH, FakeProvider, assessment, cached_render, perfect_marks, perfect_reading
 
 ALL_ITEMS = set(RULE_CHECKS) | {0, 9, 10, 19, 20, 22, 25}
 
@@ -22,9 +22,9 @@ def _render_once():
         yield
 
 
-def _run(tmp_path, names=None, *, readings=None, judgements=None, **kwargs):
+def _run(tmp_path, names=None, *, readings=None, judgements=None, marks=None, **kwargs):
     docs = [d for d in DOCS if names is None or d.name in names]
-    provider = FakeProvider([d.name for d in docs], readings=readings, judgements=judgements)
+    provider = FakeProvider([d.name for d in docs], readings=readings, judgements=judgements, marks=marks)
     cache = ModelCache(tmp_path / "onbellek")
     runs = run_evaluation(docs, provider, cache=cache, wait_seconds=0, log=lambda *_: None, **kwargs)
     return runs, provider
@@ -44,8 +44,8 @@ def test_test_set_is_loaded():
 
 def test_perfect_model_scores_every_item_correctly(full_run):
     runs, provider = full_run
-    # EK-1A belgesinde (20) yalnızca model kararı istenir; alan çıkarımı yapılmaz.
-    assert provider.calls == {"judge": 24, "extract_fields": 23}
+    # EK-1A belgesinde (20) yalnızca model kararı istenir; alan çıkarımı ve kesit değerlendirmesi yapılmaz.
+    assert provider.calls == {"judge": 24, "extract_fields": 23, "judge_marks": 23}
     scores = score_items(runs)
     assert set(scores) == ALL_ITEMS
     wrong = {i: (s.fp, s.fn) for i, s in scores.items() if s.fp or s.fn}
@@ -58,7 +58,7 @@ def test_perfect_model_scores_every_item_correctly(full_run):
 
 
 def test_pasted_marks_are_caught_by_pdf_inspection(full_run):
-    """Sahte model her işareti ıslak görüyor: 06–08 ve 11'deki yapıştırmayı PDF incelemesi yakalar."""
+    """Sahte model kesitlerde her işareti ıslak görüyor: 06–08 ve 11'deki yapıştırmayı PDF incelemesi yakalar."""
     runs, _ = full_run
     by_name = {r.document.name: r for r in runs}
     for name in ("ek1_06.pdf", "ek1_07.pdf", "ek1_08.pdf"):
@@ -118,17 +118,30 @@ def test_misreading_shows_up_as_missed_error_and_false_rejection(tmp_path):
     assert fields["company_phones"] == (1, 2)
 
 
+def test_crops_are_sent_for_present_marks_only(full_run):
+    runs, provider = full_run
+    assert set(provider.crops["ek1_01.pdf"]) == {"authority_stamp", "authority_signature", "student_signature"}
+    assert set(provider.crops["ek1_09.pdf"]) == {"authority_stamp", "authority_signature"}  # öğrenci imzası yok
+    assert "ek1_20.pdf" not in provider.crops  # EK-1A
+    import pymupdf
+
+    stamp = pymupdf.Pixmap(provider.crops["ek1_01.pdf"]["authority_stamp"])
+    # Kutu (170 × 52 pt) + her yönde %2 eşleştirme ve %3 kesit payı (sayfanın %5'i), 300 dpi: ~958 × 570 piksel.
+    assert 900 < stamp.width < 1050 and 520 < stamp.height < 620
+    assert provider.crops["ek1_01.pdf"]["authority_stamp"][:4] == b"\x89PNG"
+
+
 def test_model_item_mistakes_are_scored(tmp_path):
     from denetim.model.karar import ItemJudgement
+    from tests.sahte import perfect_judgement
 
     judgements = {
         # 08'de mühendis alanı yazılmamış (madde 10); model doğru derse hata kaçar.
         "ek1_08.pdf": perfect_judgement("ek1_08.pdf", engineer_count=ItemJudgement(read_value="18", reason="sayı var", passed=True)),
-        # 01 temiz; model kaşeyi ıslak bulmazsa temiz belge reddedilir.
-        "ek1_01.pdf": perfect_judgement("ek1_01.pdf"),
     }
-    judgements["ek1_01.pdf"].authority_stamp.wet = False
-    runs, _ = _run(tmp_path, set(judgements), judgements=judgements)
+    # 01 temiz; model kesitte kaşeyi ıslak bulmazsa temiz belge reddedilir.
+    marks = {"ek1_01.pdf": perfect_marks("ek1_01.pdf", authority_stamp=assessment(wet=False))}
+    runs, _ = _run(tmp_path, {"ek1_01.pdf", "ek1_08.pdf"}, judgements=judgements, marks=marks)
     scores = score_items(runs)
     assert scores[10].fn == 1
     assert scores[19].fp == 1
@@ -146,7 +159,7 @@ def test_cache_prevents_second_request(tmp_path):
     names = {"ek1_01.pdf", "ek1_20.pdf"}
     _run(tmp_path, names)
     runs, provider = _run(tmp_path, names)
-    assert provider.calls == {"judge": 0, "extract_fields": 0}
+    assert provider.calls == {"judge": 0, "extract_fields": 0, "judge_marks": 0}
     assert all(r.from_cache for r in runs)
 
 
@@ -161,11 +174,12 @@ def test_extraction_cache_key_is_unchanged(tmp_path):
     key = hashlib.sha256(pdf + f"|{provider.name}|{provider.model}|{PROMPT_VERSION}|".encode()).hexdigest()[:24]
     assert (tmp_path / "onbellek" / "cikarim" / f"{key}.json").is_file()
     assert len(list((tmp_path / "onbellek" / "karar").glob("*.json"))) == 1
+    assert len(list((tmp_path / "onbellek" / "isaret").glob("*.json"))) == 1
 
 
 def test_cache_only_mode_does_not_call_provider(tmp_path):
     runs, provider = _run(tmp_path, {"ek1_01.pdf"}, use_api=False)
-    assert provider.calls == {"judge": 0, "extract_fields": 0}
+    assert provider.calls == {"judge": 0, "extract_fields": 0, "judge_marks": 0}
     assert runs[0].error and "önbellek" in runs[0].error
 
 
@@ -182,16 +196,41 @@ def test_report_is_written(tmp_path):
     runs, provider = _run(tmp_path, {"ek1_10.pdf", "ek1_07.pdf", "ek1_08.pdf"}, readings=readings)
     md, js = write_report(runs, TRUTH, provider, tmp_path / "rapor", today=date(2026, 12, 19))
     assert md.name == "2026-12-19-sahte-sahte-model.md" and js.suffix == ".json"
+    # Aynı çalıştırmayı önceki raporla karşılaştır; ek ad ve küme adı dosya adına girer.
+    md2, _ = write_report(runs, TRUTH, provider, tmp_path / "rapor", today=date(2026, 12, 19), suffix="sinama-v2",
+                          set_name="sinama", previous=js)
+    assert md2.name == "2026-12-19-sahte-sahte-model-sinama-v2.md"
+    compared = md2.read_text(encoding="utf-8")
+    assert "Önceki raporla karşılaştırma" in compared and "Değişen madde yok" in compared
+    assert "Küme: sınama" in compared
     text = md.read_text(encoding="utf-8")
     assert "Kabul kriteri 2" in text
     assert "| 7 |" in text and "| 19 | kaşe | model + PDF |" in text
     assert "0266 612 14 00" in text  # alan farkı listelenir
-    assert "belge kaynağına göre" in text and "PDF yapı incelemesi" in text
+    assert "belge kaynağına göre" in text and "PDF yapı incelemesi" in text and "koşul bazında" in text
     assert "ek1_07.pdf | 1 | (401, 437, 541, 487)" in text
     data = json.loads(js.read_text(encoding="utf-8"))
-    assert data["judge_prompt_version"] and data["runs"][0]["judgement"]
+    assert data["judge_prompt_version"] and data["marks_prompt_version"]
+    assert data["runs"][0]["judgement"] and data["runs"][0]["marks_judgement"]
 
 
 def test_ek1a_has_only_item_0_label():
     doc = next(d for d in DOCS if d.name == "ek1_20.pdf")
     assert set(doc.labels) == {0}
+
+
+def test_set_without_ground_truth_is_loaded(tmp_path):
+    """Sınama kümesinin alanlar.json'u olmayabilir: alan okuma ölçülmez, maddeler ölçülür."""
+    import shutil
+
+    from denetim.degerlendirme.veri import load_ground_truth, load_test_set
+
+    (tmp_path / "belgeler").mkdir()
+    shutil.copy(DOCS[0].path, tmp_path / "belgeler" / "tarama_01.pdf")
+    (tmp_path / "belgeler.csv").write_text(
+        "belge,sablon,stil,yukleme_zamani,kaynak,aciklama,bilincli_hatalar\n"
+        "tarama_01.pdf,rev01,tarama,2026-06-20T10:00:00+03:00,gercek_tarama,Temiz.,—\n", encoding="utf-8")
+    (tmp_path / "etiketler.csv").write_text("belge,madde,beklenen\ntarama_01.pdf,19,dogru\n", encoding="utf-8")
+    [doc] = load_test_set(tmp_path)
+    assert doc.source == "gercek_tarama" and doc.labels == {19: True}
+    assert load_ground_truth(tmp_path) == {}

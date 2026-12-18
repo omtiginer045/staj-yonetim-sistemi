@@ -81,7 +81,7 @@ Bütün satırlar sentetik; test setinde gerçek tarama yok.
 - **İmza varlığı:** Kaşenin üstüne atılmış soluk imzayı 4 belgede (02, 09, 14, 16) "yok" saydı. İmzası olmayan 10'da ise "var" dedi (kaçan hata). Öğrenci imzasının yokluğunu (09) doğru buldu.
 - **Konum:** Model, gördüğünü söylediği 67 işaretin hepsinin yerini geçerli bir kutuyla bildirdi. Bütün ayrı resimler doğru işarete atandı; logo hiçbir işarete düşmedi.
 
-Toplamda modelin ıslaklık ve yapıştırma gözlemi bu sette bilgi katmıyor, aksine zarar veriyor. Sentetik "ıslak" taklidinin model gözünde bir baskı gibi görünmesi bunun bir nedeni olabilir; gerçek taramalarla sınanmadan genelleme yapılamaz. Bir karşı-olgu hesabı: model yalnızca işaretin varlığı için kullanılsaydı ve ıslaklık ile yapıştırma kararını PDF incelemesi verseydi, aynı okumalarla 19 ve 22'de yanlış red sıfır, 20'de dört olurdu. Temiz belge 04 de reddedilmezdi. Bu bir öneri değil, yalnızca ölçüm: kural belgesi "ıslak mı" yargısını açıkça istiyor, bu yüzden değişiklik kullanıcının kararına bırakıldı (aşağıda).
+Toplamda modelin ıslaklık ve yapıştırma gözlemi bu sette bilgi katmıyor, aksine zarar veriyor. Sentetik "ıslak" taklidinin model gözünde bir baskı gibi görünmesi bunun bir nedeni olabilir; gerçek taramalarla sınanmadan genelleme yapılamaz. Bir karşı-olgu hesabı: model yalnızca işaretin varlığı için kullanılsaydı ve ıslaklık ile yapıştırma kararını PDF incelemesi verseydi, aynı okumalarla 19 ve 22'de yanlış red sıfır, 20'de dört olurdu. Temiz belge 04 de reddedilmezdi. Bu yalnızca bir ölçüm: kural belgesi "ıslak mı" yargısını açıkça istiyor ve kullanıcı kural belgesinden sapılmamasına karar verdi (aşağıda, "Kalanlar").
 
 ### Süre (FO-07)
 
@@ -97,9 +97,14 @@ Model kararı tek denemede 3–8 sn sürüyor (24 isteğin 11'i). Uzun süreler,
 
 ## Kalanlar
 
-- **Karar bekliyor:** 19, 20 ve 22'de modelin ıslaklık ve yapıştırma yargısı nasıl kullanılsın? Seçenekler: (a) olduğu gibi kalsın, sonuç raporlandı; (b) yalnızca PDF kanıtı ve varlık kullanılsın (kural belgesinden sapma); (c) talimat sürümü 2 hazırlansın ya da imza ve kaşe bölgesi yüksek çözünürlükte ayrıca gönderilsin. (c) ancak yeni belgelerle sınanırsa aşırı uyum riski taşımaz.
-- **Madde 25:** Model doğru okuyup yanlış karar verdi (18). Kararın koda alınması kural belgesindeki türü değiştirir; komisyona sorulabilir.
-- **Temiz belgeler reddediliyor (02, 04):** Kabul kriteri 2 bu haliyle karşılanmıyor. Yukarıdaki karara bağlı.
+- **19, 20, 22: (c) seçildi (kullanıcı kararı, 18.12.2026).** Kural belgesinden kesinlikle sapılmayacak. Bu yüzden (b) seçeneği, yani ıslaklık ve yapıştırma kararını yalnızca PDF incelemesine bırakmak, elendi. (c) tamamlanana kadar durum (a) ile aynı: kurallar değişmez, rapordaki sonuçlar geçerli. (c)'nin kapsamı:
+  - karar talimatının kaşe ve imza kısmı için sürüm 2 (`JUDGE_PROMPT_VERSION = "2"`);
+  - modelin bildirdiği kutulardan 300–400 dpi kaşe ve imza kesitlerini ayrıca göndermek;
+  - mevcut 24 belgeyi geliştirme kümesi olarak kullanmak;
+  - ayrı bir sınama kümesi kurmak: tercihen kullanıcının gerçek kalem ve kaşeyle doldurup tarayacağı sahte formlar (`kaynak` `gercek_tarama`). Sonuç geliştirme kümesinden ayrı raporlanır; aşırı uyum yalnızca böyle ölçülebilir.
+- **Madde 25 modelde kalır:** Model belge 18'de doğru okuyup yanlış karar verdi. Kararı koda almak kural belgesindeki türü değiştirir ve kural belgesinden sapma olur. Yalnızca komisyona sorulabilecek bir not olarak kalır.
+- **Temiz belgeler reddediliyor (02, 04):** Kabul kriteri 2 bu haliyle karşılanmıyor; (c) ile yeniden ölçülecek.
+- **(c)'nin sonucu:** [06b-kase-ve-imza-kesitleri.md](06b-kase-ve-imza-kesitleri.md). Geliştirme kümesinde reddedilen temiz belge 0/5, kaşe/imza kararlarının 68/69'u doğru; kabul kriteri 2 karşılanıyor. Sınama kümesi isteğe bağlı bırakıldı.
 - **FO-07:** Ücretsiz katmanın yoğunluk beklemeleriyle belge başına 60 sn aşılabiliyor. Paralel çağrı ve "denetim sırada" durumu 9. adımda.
 - **Gerçek taramalar:** Islaklık ölçümü için gerekli (`belgeler.csv`, kaynak `gercek_tarama`).
 - Ollama sağlayıcısı (`judge` dahil) sunumdan önce; madde 8'deki kaşe istisnası sorusu hâlâ açık.

@@ -60,6 +60,7 @@ test-data/ek1/belgeler/       SAHTE EK-1 belgeleri (PDF, test_seti ile üretilir
 test-data/ek1/belgeler.csv    her belgenin şablonu, yükleme zamanı, kaynağı ve bilinçli hataları
 test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanlış
 test-data/ek1/alanlar.json    her belgede modelin okuması gereken değerler (alan okuma doğruluğu için)
+test-data/ek1/sinama/         sınama kümesi: elle doldurulup taranmış SAHTE formlar; CSV'ler elle yazılır (README.md)
 ```
 
 ## Yayın (deploy)
@@ -130,7 +131,7 @@ LOGBOOK_REVIEW (sayfa reddi) → LOGBOOK_PENDING
 | Modelle karar | `model` | Görsel dil modeli belgeye bakıp mantıksal değerlendirmeyle karar verir. |
 | Model ve PDF incelemesi | `model_pdf` | Model kararına ek olarak PDF'in iç yapısı incelenir (gömülü resimler, çözünürlük, başka belgelerde aynı görüntünün tekrarı). |
 
-Akış: `PDF → (1) alan çıkarımı: model, alan başına ham değer → (2) kural doğrulayıcıları: kod → (3) model kararları → (4) PDF yapı incelemesi → madde listesi`.
+Akış: `PDF → (1) model kararları (judge): 0, 9, 10, 25 ve kaşe/imzaların varlığı ve yeri → (2) alan çıkarımı: model, alan başına ham değer → (3) kural doğrulayıcıları: kod → (4) kaşe ve imza kesitleri (judge_marks): ıslaklık ve yapıştırma → (5) PDF yapı incelemesi → madde listesi` (`denetim/akis.py`).
 
 **Kural türündeki maddelerde modelden doğru/yanlış kararı isteme.** Model okur, kod karar verir.
 
@@ -203,12 +204,13 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 - Bu özetler kişisel veri sayılır; yalnızca karşılaştırma için tutulur.
 - Denetim servisi veritabanına yazmadığı için özetleri web uygulaması saklar ve denetim isteğiyle gönderir (`CheckContext.known_marks`); servis bu belgede işaretlere düşen resimlerin özetlerini cevapta döndürür. Aynı başvurunun düzeltilip yeniden yüklenen sürümleri gönderilmez.
 - Hangi gömülü resmin hangi işarete (kaşe, imza) düştüğünü modelin bildirdiği konum (`box_2d`) belirler; sayfanın tamamını kaplayan resim taramadır, form üst bilgisindeki logo hiçbir işarete düşmez.
+- Kesitler: model her işaretin yerini bildirir; o bölge çevresiyle birlikte 300 dpi PNG olarak kesilip ayrı bir çağrıyla (`judge_marks`) gönderilir. Model kesitte ıslaklığı ve "Resim olarak yapıştırılmamış" tanımının görsel koşullarını (düz renkli dikdörtgen zemin, keskin kenar, farklı çözünürlük) ayrı ayrı yanıtlar; koşullardan biri bile sağlanmıyorsa madde `yanlis`. Kural belgesinden sapılmaz (kullanıcı kararı, 18.12.2026).
 - Birleştirme: model işaretin yokluğunu, ıslak olmadığını ya da yapıştırılmış göründüğünü söylerse **veya** PDF incelemesi işarete düşen ayrı bir resim ya da tekrar bulursa madde `yanlis`. PDF incelemesi modelin `yanlis` kararını `dogru`ya çeviremez.
 - Algısal özet yeni bağımlılık olmadan PyMuPDF ile hesaplanır (dHash, 256 bit; `denetim/pdf/yapi.py`).
 
 ### Model
 - Varsayılan sağlayıcı: **Gemini Flash** (Google AI Studio ücretsiz katmanı). Model adı `.env` içinde (`GEMINI_MODEL`); kodda sabit yazılmaz.
-- Tüm model çağrıları tek bir sağlayıcı arayüzünden geçer (ör. `VisionProvider.extract_fields()`, `judge()`). Sağlayıcı `.env` ile seçilir (`VISION_PROVIDER=gemini|ollama`). Kodun başka yerinde doğrudan model SDK'sı çağrılmaz.
+- Tüm model çağrıları tek bir sağlayıcı arayüzünden geçer (`VisionProvider.extract_fields()`, `judge()`, `judge_marks()`). Sağlayıcı `.env` ile seçilir (`VISION_PROVIDER=gemini|ollama`). Kodun başka yerinde doğrudan model SDK'sı çağrılmaz.
 - Ücretsiz katmanda gönderilen veriler sağlayıcı tarafından ürün geliştirmede kullanılabilir. Bu yüzden projede **yalnızca sahte belgeler** kullanılır; gerçek bir öğrencinin belgesi asla gönderilmez.
 - Gerçek kullanımda hedef mimari yerel modeldir (komisyonun sistemiyle aynı: veriler kurum dışına çıkmaz). Bu nedenle `ollama` sağlayıcısı **sunumdan önce** eklenir ve çalışır halde tutulur: FO-06 ve kabul kriteri 8, sağlayıcının yalnızca ayar değiştirilerek değiştirilmesini ister. Yerel modelin iyi sonuç vermesi şart değildir, çalışması yeterlidir.
 - Alan çıkarımında model her değeri **yazıldığı gibi** okur; düzeltmez, tamamlamaz, biçimlendirmez. Kaşeler iki yerde ayrı okunur: firma bölümü (`company_stamp`) ve İmza/Kaşe kutusu (`authority_stamp`). Talimat `denetim/model/istem.py` içindedir; metin değişirse `PROMPT_VERSION` artırılır.
@@ -219,11 +221,12 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 ### Değerlendirme
 - `test-data/ek1/etiketler.csv`: her satır `belge, madde, beklenen (dogru/yanlis)`.
 - `test-data/ek1/belgeler.csv`: her belgenin yükleme zamanı (madde 21 bunu kullanır) ve kaynağı (`sentetik` ya da `gercek_tarama`). Değerlendirme raporu ıslaklık maddelerini (19, 20, 22) kaynağa göre ayrı gösterir: sentetik "ıslak" kaşe ve imzalar gerçek mürekkebin taklididir.
-- Test seti `services/denetim/test_seti/` ile üretilir ve elle düzenlenmez; belge eklemek ya da değiştirmek için `test_seti/belgeler.py` değiştirilip `python -m test_seti` çalıştırılır. Üretim belirleyicidir (aynı girdi, aynı dosyalar).
+- Test seti `services/denetim/test_seti/` ile üretilir ve elle düzenlenmez; belge eklemek ya da değiştirmek için `test_seti/belgeler.py` değiştirilip `python -m test_seti` çalıştırılır. Üretim belirleyicidir (aynı girdi, aynı dosyalar). Bu küme **geliştirme kümesidir**: talimatlar bunun üzerinde denenir.
+- **Sınama kümesi** `test-data/ek1/sinama/`: elle doldurulup taranmış sahte formlar (`kaynak` `gercek_tarama`). Taramalar üretilemediği için CSV'leri elle yazılır; "elle düzenlenmez" kuralının tek istisnasıdır. Talimat bu kümeye bakılarak değiştirilmez; sonucu ayrı raporlanır (`--kume sinama`).
 - Bir değerlendirme komutu tüm test belgelerini denetler ve **madde bazında** doğruluk, yanlış pozitif ve yanlış negatif sayılarını raporlar. Sonuçlar `docs/raporlar/` altına yazılır.
 - Etiketi olmayan madde değerlendirme dışında kalır (komisyonun uzlaşmadığı maddelerin dışarıda bırakılmasıyla aynı mantık).
 - Komut: `python -m denetim.degerlendirme` (services/denetim içinde). Raporu `docs/raporlar/degerlendirme/<tarih>-<sağlayıcı>-<model>.md` ve `.json` olarak yazar: kabul kriteri 2, madde bazında yakalanan hata / yanlış red / kaçan hata, alan okuma doğruluğu (`alanlar.json`'a göre), belge başına süre (FO-07) ve farklar.
-- Modelin okumaları `services/denetim/.cache/` altında önbelleğe alınır (commit edilmez); aynı belge, model ve talimat sürümü için ikinci kez istek gitmez. `--sadece-onbellek` hiç istek göndermeden raporu yeniden üretir; `--belge ek1_07.pdf` tek belgeyi çalıştırır.
+- Modelin okumaları `services/denetim/.cache/` altında önbelleğe alınır (commit edilmez); aynı belge, model ve talimat sürümü için ikinci kez istek gitmez. `--sadece-onbellek` hiç istek göndermeden raporu yeniden üretir; `--belge ek1_07.pdf` tek belgeyi çalıştırır; `--karsilastir onceki.json` madde sonuçlarını önceki raporla yan yana koyar; `--ad-eki` aynı gün yazılmış başka bir raporun üstüne yazmayı önler.
 
 ## Bildirimler
 

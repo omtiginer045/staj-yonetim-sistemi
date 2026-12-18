@@ -4,7 +4,14 @@ import functools
 import hashlib
 
 from denetim.degerlendirme.veri import DATA_DIR, load_ground_truth, load_test_set
-from denetim.model.karar import Ek1Judgement, FormTypeJudgement, ItemJudgement, MarkObservation
+from denetim.model.karar import (
+    Ek1Judgement,
+    Ek1MarksJudgement,
+    FormTypeJudgement,
+    ItemJudgement,
+    MarkAssessment,
+    MarkLocation,
+)
 from denetim.model.okuma import Ek1Reading, StampReading
 from denetim.pdf.sayfalar import render_pages
 
@@ -36,18 +43,25 @@ def perfect_reading(name: str, **changes) -> Ek1Reading:
     return Ek1Reading(**data)
 
 
-def mark(kind: str, *, present: bool = True, wet: bool = True, pasted_look: bool = False, **changes) -> MarkObservation:
+def mark(kind: str, *, present: bool = True, **changes) -> MarkLocation:
     data = dict(
-        present=present, wet=wet and present, pasted_look=pasted_look, reason="gözlem",
+        present=present, reason="gözlem",
         page=1 if present else None, box_2d=box_2d(MARK_RECTS[kind]) if present else None,
     )
     data.update(changes)
-    return MarkObservation(**data)
+    return MarkLocation(**data)
+
+
+def assessment(**changes) -> MarkAssessment:
+    """Islak, yapıştırma izi olmayan bir işaret gözlemi."""
+    data = dict(reason="mürekkep dağınık", visible=True, wet=True, flat_background=False, sharp_edges=False,
+                resolution_differs=False)
+    data.update(changes)
+    return MarkAssessment(**data)
 
 
 def perfect_judgement(name: str, **changes) -> Ek1Judgement:
-    """Etiketlere göre doğru kararlar. Kaşe ve imzalarda model her işareti ıslak görür (dijital belgelerde de):
-    06–08 ve 11'deki yapıştırmayı yalnızca PDF incelemesi yakalamalı."""
+    """Etiketlere göre doğru kararlar; kaşe ve imzaların varlığı ve yeri doğru."""
     labels = DOCS_BY_NAME[name].labels
     truth = TRUTH.get(name, {})
     form = {"ek1_19.pdf": "celiskili", "ek1_20.pdf": "EK-1A"}.get(name, "EK-1")
@@ -75,6 +89,15 @@ def cached_render(pdf: bytes) -> list[bytes]:
     return render_pages(pdf)
 
 
+def perfect_marks(name: str, **changes) -> Ek1MarksJudgement:
+    """Model kesitlerde her işareti ıslak görür (dijital belgelerde de): 06–08 ve 11'deki yapıştırmayı
+    yalnızca PDF incelemesi yakalamalı. Yok olan işaretin kesiti gönderilmez (null)."""
+    judgement = perfect_judgement(name)
+    data = {kind: assessment() if getattr(judgement, kind).present else None for kind in MARK_RECTS}
+    data.update(changes)
+    return Ek1MarksJudgement(**data)
+
+
 def _page_key(pages: list[bytes]) -> str:
     return hashlib.sha256(pages[0]).hexdigest()
 
@@ -84,15 +107,18 @@ class FakeProvider:
 
     name, model = "sahte", "sahte-model"
 
-    def __init__(self, names, *, readings: dict | None = None, judgements: dict | None = None):
-        self.readings, self.judgements = readings or {}, judgements or {}
+    def __init__(self, names, *, readings: dict | None = None, judgements: dict | None = None, marks: dict | None = None):
+        self.readings, self.judgements, self.marks = readings or {}, judgements or {}, marks or {}
         self._names = {_page_key(cached_render(DOCS_BY_NAME[n].path.read_bytes())): n for n in names}
-        self.calls = {"extract_fields": 0, "judge": 0}
+        self.calls = {"extract_fields": 0, "judge": 0, "judge_marks": 0}
+        self.current: str | None = None  # akış judge() ile başlar; kesitler o belgeye aittir
+        self.crops: dict[str, dict[str, bytes]] = {}
         self.last_attempts = 1
 
     def _answer(self, kind: str, pages, answers: dict, default):
         self.calls[kind] += 1
         name = self._names[_page_key(pages)]
+        self.current = name
         outcome = answers.get(name) or default(name)
         if isinstance(outcome, Exception):
             raise outcome
@@ -103,3 +129,11 @@ class FakeProvider:
 
     def judge(self, pages):
         return self._answer("judge", pages, self.judgements, perfect_judgement)
+
+    def judge_marks(self, crops):
+        self.calls["judge_marks"] += 1
+        self.crops[self.current] = crops
+        outcome = self.marks.get(self.current) or perfect_marks(self.current)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome

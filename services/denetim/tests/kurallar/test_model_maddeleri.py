@@ -4,9 +4,9 @@ import pytest
 
 from denetim.kurallar.alanlar import KnownMark
 from denetim.kurallar.model_maddeleri import judge_items, mark_evidence, mark_rect
-from denetim.model.karar import Ek1Judgement, FormTypeJudgement, ItemJudgement, MarkObservation
+from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement, FormTypeJudgement, ItemJudgement, MarkLocation
 from denetim.pdf.yapi import EmbeddedImage, PdfStructure
-from tests.sahte import MARK_RECTS, box_2d
+from tests.sahte import MARK_RECTS, assessment, box_2d
 
 A4 = ((595.32, 841.92),)
 SCAN = EmbeddedImage(0, (0, 0, 595.32, 841.92), 1406, 1988, 170.0, True, None, None, None)
@@ -19,9 +19,15 @@ def _image(rect, dhash=STAMP_HASH, background="#f0f0eb"):
 
 
 def _mark(kind, **changes):
-    data = dict(present=True, wet=True, pasted_look=False, reason="mürekkep dağınık", page=1, box_2d=box_2d(MARK_RECTS[kind]))
+    data = dict(present=True, reason="kutuda", page=1, box_2d=box_2d(MARK_RECTS[kind]))
     data.update(changes)
-    return MarkObservation(**data)
+    return MarkLocation(**data)
+
+
+def _marks(**changes) -> Ek1MarksJudgement:
+    data = {kind: assessment() for kind in MARK_RECTS}
+    data.update(changes)
+    return Ek1MarksJudgement(**data)
 
 
 def _judgement(**changes) -> Ek1Judgement:
@@ -39,13 +45,13 @@ def _judgement(**changes) -> Ek1Judgement:
     return Ek1Judgement(**data)
 
 
-def _results(judgement=None, images=(SCAN,), known=()):
+def _results(judgement=None, images=(SCAN,), known=(), marks=None):
     structure = PdfStructure(A4, tuple(images))
-    return {r.item: r for r in judge_items(judgement or _judgement(), structure, known)}
+    return {r.item: r for r in judge_items(judgement or _judgement(), marks or _marks(), structure, known)}
 
 
 def test_all_model_items_are_returned_in_order():
-    results = judge_items(_judgement(), PdfStructure(A4, (SCAN,)))
+    results = judge_items(_judgement(), _marks(), PdfStructure(A4, (SCAN,)))
     assert [r.item for r in results] == [0, 9, 10, 19, 20, 22, 25]
     kinds = {r.item: r.decision_type for r in results}
     assert kinds == {0: "model", 9: "model", 10: "model", 25: "model", 19: "model_pdf", 20: "model_pdf", 22: "model_pdf"}
@@ -62,17 +68,33 @@ def test_model_items_use_model_decision_and_read_value():
 def test_wet_marks_on_a_scan_pass():
     results = _results()
     assert all(results[i].passed for i in (19, 20, 22))
-    assert results[19].reason.startswith("Madde 19, kaşe: Kaşe var, ıslak; PDF içinde ayrı resim yok.")
+    assert results[19].reason == (
+        "Madde 19, kaşe: Kaşe var, ıslak; PDF içinde ayrı resim yok. Model: Kutuda. Mürekkep dağınık."
+    )
+
+
+def test_absent_mark_fails():
+    results = _results(_judgement(authority_stamp=_mark("authority_stamp", present=False, box_2d=None, page=None)),
+                       marks=_marks(authority_stamp=None))
+    assert not results[19].passed and "Kaşe yok" in results[19].reason
 
 
 @pytest.mark.parametrize("change, expected", [
-    ({"present": False, "box_2d": None, "page": None}, "Kaşe yok"),
+    ({"visible": False}, "Kaşe kesit görüntüsünde görünmüyor"),
     ({"wet": False}, "Kaşe ıslak görünmüyor"),
-    ({"pasted_look": True}, "Kaşe resim olarak yapıştırılmış görünüyor"),
+    ({"flat_background": True}, "çevresinde düz renkli dikdörtgen zemin var"),
+    ({"sharp_edges": True}, "kenarları keskin"),
+    ({"resolution_differs": True}, "çözünürlüğü belgenin geri kalanından farklı"),
 ])
-def test_model_observation_alone_can_fail_a_mark(change, expected):
-    results = _results(_judgement(authority_stamp=_mark("authority_stamp", **change)))
+def test_each_rule_condition_alone_fails_a_mark(change, expected):
+    results = _results(marks=_marks(authority_stamp=assessment(**change)))
     assert not results[19].passed and expected in results[19].reason
+    assert results[20].passed and results[22].passed
+
+
+def test_missing_assessment_for_present_mark_fails():
+    results = _results(marks=_marks(student_signature=None))
+    assert not results[22].passed and "değerlendirilemedi" in results[22].reason
 
 
 def test_separate_image_in_mark_box_fails_even_if_model_says_wet():
@@ -100,8 +122,8 @@ def test_mark_on_second_page():
     structure = PdfStructure(A4 * 2, (SCAN, signature))
     on_first = _judgement()
     on_second = _judgement(student_signature=_mark("student_signature", page=2))
-    assert {r.item: r.passed for r in judge_items(on_first, structure)}[22]
-    assert not {r.item: r.passed for r in judge_items(on_second, structure)}[22]
+    assert {r.item: r.passed for r in judge_items(on_first, _marks(), structure)}[22]
+    assert not {r.item: r.passed for r in judge_items(on_second, _marks(), structure)}[22]
 
 
 @pytest.mark.parametrize("box, page", [

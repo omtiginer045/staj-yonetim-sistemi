@@ -8,10 +8,11 @@ from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
 
-from denetim.model.istem import EXTRACTION_PROMPT, JUDGE_PROMPT
-from denetim.model.karar import Ek1Judgement
+from denetim.model.istem import EXTRACTION_PROMPT, JUDGE_PROMPT, MARKS_PROMPT
+from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement
 from denetim.model.okuma import Ek1Reading
 from denetim.model.saglayici import ProviderBusyError, ProviderError
+from denetim.model.saglayici import MARK_CAPTIONS
 from denetim.pdf.sayfalar import IMAGE_MIME_TYPE
 
 DEFAULT_THINKING_LEVEL = "LOW"  # alanları okumak için uzun düşünme gerekmez; süreyi kısaltır (FO-07). gemini-3.8-flash MINIMAL desteklemiyor.
@@ -59,8 +60,17 @@ class GeminiProvider:
     def judge(self, pages: list[bytes]) -> Ek1Judgement:
         return self._structured(pages, JUDGE_PROMPT, Ek1Judgement)
 
+    def judge_marks(self, crops: dict[str, bytes]) -> Ek1MarksJudgement:
+        contents: list = []
+        for kind, png in crops.items():
+            contents += [f"Görüntü: {kind} ({MARK_CAPTIONS[kind]})", types.Part.from_bytes(data=png, mime_type="image/png")]
+        return self._structured_contents(contents + [MARKS_PROMPT], Ek1MarksJudgement)
+
     def _structured[T: BaseModel](self, pages: list[bytes], prompt: str, schema: type[T]) -> T:
         contents = [types.Part.from_bytes(data=page, mime_type=IMAGE_MIME_TYPE) for page in pages] + [prompt]
+        return self._structured_contents(contents, schema)
+
+    def _structured_contents[T: BaseModel](self, contents: list, schema: type[T]) -> T:
         config = types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=schema,

@@ -1,12 +1,18 @@
 """Model talimatları. Metin değişirse ilgili sürüm artırılır (önbellek anahtarına girer).
 
 - EXTRACTION_PROMPT / PROMPT_VERSION: alan çıkarımı (extract_fields), kural maddeleri için.
-- JUDGE_PROMPT / JUDGE_PROMPT_VERSION: model maddeleri (judge). Metin docs/denetim_kurallari.md'deki
-  madde tanımlarından ve ortak tanımlardan yazıldı; test belgelerine göre ayarlanmadı.
+- JUDGE_PROMPT / JUDGE_PROMPT_VERSION: model maddeleri (judge): 0, 9, 10, 25 ve kaşe/imzaların yeri.
+- MARKS_PROMPT / MARKS_PROMPT_VERSION: kaşe ve imza kesitleri (judge_marks): ıslaklık ve yapıştırma.
+Model talimatları docs/denetim_kurallari.md'deki madde tanımlarından ve ortak tanımlardan ("Islak",
+"Resim olarak yapıştırılmamış") yazılır; belgeye özgü ipucu eklenmez.
+
+Sürüm geçmişi (judge): 1 → kaşe/imza için var mı, ıslak mı, yapıştırılmış görünüyor mu ve yeri tek çağrıda
+(rapor 06). 2 → kaşe/imza için yalnızca var mı ve yeri; ıslaklık ve yapıştırma kesitlerle ayrı çağrıda.
 """
 
 PROMPT_VERSION = "1"
-JUDGE_PROMPT_VERSION = "1"
+JUDGE_PROMPT_VERSION = "2"
+MARKS_PROMPT_VERSION = "1"
 
 EXTRACTION_PROMPT = """\
 Ekteki görüntüler, Balıkesir Üniversitesi "ZORUNLU STAJ KABUL FORMU" (EK-1) belgesinin sayfalarıdır.
@@ -55,16 +61,33 @@ Sağ üstteki başlık kutusunun beş alanı, formun iki geçerli sürümünden 
 İki sürümün değerleri karıştırılmışsa (ör. Revizyon No 01 ama Revizyon Tarihi boş), bir alan farklıysa ya da
 sonradan elle eklenmiş ya da değiştirilmişse madde yanlıştır.
 
-Madde 19, 20 ve 22 — Kaşe ve imzalar
-Her biri için ayrı gözlem yaz:
+Madde 19, 20 ve 22 — Kaşe ve imzaların yeri
+Bu çağrıda kaşe ve imzaların yalnızca var olup olmadığını ve yerini bildir; ıslak olup olmadıklarını
+ayrı bir adımda, yüksek çözünürlüklü görüntüleriyle değerlendireceğiz.
 - authority_stamp: işveren veya yetkili bölümündeki "İmza / Kaşe" kutusundaki kaşe. Firma kaşesi de isim kaşesi de geçerlidir.
 - authority_signature: yetkilinin imzası; "İmza / Kaşe" kutusunun herhangi bir yerinde, kaşenin üstünde ya da yanında olabilir.
 - student_signature: "ÖĞRENCİNİN ONAYI" kutusundaki öğrenci imzası.
 Her işaret için:
-- present: işaret orada var mı. İmzayı kaşe, kaşeyi imza sayma.
-- wet (ıslak): kâğıda mürekkeple basılmış ya da atılmıştır; mürekkep koyuluğu ve çizgi kalınlığı yer yer değişir,
-  kenarlar hafif dağınıktır, kalemin bastırıldığı yerler belirgindir, altındaki matbu yazı ve çizgilerle üst üste biner.
-- pasted_look (resim olarak yapıştırılmış): çevresinde düz renkli dikdörtgen bir zemin vardır, kenarları keskindir
-  ya da çözünürlüğü belgenin geri kalanından farklıdır; altındaki çizgi ve yazıları örter.
-- page ve box_2d: işaretin bulunduğu sayfa ve onu çevreleyen kutu ([ymin, xmin, ymax, xmax], 0-1000 arası).
+- present: işaret orada var mı. İmzayı kaşe, kaşeyi imza sayma. Kaşenin üstüne atılmış imza, kaşeden ayrı bir işarettir.
+- page ve box_2d: işaretin bulunduğu sayfa ve onu sıkıca çevreleyen kutu ([ymin, xmin, ymax, xmax], 0-1000 arası).
+"""
+
+MARKS_PROMPT = """\
+Yukarıdaki görüntüler, bir staj kabul formundaki kaşe ve imzaların yakından, belgenin kendi çözünürlüğüyle
+kesilmiş görüntüleridir. Her görüntünün önünde hangi işarete ait olduğu yazar. Kesitlerde işaretin çevresindeki
+matbu yazı ve çizgiler de görünür; bunlar "belgenin geri kalanı"dır. Belge taranmış olabilir: taramanın kendi
+kâğıt rengi ve dokusu işaretin zemini sayılmaz.
+
+Her işaret için gözlemlerini şemadaki alanlara yaz; önce gerekçeni, sonra gözlemlerini:
+- visible: görüntüde bu işaret görünüyor mu. Kaşe için kaşe, imza için imza ara; kaşenin üstündeki imza ayrı bir işarettir.
+- wet (ıslak): kaşe ya da imza kâğıda mürekkeple basılmış veya atılmıştır: mürekkep koyuluğu ve çizgi kalınlığı
+  yer yer değişir, kenarlar hafif dağınıktır, kalemin bastırıldığı yerler belirgindir, altındaki matbu yazı ve
+  çizgilerle üst üste biner.
+- Resim olarak yapıştırılmamış bir işaretin özellikleri: çevresinde düz renkli dikdörtgen bir zemin yoktur;
+  kenarları keskin değildir; çözünürlüğü belgenin geri kalanıyla aynıdır. Buna göre:
+  - flat_background: işaretin çevresinde, kâğıttan ayrı, düz renkli dikdörtgen bir zemin var mı;
+  - sharp_edges: işaretin kenarları keskin mi;
+  - resolution_differs: işaretin çözünürlüğü çevresindeki matbu yazı ve çizgilerden farklı mı (daha bulanık,
+    daha keskin, pikselli ya da sıkıştırma izli).
+Görüntüsü gönderilmeyen işaret için null yaz. Görmediğin bir şeyi varsayma.
 """

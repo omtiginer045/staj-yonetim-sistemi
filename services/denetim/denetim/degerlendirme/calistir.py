@@ -2,7 +2,8 @@
 
 Modelin cevapları önbelleğe yazılır (services/denetim/.cache, commit edilmez): aynı belge, sağlayıcı,
 model, ayarlar ve talimat sürümü için ikinci kez istek gönderilmez. Alan çıkarımı `.cache/cikarim/`,
-model kararı `.cache/karar/` altındadır.
+model kararı `.cache/karar/`, kaşe ve imza kesitlerinin değerlendirmesi `.cache/isaret/` altındadır
+(kesitlerin anahtarı görüntülerin kendisidir: model kararındaki yer değişirse yeniden istenir).
 
 Tekrar eden kaşe/imza denetimi (madde 19, 20, 22) iki geçişle yapılır: önce her belge denetlenir ve
 işaretlere düşen resimlerin özetleri toplanır; sonra her belge, diğer belgelerin özetleriyle yeniden
@@ -21,14 +22,16 @@ from denetim.ayarlar import SERVICE_ROOT
 from denetim.degerlendirme.veri import CALENDAR_FILE, EvalDocument
 from denetim.kurallar.alanlar import CheckContext, KnownMark
 from denetim.kurallar.sonuc import ItemResult
-from denetim.model.istem import JUDGE_PROMPT_VERSION, PROMPT_VERSION
-from denetim.model.karar import Ek1Judgement
+from denetim.model.istem import JUDGE_PROMPT_VERSION, MARKS_PROMPT_VERSION, PROMPT_VERSION
+from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement
 from denetim.model.okuma import Ek1Reading
 from denetim.model.saglayici import ProviderError, VisionProvider
 from denetim.takvim.veri import AcademicCalendar, load_calendar
 
 DEFAULT_CACHE_DIR = SERVICE_ROOT / ".cache"
-EXTRACTION, JUDGEMENT = "cikarim", "karar"
+EXTRACTION, JUDGEMENT, MARKS = "cikarim", "karar", "isaret"
+VERSIONS = {EXTRACTION: PROMPT_VERSION, JUDGEMENT: JUDGE_PROMPT_VERSION, MARKS: MARKS_PROMPT_VERSION}
+KIND_NAMES = {EXTRACTION: "okuma", JUDGEMENT: "model kararı", MARKS: "kaşe/imza değerlendirmesi"}
 
 
 @dataclass
@@ -44,7 +47,7 @@ class DocumentRun:
     report: CheckReport | None = None
     results: dict[int, ItemResult] = field(default_factory=dict)
     error: str | None = None
-    calls: dict[str, CallInfo] = field(default_factory=dict)  # EXTRACTION / JUDGEMENT
+    calls: dict[str, CallInfo] = field(default_factory=dict)  # EXTRACTION / JUDGEMENT / MARKS
 
     @property
     def reading(self) -> Ek1Reading | None:
@@ -53,6 +56,10 @@ class DocumentRun:
     @property
     def judgement(self) -> Ek1Judgement | None:
         return self.report.judgement if self.report else None
+
+    @property
+    def marks_judgement(self) -> Ek1MarksJudgement | None:
+        return self.report.marks_judgement if self.report else None
 
     @property
     def from_cache(self) -> bool:
@@ -73,21 +80,21 @@ class ModelCache:
     def __init__(self, directory: Path = DEFAULT_CACHE_DIR):
         self.directory = Path(directory)
 
-    def _path(self, kind: str, pdf: bytes, provider: VisionProvider) -> Path:
+    def _path(self, kind: str, data: bytes, provider: VisionProvider) -> Path:
         settings = getattr(provider, "cache_tag", "")
         if kind == EXTRACTION:  # 5. adımdaki anahtar; önceki okumalar geçerli kalır
             text = f"|{provider.name}|{provider.model}|{PROMPT_VERSION}|{settings}"
         else:
-            text = f"|{kind}|{provider.name}|{provider.model}|{JUDGE_PROMPT_VERSION}|{settings}"
-        key = hashlib.sha256(pdf + text.encode()).hexdigest()[:24]
+            text = f"|{kind}|{provider.name}|{provider.model}|{VERSIONS[kind]}|{settings}"
+        key = hashlib.sha256(data + text.encode()).hexdigest()[:24]
         return self.directory / kind / f"{key}.json"
 
-    def get(self, kind: str, pdf: bytes, provider: VisionProvider) -> dict | None:
-        path = self._path(kind, pdf, provider)
+    def get(self, kind: str, data: bytes, provider: VisionProvider) -> dict | None:
+        path = self._path(kind, data, provider)
         return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
-    def put(self, kind: str, pdf: bytes, provider: VisionProvider, entry: dict) -> None:
-        path = self._path(kind, pdf, provider)
+    def put(self, kind: str, data: bytes, provider: VisionProvider, entry: dict) -> None:
+        path = self._path(kind, data, provider)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(entry, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -115,29 +122,32 @@ class CachedProvider:
         self.calls: dict[str, CallInfo] = {}
 
     def extract_fields(self, pages: list[bytes]) -> Ek1Reading:
-        return self._call(EXTRACTION, "reading", Ek1Reading, self._provider.extract_fields, pages)
+        return self._call(EXTRACTION, self._pdf, "reading", Ek1Reading, self._provider.extract_fields, pages)
 
     def judge(self, pages: list[bytes]) -> Ek1Judgement:
-        return self._call(JUDGEMENT, "judgement", Ek1Judgement, self._provider.judge, pages)
+        return self._call(JUDGEMENT, self._pdf, "judgement", Ek1Judgement, self._provider.judge, pages)
 
-    def _call(self, kind, key, schema, method, pages):
-        cached = self._cache.get(kind, self._pdf, self._provider)
+    def judge_marks(self, crops: dict[str, bytes]) -> Ek1MarksJudgement:
+        key = b"".join(kind.encode() + png for kind, png in sorted(crops.items()))
+        return self._call(MARKS, key, "marks", Ek1MarksJudgement, self._provider.judge_marks, crops)
+
+    def _call(self, kind, data, key, schema, method, argument):
+        cached = self._cache.get(kind, data, self._provider)
         if cached:
             self.calls[kind] = CallInfo(True, cached.get("seconds"), cached.get("attempts"))
             return schema.model_validate(cached[key])
         if not self._use_api:
-            raise ProviderError(f"önbellekte {'okuma' if kind == EXTRACTION else 'model kararı'} yok (--sadece-onbellek)")
+            raise ProviderError(f"önbellekte {KIND_NAMES[kind]} yok (--sadece-onbellek)")
         self._pacer.before_request()
         started = time.monotonic()
         try:
-            result = method(pages)
+            result = method(argument)
         finally:
             seconds = round(time.monotonic() - started, 1)
             self.calls[kind] = CallInfo(False, seconds, getattr(self._provider, "last_attempts", None))
-        version = PROMPT_VERSION if kind == EXTRACTION else JUDGE_PROMPT_VERSION
-        self._cache.put(kind, self._pdf, self._provider, {
+        self._cache.put(kind, data, self._provider, {
             "document": self._document.name, "provider": self.name, "model": self.model,
-            "prompt_version": version, "seconds": seconds, "attempts": self.calls[kind].attempts,
+            "prompt_version": VERSIONS[kind], "seconds": seconds, "attempts": self.calls[kind].attempts,
             key: result.model_dump(),
         })
         return result
