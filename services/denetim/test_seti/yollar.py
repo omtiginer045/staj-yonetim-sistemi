@@ -6,6 +6,7 @@ TEMPLATE_DIR = TEST_DATA / "sablon"
 DOCUMENT_DIR = TEST_DATA / "belgeler"
 MANIFEST_CSV = TEST_DATA / "belgeler.csv"
 LABELS_CSV = TEST_DATA / "etiketler.csv"
+GROUND_TRUTH_JSON = TEST_DATA / "alanlar.json"  # modelin her belgeden okuması gereken değerler
 CALENDAR_JSON = REPO_ROOT / "data" / "akademik_takvim.json"
 
 # Resmî boş formlar (bölüm staj sayfası ve üniversite form sayfası).

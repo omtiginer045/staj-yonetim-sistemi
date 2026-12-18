@@ -45,6 +45,12 @@ pytest
 uvicorn denetim.main:app --reload --env-file .env
 ```
 
+`.env` içinde `GEMINI_API_KEY` (aistudio.google.com) ve `GEMINI_MODEL` gerekir. Test setinde değerlendirme (rapor `docs/raporlar/degerlendirme/` altına yazılır):
+
+```powershell
+python -m denetim.degerlendirme
+```
+
 **Denetim servisi Docker ile:**
 
 ```powershell

@@ -10,7 +10,7 @@ example.com/.org gibi ayrılmış adlardır. TC kimlik numaraları algoritmaya u
 gerçek kişilere ait olmaması için 10000 ile başlayan aralıktan seçilmiştir.
 """
 
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime, timedelta
 
 from denetim.kurallar.alanlar import TURKEY_TZ, CheckContext, Ek1Fields, Stamp
@@ -478,6 +478,18 @@ DOCUMENTS: list[DocSpec] = _documents()
 
 def labels_rows() -> list[tuple[str, int, str]]:
     return [(f"ek1_{d.id}.pdf", item, result) for d in DOCUMENTS for item, result in d.labels().items()]
+
+
+def ground_truth() -> dict[str, dict]:
+    """Her etiketli belgede modelin kusursuz okuması gereken alanlar (Ek1Fields biçiminde)."""
+    truth = {}
+    for d in DOCUMENTS:
+        if d.template == "ek1a":
+            continue
+        data = asdict(d.fields())
+        data["company_phones"] = list(data["company_phones"])
+        truth[f"ek1_{d.id}.pdf"] = data
+    return truth
 
 
 def manifest_rows() -> list[dict[str, str]]:
