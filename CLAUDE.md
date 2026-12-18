@@ -51,9 +51,12 @@ services/denetim/             FastAPI denetim servisi (Python)
   denetim/model/              VisionProvider ve sağlayıcılar (gemini, ollama)
   denetim/pdf/                PDF yapı incelemesi
   tests/
+  test_seti/                  sentetik EK-1 test setinin üreticisi (python -m test_seti; Docker imajına girmez)
 data/akademik_takvim.json     akademik takvim ve tatiller (ilk veri; veritabanı buradan doldurulur)
 docs/                         kurallar, gereksinimler, kararlar, raporlar
-test-data/ek1/                SAHTE EK-1 belgeleri (PDF)
+test-data/ek1/sablon/         resmî boş formlar (EK-1 Rev 00 ve 01, EK-1A)
+test-data/ek1/belgeler/       SAHTE EK-1 belgeleri (PDF, test_seti ile üretilir)
+test-data/ek1/belgeler.csv    her belgenin şablonu, yükleme zamanı, kaynağı ve bilinçli hataları
 test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanlış
 ```
 
@@ -186,6 +189,7 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 - Tatiller ve akademik takvim **kodda sabit yazılmaz**; `academic_calendar` ve `holidays` tablolarından okunur. İlk veri `data/akademik_takvim.json` dosyasındadır (denetim kuralları belgesindeki akademik takvim bölümünden aktarıldı) ve tablolar buradan seed edilir.
 - Denetim servisi veritabanına dokunmadığı için takvimi **denetim isteğiyle alır** (`CheckContext.calendar`, biçimi `data/akademik_takvim.json` ile aynı; `calendar_from_dict`). Web uygulaması takvimi tablolardan okuyup gönderir.
 - Takvimi olmayan ya da güz başlangıcı henüz yayımlanmamış bir yaz için madde 26 `yanlis` olur; gerekçe takvimin eksik olduğunu söyler. Komisyon takvimi girince belge yeniden denetlenir.
+- Tatil verisi şu an yalnızca yaz dönemine düşen bayramları içerir (kural belgesindeki liste). Dönem içi staj (EK-1A) kuralları eklendiğinde yıl boyu bütün resmî ve dinî bayramlar (Ramazan Bayramı, 1 Ocak, 23 Nisan, 1 Mayıs, 19 Mayıs vb.) veriye eklenmeli.
 
 ### Madde 21: teslim zamanı
 - Belgenin **yükleme zaman damgası** her yüklemede saklanır; bu madde onu kullanır.
@@ -206,6 +210,8 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 
 ### Değerlendirme
 - `test-data/ek1/etiketler.csv`: her satır `belge, madde, beklenen (dogru/yanlis)`.
+- `test-data/ek1/belgeler.csv`: her belgenin yükleme zamanı (madde 21 bunu kullanır) ve kaynağı (`sentetik` ya da `gercek_tarama`). Değerlendirme raporu ıslaklık maddelerini (19, 20, 22) kaynağa göre ayrı gösterir: sentetik "ıslak" kaşe ve imzalar gerçek mürekkebin taklididir.
+- Test seti `services/denetim/test_seti/` ile üretilir ve elle düzenlenmez; belge eklemek ya da değiştirmek için `test_seti/belgeler.py` değiştirilip `python -m test_seti` çalıştırılır. Üretim belirleyicidir (aynı girdi, aynı dosyalar).
 - Bir değerlendirme komutu tüm test belgelerini denetler ve **madde bazında** doğruluk, yanlış pozitif ve yanlış negatif sayılarını raporlar. Sonuçlar `docs/raporlar/` altına yazılır.
 - Etiketi olmayan madde değerlendirme dışında kalır (komisyonun uzlaşmadığı maddelerin dışarıda bırakılmasıyla aynı mantık).
 
@@ -259,7 +265,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 1. ✅ Repo iskeleti: `apps/web` ve `services/denetim` çalışır halde, boş bir sayfa Vercel'de yayında (yayın erkenden test edilir)
 2. ✅ Kural doğrulayıcıları ve ortak tanımlar (saf fonksiyonlar + birim testleri; model gerekmez)
 3. ✅ Akademik takvim ve tatil verisi, iş günü hesaplayıcı (madde 26)
-4. Sahte EK-1 test seti ve `etiketler.csv`
+4. ✅ Sahte EK-1 test seti ve `etiketler.csv`
 5. Alan çıkarımı (görsel dil modeli) ve değerlendirme komutu
 6. Model ve PDF maddeleri (0, 9, 10, 19, 20, 22, 25)
 7. Veritabanı şeması, roller, giriş, demo hesapları

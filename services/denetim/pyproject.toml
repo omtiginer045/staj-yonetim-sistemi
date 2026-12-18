@@ -16,6 +16,10 @@ dependencies = [
 dev = [
     "pytest>=9.2,<10",
     "httpx2>=2.18,<3",
+    # Sentetik EK-1 test setinin üreticisi (test_seti/) için; servisin kendisi kullanmaz.
+    "pymupdf>=2.2,<3",
+    "pillow>=13,<14",
+    "numpy>=2.5,<3",
 ]
 
 [tool.setuptools.packages.find]
@@ -23,3 +27,4 @@ include = ["denetim*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
