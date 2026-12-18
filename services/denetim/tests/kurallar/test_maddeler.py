@@ -22,7 +22,7 @@ def check(item: int, ctx: CheckContext = CTX, **fields):
 
 
 def test_registry_covers_rule_items():
-    assert sorted(RULE_CHECKS) == [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 21]
+    assert sorted(RULE_CHECKS) == [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 21, 26]
 
 
 def test_result_json_shape():

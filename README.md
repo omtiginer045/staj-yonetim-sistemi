@@ -14,6 +14,7 @@ services/denetim/             FastAPI denetim servisi (Python)
   denetim/model/              VisionProvider ve sağlayıcılar (gemini, ollama)
   denetim/pdf/                PDF yapı incelemesi
   tests/
+data/                         akademik takvim ve tatiller (ilk veri; veritabanı buradan doldurulur)
 docs/                         kurallar, gereksinimler, kararlar, raporlar
 test-data/ek1/                SAHTE EK-1 belgeleri (PDF)
 test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanlış
