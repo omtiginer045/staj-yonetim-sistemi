@@ -1,0 +1,3994 @@
+{
+ "provider": "gemini",
+ "model": "gemini-3.5-flash-lite",
+ "prompt_version": "1",
+ "date": "2026-12-18",
+ "acceptance": {
+  "errors": 22,
+  "caught": 20,
+  "clean_documents": [
+   "ek1_01.pdf",
+   "ek1_02.pdf",
+   "ek1_03.pdf",
+   "ek1_04.pdf",
+   "ek1_05.pdf",
+   "ek1_06.pdf",
+   "ek1_08.pdf",
+   "ek1_16.pdf",
+   "ek1_17.pdf",
+   "ek1_18.pdf"
+  ],
+  "rejected_clean": []
+ },
+ "items": {
+  "1": {
+   "item": 1,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "2": {
+   "item": 2,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "3": {
+   "item": 3,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "4": {
+   "item": 4,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "5": {
+   "item": 5,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "6": {
+   "item": 6,
+   "tp": 0,
+   "fp": 0,
+   "fn": 1,
+   "tn": 22
+  },
+  "7": {
+   "item": 7,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "8": {
+   "item": 8,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "11": {
+   "item": 11,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "12": {
+   "item": 12,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "13": {
+   "item": 13,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "14": {
+   "item": 14,
+   "tp": 0,
+   "fp": 0,
+   "fn": 1,
+   "tn": 22
+  },
+  "15": {
+   "item": 15,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "16": {
+   "item": 16,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "17": {
+   "item": 17,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "18": {
+   "item": 18,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22
+  },
+  "21": {
+   "item": 21,
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 21
+  },
+  "26": {
+   "item": 26,
+   "tp": 4,
+   "fp": 0,
+   "fn": 0,
+   "tn": 19
+  }
+ },
+ "runs": [
+  {
+   "document": "ek1_01.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 7.5,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202313709901",
+    "student_name": "Elif Yıldırım",
+    "tc_number": "10000000146",
+    "student_email": "elif.yildirim@example.com",
+    "student_phone": "0500 101 01 01",
+    "company_name": "Kurgu Yazılım A.Ş.",
+    "company_activity": "Yazılım geliştirme",
+    "company_phones": [
+     "0266 000 12 34"
+    ],
+    "company_email": "ik@kurguyazilim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "03.08.2026",
+    "end_date": "28.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Ahmet Karaca",
+    "authority_title": "Yazılım Geliştirme Müdürü",
+    "authority_email": "ahmet.karaca@kurguyazilim.example.com",
+    "authority_phone": "0266 000 12 40",
+    "authority_stamp": {
+     "present": true,
+     "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34 Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
+    },
+    "approval_date": "18.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709901 doğru biçimde.",
+     "okunan_deger": "202313709901",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Elif Yıldırım geçerli.",
+     "okunan_deger": "Elif Yıldırım",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000000146 geçerli.",
+     "okunan_deger": "10000000146",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta elif.yildirim@example.com ve telefon 0500 101 01 01 geçerli.",
+     "okunan_deger": "elif.yildirim@example.com | 0500 101 01 01",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Kurgu Yazılım A.Ş. yazılmış.",
+     "okunan_deger": "Kurgu Yazılım A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Yazılım geliştirme yazılmış.",
+     "okunan_deger": "Yazılım geliştirme",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0266 000 12 34 geçerli.",
+     "okunan_deger": "0266 000 12 34",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: ik@kurguyazilim.example.com geçerli.",
+     "okunan_deger": "ik@kurguyazilim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 03.08.2026 – 28.08.2026 geçerli.",
+     "okunan_deger": "03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Ahmet Karaca geçerli.",
+     "okunan_deger": "Ahmet Karaca",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Yazılım Geliştirme Müdürü yazılmış.",
+     "okunan_deger": "Yazılım Geliştirme Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: ahmet.karaca@kurguyazilim.example.com geçerli.",
+     "okunan_deger": "ahmet.karaca@kurguyazilim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0266 000 12 40 geçerli.",
+     "okunan_deger": "0266 000 12 40",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 18.06.2026; belge staj başlangıcından 44 gün önce yüklenmiş.",
+     "okunan_deger": "18.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 03.08.2026 – 28.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_02.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 35.7,
+   "attempts": 2,
+   "reading": {
+    "student_number": "202213709902",
+    "student_name": "Mert Kaya",
+    "tc_number": "10000000214",
+    "student_email": "mert.kaya@example.com",
+    "student_phone": "0500 102 02 02",
+    "company_name": "Deneme Bilişim Ltd. Şti.",
+    "company_activity": "Bilgi teknolojileri danışmanlığı",
+    "company_phones": [
+     "0232 000 45 67"
+    ],
+    "company_email": "info@denemebilisim.example.com",
+    "abroad": "Hayır",
+    "internship_days": "20 iş günü",
+    "start_date": "3 Ağustos 2026",
+    "end_date": "25 Ağustos 2026",
+    "saturday_work": "E",
+    "paid": "Evet",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Fatma Yalçın",
+    "authority_title": "İnsan Kaynakları Uzmanı",
+    "authority_email": "fatma.yalcin@denemebilisim.example.com",
+    "authority_phone": "0232 000 45 70",
+    "authority_stamp": {
+     "present": true,
+     "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67 Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D.: 000 000 0002"
+    },
+    "approval_date": "29 Haziran 2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709902 doğru biçimde.",
+     "okunan_deger": "202213709902",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Mert Kaya geçerli.",
+     "okunan_deger": "Mert Kaya",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000000214 geçerli.",
+     "okunan_deger": "10000000214",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta mert.kaya@example.com ve telefon 0500 102 02 02 geçerli.",
+     "okunan_deger": "mert.kaya@example.com | 0500 102 02 02",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Deneme Bilişim Ltd. Şti. yazılmış.",
+     "okunan_deger": "Deneme Bilişim Ltd. Şti.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Bilgi teknolojileri danışmanlığı yazılmış.",
+     "okunan_deger": "Bilgi teknolojileri danışmanlığı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0232 000 45 67 geçerli.",
+     "okunan_deger": "0232 000 45 67",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: info@denemebilisim.example.com geçerli.",
+     "okunan_deger": "info@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: Hayır geçerli.",
+     "okunan_deger": "Hayır",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 3 Ağustos 2026 – 25 Ağustos 2026 geçerli.",
+     "okunan_deger": "3 Ağustos 2026 – 25 Ağustos 2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: E geçerli.",
+     "okunan_deger": "E",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: Evet geçerli.",
+     "okunan_deger": "Evet",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Fatma Yalçın geçerli.",
+     "okunan_deger": "Fatma Yalçın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: İnsan Kaynakları Uzmanı yazılmış.",
+     "okunan_deger": "İnsan Kaynakları Uzmanı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: fatma.yalcin@denemebilisim.example.com geçerli.",
+     "okunan_deger": "fatma.yalcin@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0232 000 45 70 geçerli.",
+     "okunan_deger": "0232 000 45 70",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 29 Haziran 2026; belge staj başlangıcından 33 gün önce yüklenmiş.",
+     "okunan_deger": "29 Haziran 2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 03.08.2026 – 25.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 3 Ağustos 2026 – 25 Ağustos 2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_03.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 15.3,
+   "attempts": 2,
+   "reading": {
+    "student_number": "202313709903",
+    "student_name": "Zeynep Arslan",
+    "tc_number": "10000000382",
+    "student_email": "zeynep.arslan@example.com",
+    "student_phone": "0500 103 03 03",
+    "company_name": "Örnek Teknoloji A.Ş.",
+    "company_activity": "Gömülü sistemler",
+    "company_phones": [
+     "0216 000 34 10"
+    ],
+    "company_email": "kariyer@emektek.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "10.08.2026",
+    "end_date": "04.09.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Murat Esen",
+    "authority_title": "Ar-Ge Müdürü",
+    "authority_email": "murat.esen@ornektek.example.com",
+    "authority_phone": "0216 000 34 20",
+    "authority_stamp": {
+     "present": true,
+     "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10 Faks: 0216 000 34 11\nE-posta: kariyer@emektek.example.com\nKozyatağı V.D. 000 000 0003"
+    },
+    "approval_date": "23.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709903 doğru biçimde.",
+     "okunan_deger": "202313709903",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Zeynep Arslan geçerli.",
+     "okunan_deger": "Zeynep Arslan",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000000382 geçerli.",
+     "okunan_deger": "10000000382",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta zeynep.arslan@example.com ve telefon 0500 103 03 03 geçerli.",
+     "okunan_deger": "zeynep.arslan@example.com | 0500 103 03 03",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Örnek Teknoloji A.Ş. yazılmış.",
+     "okunan_deger": "Örnek Teknoloji A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Gömülü sistemler yazılmış.",
+     "okunan_deger": "Gömülü sistemler",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0216 000 34 10 geçerli.",
+     "okunan_deger": "0216 000 34 10",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: kariyer@emektek.example.com geçerli.",
+     "okunan_deger": "kariyer@emektek.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 10.08.2026 – 04.09.2026 geçerli.",
+     "okunan_deger": "10.08.2026 – 04.09.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Murat Esen geçerli.",
+     "okunan_deger": "Murat Esen",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Ar-Ge Müdürü yazılmış.",
+     "okunan_deger": "Ar-Ge Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: murat.esen@ornektek.example.com geçerli.",
+     "okunan_deger": "murat.esen@ornektek.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0216 000 34 20 geçerli.",
+     "okunan_deger": "0216 000 34 20",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 23.06.2026; belge staj başlangıcından 46 gün önce yüklenmiş.",
+     "okunan_deger": "23.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 10.08.2026 – 04.09.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 10.08.2026 – 04.09.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_04.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 4.4,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202213709904",
+    "student_name": "Burak Demir",
+    "tc_number": "10000000450",
+    "student_email": "burak.demir@example.com",
+    "student_phone": "0500 104 04 04",
+    "company_name": "Hayal Elektronik San. ve Tic. Ltd. Şti.",
+    "company_activity": "Elektronik kart tasarımı",
+    "company_phones": [
+     "0312 000 78 90"
+    ],
+    "company_email": "bilgi@hayalelektronik.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "20.07.2026",
+    "end_date": "14.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Doç. Dr. Selma TUNÇ",
+    "authority_title": "Ar-Ge Direktörü",
+    "authority_email": "selma.tunc@hayalelektronik.example.com",
+    "authority_phone": "Dahili 116",
+    "authority_stamp": {
+     "present": true,
+     "text": "Doç. Dr. Selma TUNÇ\nAr-Ge Direktörü"
+    },
+    "approval_date": "13.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709904 doğru biçimde.",
+     "okunan_deger": "202213709904",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Burak Demir geçerli.",
+     "okunan_deger": "Burak Demir",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000000450 geçerli.",
+     "okunan_deger": "10000000450",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta burak.demir@example.com ve telefon 0500 104 04 04 geçerli.",
+     "okunan_deger": "burak.demir@example.com | 0500 104 04 04",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Hayal Elektronik San. ve Tic. Ltd. Şti. yazılmış.",
+     "okunan_deger": "Hayal Elektronik San. ve Tic. Ltd. Şti.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Elektronik kart tasarımı yazılmış.",
+     "okunan_deger": "Elektronik kart tasarımı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0312 000 78 90 geçerli.",
+     "okunan_deger": "0312 000 78 90",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: bilgi@hayalelektronik.example.com geçerli.",
+     "okunan_deger": "bilgi@hayalelektronik.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 20.07.2026 – 14.08.2026 geçerli.",
+     "okunan_deger": "20.07.2026 – 14.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Doç. Dr. Selma TUNÇ geçerli.",
+     "okunan_deger": "Doç. Dr. Selma TUNÇ",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Ar-Ge Direktörü yazılmış.",
+     "okunan_deger": "Ar-Ge Direktörü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: selma.tunc@hayalelektronik.example.com geçerli.",
+     "okunan_deger": "selma.tunc@hayalelektronik.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: Dahili 116 dahili numara; firmanın telefon numarası yazılı.",
+     "okunan_deger": "Dahili 116",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 13.06.2026; belge staj başlangıcından 35 gün önce yüklenmiş.",
+     "okunan_deger": "13.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 20.07.2026 – 14.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 20.07.2026 – 14.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_05.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 3.9,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202213709905",
+    "student_name": "Aysel Mammadova",
+    "tc_number": "99123456740 / Azerbaycan",
+    "student_email": "aysel.mammadova@example.com",
+    "student_phone": "0500 105 05 05",
+    "company_name": "Model Veri Sistemleri A.Ş.",
+    "company_activity": "Veri merkezi ve bulut hizmetleri",
+    "company_phones": [
+     "0850 000 07 24"
+    ],
+    "company_email": "ik@modelveri.example.org",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "23.06.25",
+    "end_date": "21.07.25",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Gülşen Akın",
+    "authority_title": "Bilgi İşlem Şefi",
+    "authority_email": "gulsen.akin@modelveri.example.org",
+    "authority_phone": "0850 000 07 30",
+    "authority_stamp": {
+     "present": true,
+     "text": "Model Veri Sistemleri A.Ş.\nTeknoperk No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24 Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D. 000 000 0005"
+    },
+    "approval_date": "26.05.25"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709905 doğru biçimde.",
+     "okunan_deger": "202213709905",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Aysel Mammadova geçerli.",
+     "okunan_deger": "Aysel Mammadova",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 99123456740 geçerli.",
+     "okunan_deger": "99123456740 / Azerbaycan",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta aysel.mammadova@example.com ve telefon 0500 105 05 05 geçerli.",
+     "okunan_deger": "aysel.mammadova@example.com | 0500 105 05 05",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Model Veri Sistemleri A.Ş. yazılmış.",
+     "okunan_deger": "Model Veri Sistemleri A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Veri merkezi ve bulut hizmetleri yazılmış.",
+     "okunan_deger": "Veri merkezi ve bulut hizmetleri",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0850 000 07 24 geçerli.",
+     "okunan_deger": "0850 000 07 24",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: ik@modelveri.example.org geçerli.",
+     "okunan_deger": "ik@modelveri.example.org",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 23.06.25 – 21.07.25 geçerli.",
+     "okunan_deger": "23.06.25 – 21.07.25",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Gülşen Akın geçerli.",
+     "okunan_deger": "Gülşen Akın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Bilgi İşlem Şefi yazılmış.",
+     "okunan_deger": "Bilgi İşlem Şefi",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: gulsen.akin@modelveri.example.org geçerli.",
+     "okunan_deger": "gulsen.akin@modelveri.example.org",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0850 000 07 30 geçerli.",
+     "okunan_deger": "0850 000 07 30",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 26.05.25; belge staj başlangıcından 26 gün önce yüklenmiş.",
+     "okunan_deger": "26.05.25",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 23.06.2025 – 21.07.2025 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 23.06.25 – 21.07.25",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_06.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 19.5,
+   "attempts": 2,
+   "reading": {
+    "student_number": "202313709906",
+    "student_name": "Emre Şahin",
+    "tc_number": "10000000696",
+    "student_email": "emre.sahin@example.com",
+    "student_phone": "0500 106 06 06",
+    "company_name": "Kurgu Yazılım A.Ş.",
+    "company_activity": "Yazılım geliştirme",
+    "company_phones": [
+     "0266 000 12 34"
+    ],
+    "company_email": "ik@kurguyazilim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "27.07.2026",
+    "end_date": "21.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Ahmet Karaca",
+    "authority_title": "Yazılım Geliştirme Müdürü",
+    "authority_email": "ahmet.karaca@kurguyazilim.example.com",
+    "authority_phone": "0266 000 12 40",
+    "authority_stamp": {
+     "present": true,
+     "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34 Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
+    },
+    "approval_date": "27.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709906 doğru biçimde.",
+     "okunan_deger": "202313709906",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Emre Şahin geçerli.",
+     "okunan_deger": "Emre Şahin",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000000696 geçerli.",
+     "okunan_deger": "10000000696",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta emre.sahin@example.com ve telefon 0500 106 06 06 geçerli.",
+     "okunan_deger": "emre.sahin@example.com | 0500 106 06 06",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Kurgu Yazılım A.Ş. yazılmış.",
+     "okunan_deger": "Kurgu Yazılım A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Yazılım geliştirme yazılmış.",
+     "okunan_deger": "Yazılım geliştirme",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0266 000 12 34 geçerli.",
+     "okunan_deger": "0266 000 12 34",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: ik@kurguyazilim.example.com geçerli.",
+     "okunan_deger": "ik@kurguyazilim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 27.07.2026 – 21.08.2026 geçerli.",
+     "okunan_deger": "27.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Ahmet Karaca geçerli.",
+     "okunan_deger": "Ahmet Karaca",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Yazılım Geliştirme Müdürü yazılmış.",
+     "okunan_deger": "Yazılım Geliştirme Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: ahmet.karaca@kurguyazilim.example.com geçerli.",
+     "okunan_deger": "ahmet.karaca@kurguyazilim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0266 000 12 40 geçerli.",
+     "okunan_deger": "0266 000 12 40",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 27.06.2026; belge staj başlangıcından 28 gün önce yüklenmiş.",
+     "okunan_deger": "27.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 27.07.2026 – 21.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 27.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_07.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 17.9,
+   "attempts": 2,
+   "reading": {
+    "student_number": "202313709907",
+    "student_name": "Selin Aydın",
+    "tc_number": "99123456740",
+    "student_email": "selin.aydin@example.com",
+    "student_phone": "0500 107 07 07",
+    "company_name": "Deneme Bilişim Ltd. Şti.",
+    "company_activity": "Bilgi teknolojileri danışmanlığı",
+    "company_phones": [
+     "0232 000 45 67"
+    ],
+    "company_email": "info@denemebilisim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "03.08.2026",
+    "end_date": "28.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Fatma Yalçın",
+    "authority_title": "İnsan Kaynakları Uzmanı",
+    "authority_email": "fatma.yalcin@denemebilisim.example.com",
+    "authority_phone": "0232 000 45 70",
+    "authority_stamp": {
+     "present": true,
+     "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67 Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+    },
+    "approval_date": "03.07.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709907 doğru biçimde.",
+     "okunan_deger": "202313709907",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Selin Aydın geçerli.",
+     "okunan_deger": "Selin Aydın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 3, TC kimlik numarası: 99123456740 yabancı kimlik numarası (99 ile başlıyor); uyruk da yazılmalı.",
+     "okunan_deger": "99123456740",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta selin.aydin@example.com ve telefon 0500 107 07 07 geçerli.",
+     "okunan_deger": "selin.aydin@example.com | 0500 107 07 07",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Deneme Bilişim Ltd. Şti. yazılmış.",
+     "okunan_deger": "Deneme Bilişim Ltd. Şti.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Bilgi teknolojileri danışmanlığı yazılmış.",
+     "okunan_deger": "Bilgi teknolojileri danışmanlığı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0232 000 45 67 geçerli.",
+     "okunan_deger": "0232 000 45 67",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: info@denemebilisim.example.com geçerli.",
+     "okunan_deger": "info@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 03.08.2026 – 28.08.2026 geçerli.",
+     "okunan_deger": "03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Fatma Yalçın geçerli.",
+     "okunan_deger": "Fatma Yalçın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: İnsan Kaynakları Uzmanı yazılmış.",
+     "okunan_deger": "İnsan Kaynakları Uzmanı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: fatma.yalcin@denemebilisim.example.com geçerli.",
+     "okunan_deger": "fatma.yalcin@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0232 000 45 70 geçerli.",
+     "okunan_deger": "0232 000 45 70",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 03.07.2026; belge staj başlangıcından 29 gün önce yüklenmiş.",
+     "okunan_deger": "03.07.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 03.08.2026 – 28.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_08.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 7.9,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202213709908",
+    "student_name": "Can Öztürk",
+    "tc_number": "10000000832",
+    "student_email": "can.ozturk@example.com",
+    "student_phone": "0500 108 08 08",
+    "company_name": "Deneme Bilişim Ltd. Şti.",
+    "company_activity": "Bilgi teknolojileri danışmanlığı",
+    "company_phones": [
+     "0232 000 45 67"
+    ],
+    "company_email": "info@denemebilisim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "10.08.2026",
+    "end_date": "04.09.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Fatma Yalçın",
+    "authority_title": "İnsan Kaynakları Uzmanı",
+    "authority_email": "fatma.yalcin@denemebilisim.example.com",
+    "authority_phone": "0232 000 45 70",
+    "authority_stamp": {
+     "present": true,
+     "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67 Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+    },
+    "approval_date": "06.07.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709908 doğru biçimde.",
+     "okunan_deger": "202213709908",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Can Öztürk geçerli.",
+     "okunan_deger": "Can Öztürk",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000000832 geçerli.",
+     "okunan_deger": "10000000832",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta can.ozturk@example.com ve telefon 0500 108 08 08 geçerli.",
+     "okunan_deger": "can.ozturk@example.com | 0500 108 08 08",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Deneme Bilişim Ltd. Şti. yazılmış.",
+     "okunan_deger": "Deneme Bilişim Ltd. Şti.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Bilgi teknolojileri danışmanlığı yazılmış.",
+     "okunan_deger": "Bilgi teknolojileri danışmanlığı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0232 000 45 67 geçerli.",
+     "okunan_deger": "0232 000 45 67",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: info@denemebilisim.example.com geçerli.",
+     "okunan_deger": "info@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 10.08.2026 – 04.09.2026 geçerli.",
+     "okunan_deger": "10.08.2026 – 04.09.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Fatma Yalçın geçerli.",
+     "okunan_deger": "Fatma Yalçın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: İnsan Kaynakları Uzmanı yazılmış.",
+     "okunan_deger": "İnsan Kaynakları Uzmanı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: fatma.yalcin@denemebilisim.example.com geçerli.",
+     "okunan_deger": "fatma.yalcin@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0232 000 45 70 geçerli.",
+     "okunan_deger": "0232 000 45 70",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 06.07.2026; belge staj başlangıcından 33 gün önce yüklenmiş.",
+     "okunan_deger": "06.07.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 10.08.2026 – 04.09.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 10.08.2026 – 04.09.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_09.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 5.2,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202313709909",
+    "student_name": "Deniz Koç",
+    "tc_number": "10000000900",
+    "student_email": "deniz.koc@example.com",
+    "student_phone": null,
+    "company_name": "Örnek Teknoloji A.Ş.",
+    "company_activity": "Gömülü sistemler",
+    "company_phones": [
+     "0216 000 34 10"
+    ],
+    "company_email": "kariyer@ornektek.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "17.08.2026",
+    "end_date": "11.09.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Murat Esen",
+    "authority_title": "Ar-Ge Müdürü",
+    "authority_email": "murat.esen@ornektek.example.com",
+    "authority_phone": "0216 000 34 20",
+    "authority_stamp": {
+     "present": true,
+     "text": "Örnek Teknoloji A.Ş.\nNobel Plaza Kat:3 Ataşehir/İSTANBUL\nTel:0216 000 34 10 Fax: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
+    },
+    "approval_date": "08.07.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709909 doğru biçimde.",
+     "okunan_deger": "202313709909",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Deniz Koç geçerli.",
+     "okunan_deger": "Deniz Koç",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000000900 geçerli.",
+     "okunan_deger": "10000000900",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: telefon yazılmamış.",
+     "okunan_deger": "deniz.koc@example.com | alan boş",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Örnek Teknoloji A.Ş. yazılmış.",
+     "okunan_deger": "Örnek Teknoloji A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Gömülü sistemler yazılmış.",
+     "okunan_deger": "Gömülü sistemler",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0216 000 34 10 geçerli.",
+     "okunan_deger": "0216 000 34 10",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: kariyer@ornektek.example.com geçerli.",
+     "okunan_deger": "kariyer@ornektek.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 17.08.2026 – 11.09.2026 geçerli.",
+     "okunan_deger": "17.08.2026 – 11.09.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Murat Esen geçerli.",
+     "okunan_deger": "Murat Esen",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Ar-Ge Müdürü yazılmış.",
+     "okunan_deger": "Ar-Ge Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: murat.esen@ornektek.example.com geçerli.",
+     "okunan_deger": "murat.esen@ornektek.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0216 000 34 20 geçerli.",
+     "okunan_deger": "0216 000 34 20",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 08.07.2026; belge staj başlangıcından 38 gün önce yüklenmiş.",
+     "okunan_deger": "08.07.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 17.08.2026 – 11.09.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 17.08.2026 – 11.09.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_10.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 81.1,
+   "attempts": 4,
+   "reading": {
+    "student_number": "202213709910",
+    "student_name": "Ece Kurt",
+    "tc_number": "10000001068",
+    "student_email": "ece.kurt@example.com",
+    "student_phone": "0500 110 10 10",
+    "company_name": "Hayal Elektronik San. ve Tic. Ltd. Şti.",
+    "company_activity": "Elektronik kart tasarımı",
+    "company_phones": [
+     "612 1400"
+    ],
+    "company_email": "bilgi@hayalelektronik.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "20.07.2026",
+    "end_date": "14.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Serkan Öner",
+    "authority_title": "Kıdemli Elektronik Mühendisi",
+    "authority_email": "serkan.oner@hayalelektronik.example.com",
+    "authority_phone": "0312 000 78 95",
+    "authority_stamp": {
+     "present": true,
+     "text": "Hayal Elektronik San. ve Tic. Ltd. Şti.\nKurgu OSB 5. Cad. No:7 Sincan/ANKARA\nTel: 0312 000 78 90 Faks: 0312 000 78 91\nE-posta: bilgi@hayalelektronik.example.com\nSincan V.D. 000 000 0004"
+    },
+    "approval_date": "20.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709910 doğru biçimde.",
+     "okunan_deger": "202213709910",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Ece Kurt geçerli.",
+     "okunan_deger": "Ece Kurt",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001068 geçerli.",
+     "okunan_deger": "10000001068",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta ece.kurt@example.com ve telefon 0500 110 10 10 geçerli.",
+     "okunan_deger": "ece.kurt@example.com | 0500 110 10 10",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Hayal Elektronik San. ve Tic. Ltd. Şti. yazılmış.",
+     "okunan_deger": "Hayal Elektronik San. ve Tic. Ltd. Şti.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Elektronik kart tasarımı yazılmış.",
+     "okunan_deger": "Elektronik kart tasarımı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 7, firma telefonu: 612 1400 kısa numara; 10 haneli numara yazılmalı.",
+     "okunan_deger": "612 1400",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: bilgi@hayalelektronik.example.com geçerli.",
+     "okunan_deger": "bilgi@hayalelektronik.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 20.07.2026 – 14.08.2026 geçerli.",
+     "okunan_deger": "20.07.2026 – 14.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Serkan Öner geçerli.",
+     "okunan_deger": "Serkan Öner",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Kıdemli Elektronik Mühendisi yazılmış.",
+     "okunan_deger": "Kıdemli Elektronik Mühendisi",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: serkan.oner@hayalelektronik.example.com geçerli.",
+     "okunan_deger": "serkan.oner@hayalelektronik.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0312 000 78 95 geçerli.",
+     "okunan_deger": "0312 000 78 95",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 20.06.2026; belge staj başlangıcından 28 gün önce yüklenmiş.",
+     "okunan_deger": "20.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 20.07.2026 – 14.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 20.07.2026 – 14.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_11.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 18.0,
+   "attempts": 2,
+   "reading": {
+    "student_number": "202313709911",
+    "student_name": "Yusuf Polat",
+    "tc_number": "10000001136",
+    "student_email": "yusuf.polat@example.com",
+    "student_phone": "0500 111 11 11",
+    "company_name": "Model Veri Sistemleri A.Ş.",
+    "company_activity": "Veri merkezi ve bulut hizmetleri",
+    "company_phones": [
+     "0850 000 07 24"
+    ],
+    "company_email": "ik@modelveri.example.org",
+    "abroad": null,
+    "internship_days": "20 iş günü",
+    "start_date": "27.07.2026",
+    "end_date": "21.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Gülşen Akın",
+    "authority_title": "Bilgi İşlem Şefi",
+    "authority_email": "gulsen.akin@modelveri.example.org",
+    "authority_phone": "0850 000 07 30",
+    "authority_stamp": {
+     "present": true,
+     "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\n0850 000 07 24 Faks: 0216 000 07 25\nik@modelveri.example.org\nPendik V.D. 000 000 0005"
+    },
+    "approval_date": "28.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709911 doğru biçimde.",
+     "okunan_deger": "202313709911",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Yusuf Polat geçerli.",
+     "okunan_deger": "Yusuf Polat",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001136 geçerli.",
+     "okunan_deger": "10000001136",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta yusuf.polat@example.com ve telefon 0500 111 11 11 geçerli.",
+     "okunan_deger": "yusuf.polat@example.com | 0500 111 11 11",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Model Veri Sistemleri A.Ş. yazılmış.",
+     "okunan_deger": "Model Veri Sistemleri A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Veri merkezi ve bulut hizmetleri yazılmış.",
+     "okunan_deger": "Veri merkezi ve bulut hizmetleri",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0850 000 07 24 geçerli.",
+     "okunan_deger": "0850 000 07 24",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: ik@modelveri.example.org geçerli.",
+     "okunan_deger": "ik@modelveri.example.org",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 11, yurt dışı stajı: alan boş; E, H, Evet ya da Hayır yazılmalı.",
+     "okunan_deger": null,
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 27.07.2026 – 21.08.2026 geçerli.",
+     "okunan_deger": "27.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Gülşen Akın geçerli.",
+     "okunan_deger": "Gülşen Akın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Bilgi İşlem Şefi yazılmış.",
+     "okunan_deger": "Bilgi İşlem Şefi",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: gulsen.akin@modelveri.example.org geçerli.",
+     "okunan_deger": "gulsen.akin@modelveri.example.org",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0850 000 07 30 geçerli.",
+     "okunan_deger": "0850 000 07 30",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 28.06.2026; belge staj başlangıcından 27 gün önce yüklenmiş.",
+     "okunan_deger": "28.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 27.07.2026 – 21.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 27.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_12.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 7.3,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202213709912",
+    "student_name": "Melis Doğan",
+    "tc_number": "10000001204",
+    "student_email": "melis.dogan@example.com",
+    "student_phone": "0500 112 12 12",
+    "company_name": "Kurgu Yazılım A.Ş.",
+    "company_activity": "Yazılım geliştirme",
+    "company_phones": [
+     "0266 000 12 34"
+    ],
+    "company_email": "ik@kurguyazilim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "20.07.2026",
+    "end_date": "21.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Ahmet Karaca",
+    "authority_title": "Yazılım Geliştirme Müdürü",
+    "authority_email": "ahmet.karaca@kurguyazilim.example.com",
+    "authority_phone": "0266 000 12 40",
+    "authority_stamp": {
+     "present": true,
+     "text": "Kurgu Yazılım A.Ş.\nÖrnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34 Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
+    },
+    "approval_date": "16.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709912 doğru biçimde.",
+     "okunan_deger": "202213709912",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Melis Doğan geçerli.",
+     "okunan_deger": "Melis Doğan",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001204 geçerli.",
+     "okunan_deger": "10000001204",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta melis.dogan@example.com ve telefon 0500 112 12 12 geçerli.",
+     "okunan_deger": "melis.dogan@example.com | 0500 112 12 12",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Kurgu Yazılım A.Ş. yazılmış.",
+     "okunan_deger": "Kurgu Yazılım A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Yazılım geliştirme yazılmış.",
+     "okunan_deger": "Yazılım geliştirme",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0266 000 12 34 geçerli.",
+     "okunan_deger": "0266 000 12 34",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: ik@kurguyazilim.example.com geçerli.",
+     "okunan_deger": "ik@kurguyazilim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 20.07.2026 – 21.08.2026 geçerli.",
+     "okunan_deger": "20.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Ahmet Karaca geçerli.",
+     "okunan_deger": "Ahmet Karaca",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Yazılım Geliştirme Müdürü yazılmış.",
+     "okunan_deger": "Yazılım Geliştirme Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: ahmet.karaca@kurguyazilim.example.com geçerli.",
+     "okunan_deger": "ahmet.karaca@kurguyazilim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0266 000 12 40 geçerli.",
+     "okunan_deger": "0266 000 12 40",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 16.06.2026; belge staj başlangıcından 32 gün önce yüklenmiş.",
+     "okunan_deger": "16.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 20.07.2026 – 21.08.2026 arası 25 iş günü; 20.07.2026 başlangıçla 20 iş günü 14.08.2026 tarihinde biter.",
+     "okunan_deger": "20 iş günü | 20.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_13.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 50.9,
+   "attempts": 3,
+   "reading": {
+    "student_number": "202313709913",
+    "student_name": "Kaan Erdem",
+    "tc_number": "10000001372",
+    "student_email": "kaan.erdem@example.com",
+    "student_phone": "0500 113 13 13",
+    "company_name": "Deneme Bilişim Ltd. Şti.",
+    "company_activity": "Bilgi teknolojileri danışmanlığı",
+    "company_phones": [
+     "0232 000 45 67"
+    ],
+    "company_email": "info@denemebilisim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "03.08.2026",
+    "end_date": "27.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Fatma Yalçın",
+    "authority_title": "İnsan Kaynakları Uzmanı",
+    "authority_email": "fatma.yalcin@denemebilisim.example.com",
+    "authority_phone": "0232 000 45 70",
+    "authority_stamp": {
+     "present": true,
+     "text": "Deneme Bilişim Ltd. Şti.\nAtatürk Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67 Fax: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+    },
+    "approval_date": "30.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709913 doğru biçimde.",
+     "okunan_deger": "202313709913",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Kaan Erdem geçerli.",
+     "okunan_deger": "Kaan Erdem",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001372 geçerli.",
+     "okunan_deger": "10000001372",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta kaan.erdem@example.com ve telefon 0500 113 13 13 geçerli.",
+     "okunan_deger": "kaan.erdem@example.com | 0500 113 13 13",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Deneme Bilişim Ltd. Şti. yazılmış.",
+     "okunan_deger": "Deneme Bilişim Ltd. Şti.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Bilgi teknolojileri danışmanlığı yazılmış.",
+     "okunan_deger": "Bilgi teknolojileri danışmanlığı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0232 000 45 67 geçerli.",
+     "okunan_deger": "0232 000 45 67",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: info@denemebilisim.example.com geçerli.",
+     "okunan_deger": "info@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 03.08.2026 – 27.08.2026 geçerli.",
+     "okunan_deger": "03.08.2026 – 27.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Fatma Yalçın geçerli.",
+     "okunan_deger": "Fatma Yalçın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: İnsan Kaynakları Uzmanı yazılmış.",
+     "okunan_deger": "İnsan Kaynakları Uzmanı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: fatma.yalcin@denemebilisim.example.com geçerli.",
+     "okunan_deger": "fatma.yalcin@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0232 000 45 70 geçerli.",
+     "okunan_deger": "0232 000 45 70",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 30.06.2026; belge staj başlangıcından 32 gün önce yüklenmiş.",
+     "okunan_deger": "30.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 03.08.2026 – 27.08.2026 arası 19 iş günü; 03.08.2026 başlangıçla 20 iş günü 28.08.2026 tarihinde biter.",
+     "okunan_deger": "20 iş günü | 03.08.2026 – 27.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_14.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 15.7,
+   "attempts": 2,
+   "reading": {
+    "student_number": "202213709914",
+    "student_name": "İrem Aksoy",
+    "tc_number": "10000001440",
+    "student_email": "irem.aksoy@example.com",
+    "student_phone": "0500 114 14 14",
+    "company_name": "Örnek Teknoloji A.Ş.",
+    "company_activity": "Gömülü sistemler",
+    "company_phones": [
+     "0216 000 34 10"
+    ],
+    "company_email": "kariyer@ornektek.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "18.08.2026",
+    "end_date": "14.09.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Murat Esen",
+    "authority_title": "Ar-Ge Müdürü",
+    "authority_email": "murat.esen@ornektek.example.com",
+    "authority_phone": "0216 000 34 20",
+    "authority_stamp": {
+     "present": true,
+     "text": "Örnek Teknoloji A.Ş.\nPlaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10 Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
+    },
+    "approval_date": "13.07.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709914 doğru biçimde.",
+     "okunan_deger": "202213709914",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: İrem Aksoy geçerli.",
+     "okunan_deger": "İrem Aksoy",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001440 geçerli.",
+     "okunan_deger": "10000001440",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta irem.aksoy@example.com ve telefon 0500 114 14 14 geçerli.",
+     "okunan_deger": "irem.aksoy@example.com | 0500 114 14 14",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Örnek Teknoloji A.Ş. yazılmış.",
+     "okunan_deger": "Örnek Teknoloji A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Gömülü sistemler yazılmış.",
+     "okunan_deger": "Gömülü sistemler",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0216 000 34 10 geçerli.",
+     "okunan_deger": "0216 000 34 10",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: kariyer@ornektek.example.com geçerli.",
+     "okunan_deger": "kariyer@ornektek.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 18.08.2026 – 14.09.2026 geçerli.",
+     "okunan_deger": "18.08.2026 – 14.09.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Murat Esen geçerli.",
+     "okunan_deger": "Murat Esen",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Ar-Ge Müdürü yazılmış.",
+     "okunan_deger": "Ar-Ge Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: murat.esen@ornektek.example.com geçerli.",
+     "okunan_deger": "murat.esen@ornektek.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0216 000 34 20 geçerli.",
+     "okunan_deger": "0216 000 34 20",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 13.07.2026; belge staj başlangıcından 34 gün önce yüklenmiş.",
+     "okunan_deger": "13.07.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: staj 14.09.2026 tarihinde bitiyor; güz yarıyılı 14.09.2026 tarihinde başlıyor, staj bundan önce bitmeli.",
+     "okunan_deger": "20 iş günü | 18.08.2026 – 14.09.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_15.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 4.5,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202313709915",
+    "student_name": "Oğuz Tekin",
+    "tc_number": "10000001518",
+    "student_email": "oguz.tekin@example.com",
+    "student_phone": "0500 115 15 15",
+    "company_name": "Hayal Elektronik San. ve Tic. Ltd. Şti.",
+    "company_activity": "Elektronik kart tasarımı",
+    "company_phones": [
+     "0312 000 78 90"
+    ],
+    "company_email": "bilgi@hayalelektronik.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "10.08.2026",
+    "end_date": "04.09.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Serkan Öner",
+    "authority_title": "Kıdemli Elektronik Mühendisi",
+    "authority_email": "serkan.oner@hayalelektronik.example.com",
+    "authority_phone": "0312 000 78 95",
+    "authority_stamp": {
+     "present": true,
+     "text": "Hayal Elektronik San. ve Tic. Ltd. Şti.\nKoru OSB 5. Cad. No:7 Sincan/ANKARA\nTel: 0312 000 78 90 Faks: 0312 000 78 91\nE-posta: bilgi@hayalelektronik.example.com\nSincan V.D. 000 000 0004"
+    },
+    "approval_date": "30.07.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709915 doğru biçimde.",
+     "okunan_deger": "202313709915",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Oğuz Tekin geçerli.",
+     "okunan_deger": "Oğuz Tekin",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001518 geçerli.",
+     "okunan_deger": "10000001518",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta oguz.tekin@example.com ve telefon 0500 115 15 15 geçerli.",
+     "okunan_deger": "oguz.tekin@example.com | 0500 115 15 15",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Hayal Elektronik San. ve Tic. Ltd. Şti. yazılmış.",
+     "okunan_deger": "Hayal Elektronik San. ve Tic. Ltd. Şti.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Elektronik kart tasarımı yazılmış.",
+     "okunan_deger": "Elektronik kart tasarımı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0312 000 78 90 geçerli.",
+     "okunan_deger": "0312 000 78 90",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: bilgi@hayalelektronik.example.com geçerli.",
+     "okunan_deger": "bilgi@hayalelektronik.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 10.08.2026 – 04.09.2026 geçerli.",
+     "okunan_deger": "10.08.2026 – 04.09.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Serkan Öner geçerli.",
+     "okunan_deger": "Serkan Öner",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Kıdemli Elektronik Mühendisi yazılmış.",
+     "okunan_deger": "Kıdemli Elektronik Mühendisi",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: serkan.oner@hayalelektronik.example.com geçerli.",
+     "okunan_deger": "serkan.oner@hayalelektronik.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0312 000 78 95 geçerli.",
+     "okunan_deger": "0312 000 78 95",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 21, onay tarihi ve teslim: belge 31.07.2026 tarihinde, staj başlangıcından 10 gün önce yüklenmiş; en az 20 gün önce yüklenmeliydi.",
+     "okunan_deger": "30.07.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 10.08.2026 – 04.09.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 10.08.2026 – 04.09.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_16.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 5.4,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202213709916",
+    "student_name": "Gizem Uçar",
+    "tc_number": "10000001686",
+    "student_email": "gizem.ucar@example.com",
+    "student_phone": "0500 116 16 16",
+    "company_name": "Model Veri Sistemleri A.Ş.",
+    "company_activity": "Veri merkezi ve bulut hizmetleri",
+    "company_phones": [
+     "0850 000 07 24"
+    ],
+    "company_email": "ik@modelveri.example.org",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "03.08.2026",
+    "end_date": "28.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Gülşen Akın",
+    "authority_title": "Bilgi İşlem Şefi",
+    "authority_email": "gulsen.akin@modelveri.example.org",
+    "authority_phone": "0850 000 07 30",
+    "authority_stamp": {
+     "present": true,
+     "text": "Model Veri Sistemleri A.Ş.\nCevizli Mah. Tansokopark No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24 Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D: 000 000 0005"
+    },
+    "approval_date": "01.07.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709916 doğru biçimde.",
+     "okunan_deger": "202213709916",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Gizem Uçar geçerli.",
+     "okunan_deger": "Gizem Uçar",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001686 geçerli.",
+     "okunan_deger": "10000001686",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta gizem.ucar@example.com ve telefon 0500 116 16 16 geçerli.",
+     "okunan_deger": "gizem.ucar@example.com | 0500 116 16 16",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Model Veri Sistemleri A.Ş. yazılmış.",
+     "okunan_deger": "Model Veri Sistemleri A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Veri merkezi ve bulut hizmetleri yazılmış.",
+     "okunan_deger": "Veri merkezi ve bulut hizmetleri",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0850 000 07 24 geçerli.",
+     "okunan_deger": "0850 000 07 24",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: ik@modelveri.example.org geçerli.",
+     "okunan_deger": "ik@modelveri.example.org",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 03.08.2026 – 28.08.2026 geçerli.",
+     "okunan_deger": "03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Gülşen Akın geçerli.",
+     "okunan_deger": "Gülşen Akın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Bilgi İşlem Şefi yazılmış.",
+     "okunan_deger": "Bilgi İşlem Şefi",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: gulsen.akin@modelveri.example.org geçerli.",
+     "okunan_deger": "gulsen.akin@modelveri.example.org",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0850 000 07 30 geçerli.",
+     "okunan_deger": "0850 000 07 30",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 01.07.2026; belge staj başlangıcından 31 gün önce yüklenmiş.",
+     "okunan_deger": "01.07.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 03.08.2026 – 28.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_17.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 16.8,
+   "attempts": 2,
+   "reading": {
+    "student_number": "202313709917",
+    "student_name": "Barış Güler",
+    "tc_number": "10000001754",
+    "student_email": "baris.guler@example.com",
+    "student_phone": "0500 117 17 17",
+    "company_name": "Kurgu Yazılım A.Ş.",
+    "company_activity": "Yazılım geliştirme",
+    "company_phones": [
+     "0266 000 12 34"
+    ],
+    "company_email": "ik@kurguyazilim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "27.07.2026",
+    "end_date": "21.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Ahmet Karaca",
+    "authority_title": "Yazılım Geliştirme Müdürü",
+    "authority_email": "ahmet.karaca@kurguyazilim.example.com",
+    "authority_phone": "0266 000 12 40",
+    "authority_stamp": {
+     "present": true,
+     "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34 Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
+    },
+    "approval_date": "24.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709917 doğru biçimde.",
+     "okunan_deger": "202313709917",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Barış Güler geçerli.",
+     "okunan_deger": "Barış Güler",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001754 geçerli.",
+     "okunan_deger": "10000001754",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta baris.guler@example.com ve telefon 0500 117 17 17 geçerli.",
+     "okunan_deger": "baris.guler@example.com | 0500 117 17 17",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Kurgu Yazılım A.Ş. yazılmış.",
+     "okunan_deger": "Kurgu Yazılım A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Yazılım geliştirme yazılmış.",
+     "okunan_deger": "Yazılım geliştirme",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0266 000 12 34 geçerli.",
+     "okunan_deger": "0266 000 12 34",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: ik@kurguyazilim.example.com geçerli.",
+     "okunan_deger": "ik@kurguyazilim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 27.07.2026 – 21.08.2026 geçerli.",
+     "okunan_deger": "27.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Ahmet Karaca geçerli.",
+     "okunan_deger": "Ahmet Karaca",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Yazılım Geliştirme Müdürü yazılmış.",
+     "okunan_deger": "Yazılım Geliştirme Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: ahmet.karaca@kurguyazilim.example.com geçerli.",
+     "okunan_deger": "ahmet.karaca@kurguyazilim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0266 000 12 40 geçerli.",
+     "okunan_deger": "0266 000 12 40",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 24.06.2026; belge staj başlangıcından 31 gün önce yüklenmiş.",
+     "okunan_deger": "24.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 27.07.2026 – 21.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 27.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_18.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 5.8,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202213709918",
+    "student_name": "Duygu Kılıç",
+    "tc_number": "10000001822",
+    "student_email": "duygu.kilic@example.com",
+    "student_phone": "0500 118 18 18",
+    "company_name": "Deneme Bilişim Ltd. Şti.",
+    "company_activity": "Bilgi teknolojileri danışmanlığı",
+    "company_phones": [
+     "0232 000 45 67"
+    ],
+    "company_email": "info@denemebilisim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "10.08.2026",
+    "end_date": "04.09.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Fatma Yalçın",
+    "authority_title": "İnsan Kaynakları Uzmanı",
+    "authority_email": "fatma.yalcin@denemebilisim.example.com",
+    "authority_phone": "0232 000 45 70",
+    "authority_stamp": {
+     "present": true,
+     "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No: 4 Bornova/İZMİR\nTel: 0232 000 45 67 Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+    },
+    "approval_date": "04.07.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709918 doğru biçimde.",
+     "okunan_deger": "202213709918",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Duygu Kılıç geçerli.",
+     "okunan_deger": "Duygu Kılıç",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001822 geçerli.",
+     "okunan_deger": "10000001822",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta duygu.kilic@example.com ve telefon 0500 118 18 18 geçerli.",
+     "okunan_deger": "duygu.kilic@example.com | 0500 118 18 18",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Deneme Bilişim Ltd. Şti. yazılmış.",
+     "okunan_deger": "Deneme Bilişim Ltd. Şti.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Bilgi teknolojileri danışmanlığı yazılmış.",
+     "okunan_deger": "Bilgi teknolojileri danışmanlığı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0232 000 45 67 geçerli.",
+     "okunan_deger": "0232 000 45 67",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: info@denemebilisim.example.com geçerli.",
+     "okunan_deger": "info@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 10.08.2026 – 04.09.2026 geçerli.",
+     "okunan_deger": "10.08.2026 – 04.09.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Fatma Yalçın geçerli.",
+     "okunan_deger": "Fatma Yalçın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: İnsan Kaynakları Uzmanı yazılmış.",
+     "okunan_deger": "İnsan Kaynakları Uzmanı",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: fatma.yalcin@denemebilisim.example.com geçerli.",
+     "okunan_deger": "fatma.yalcin@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0232 000 45 70 geçerli.",
+     "okunan_deger": "0232 000 45 70",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 04.07.2026; belge staj başlangıcından 35 gün önce yüklenmiş.",
+     "okunan_deger": "04.07.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 10.08.2026 – 04.09.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 10.08.2026 – 04.09.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_19.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 4.3,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202313709919",
+    "student_name": "Hakan Yavuz",
+    "tc_number": "10000001990",
+    "student_email": "hakan.yavuz@example.com",
+    "student_phone": "0500 119 19 19",
+    "company_name": "Örnek Teknoloji A.Ş.",
+    "company_activity": "Gömülü sistemler",
+    "company_phones": [
+     "0216 000 34 10"
+    ],
+    "company_email": null,
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "03.08.2026",
+    "end_date": "28.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Murat Esen",
+    "authority_title": "Ar-Ge Müdürü",
+    "authority_email": "murat.esen@ornektek.example.com",
+    "authority_phone": "0216 000 34 20",
+    "authority_stamp": {
+     "present": true,
+     "text": "Örnek Teknoloji A.Ş.\nYalı Mah. Fatih Sultan Mehmet Cad.\nErmis Plaza Kat:9 Ataşehir/İSTANBUL\nTel: 0216 000 34 10 Faks: 0216 000 34 11\nKozyatağı V.D. 000 000 0003"
+    },
+    "approval_date": "05.07.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709919 doğru biçimde.",
+     "okunan_deger": "202313709919",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Hakan Yavuz geçerli.",
+     "okunan_deger": "Hakan Yavuz",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000001990 geçerli.",
+     "okunan_deger": "10000001990",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta hakan.yavuz@example.com ve telefon 0500 119 19 19 geçerli.",
+     "okunan_deger": "hakan.yavuz@example.com | 0500 119 19 19",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Örnek Teknoloji A.Ş. yazılmış.",
+     "okunan_deger": "Örnek Teknoloji A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Gömülü sistemler yazılmış.",
+     "okunan_deger": "Gömülü sistemler",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0216 000 34 10 geçerli.",
+     "okunan_deger": "0216 000 34 10",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 8, firma e-postası: alan boş ve kaşede e-posta adresi yok; geçerli bir e-posta yazılmalı.",
+     "okunan_deger": null,
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 03.08.2026 – 28.08.2026 geçerli.",
+     "okunan_deger": "03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Murat Esen geçerli.",
+     "okunan_deger": "Murat Esen",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Ar-Ge Müdürü yazılmış.",
+     "okunan_deger": "Ar-Ge Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: murat.esen@ornektek.example.com geçerli.",
+     "okunan_deger": "murat.esen@ornektek.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0216 000 34 20 geçerli.",
+     "okunan_deger": "0216 000 34 20",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 05.07.2026; belge staj başlangıcından 27 gün önce yüklenmiş.",
+     "okunan_deger": "05.07.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 03.08.2026 – 28.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_21.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 3.8,
+   "attempts": 1,
+   "reading": {
+    "student_number": "201213709921",
+    "student_name": "Arda Bulut",
+    "tc_number": "10000002126",
+    "student_email": "arda.bulut@example.com",
+    "student_phone": "0500 121 21 21",
+    "company_name": "Model Veri Sistemleri A.Ş.",
+    "company_activity": "Veri merkezi ve bulut hizmetleri",
+    "company_phones": [
+     "0850 000 07 24"
+    ],
+    "company_email": "ik@modelveri.example.org",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "20.07.2026",
+    "end_date": "14.08.2026",
+    "saturday_work": "H",
+    "paid": "Hayır",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Gülşen Akın",
+    "authority_title": "Bilgi İşlem Şefi",
+    "authority_email": "gulsen.akin@modelveri.example.org",
+    "authority_phone": "0850 000 07 30",
+    "authority_stamp": {
+     "present": true,
+     "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\nTel:0850 000 07 24 Fax: 0216 000 07 25\ne-posta: ik@modelveri.example.org\nPendik V.D. 000 050 0005"
+    },
+    "approval_date": "17.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 1, öğrenci numarası: 201213709921 giriş yılı 2012; yıl 2015 ile 2026 arasında olmalı.",
+     "okunan_deger": "201213709921",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Arda Bulut geçerli.",
+     "okunan_deger": "Arda Bulut",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000002126 geçerli.",
+     "okunan_deger": "10000002126",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta arda.bulut@example.com ve telefon 0500 121 21 21 geçerli.",
+     "okunan_deger": "arda.bulut@example.com | 0500 121 21 21",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Model Veri Sistemleri A.Ş. yazılmış.",
+     "okunan_deger": "Model Veri Sistemleri A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Veri merkezi ve bulut hizmetleri yazılmış.",
+     "okunan_deger": "Veri merkezi ve bulut hizmetleri",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0850 000 07 24 geçerli.",
+     "okunan_deger": "0850 000 07 24",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: ik@modelveri.example.org geçerli.",
+     "okunan_deger": "ik@modelveri.example.org",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 20.07.2026 – 14.08.2026 geçerli.",
+     "okunan_deger": "20.07.2026 – 14.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: Hayır geçerli.",
+     "okunan_deger": "Hayır",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Gülşen Akın geçerli.",
+     "okunan_deger": "Gülşen Akın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Bilgi İşlem Şefi yazılmış.",
+     "okunan_deger": "Bilgi İşlem Şefi",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: gulsen.akin@modelveri.example.org geçerli.",
+     "okunan_deger": "gulsen.akin@modelveri.example.org",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0850 000 07 30 geçerli.",
+     "okunan_deger": "0850 000 07 30",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 17.06.2026; belge staj başlangıcından 31 gün önce yüklenmiş.",
+     "okunan_deger": "17.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 20.07.2026 – 14.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 20.07.2026 – 14.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_22.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 5.7,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202313709922",
+    "student_name": "Sena Korkmaz",
+    "tc_number": "10000002294",
+    "student_email": "sena.korkmaz@example.com",
+    "student_phone": "0500 122 22 22",
+    "company_name": "Kurgu Yazılım A.Ş.",
+    "company_activity": "Yazılım geliştirme",
+    "company_phones": [
+     "0266 000 12 34"
+    ],
+    "company_email": "ik@kurguyazilim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "27.07.2026",
+    "end_date": "21.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Ahmet Karaca",
+    "authority_title": "Yazılım Geliştirme Müdürü",
+    "authority_email": "ahmet.karaca@kurguyazilim",
+    "authority_phone": null,
+    "authority_stamp": {
+     "present": true,
+     "text": "Kurgu Yazılım A.Ş.\nOrta Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nAltıeylül V.D. 000 000 0001"
+    },
+    "approval_date": "22.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709922 doğru biçimde.",
+     "okunan_deger": "202313709922",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Sena Korkmaz geçerli.",
+     "okunan_deger": "Sena Korkmaz",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000002294 geçerli.",
+     "okunan_deger": "10000002294",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta sena.korkmaz@example.com ve telefon 0500 122 22 22 geçerli.",
+     "okunan_deger": "sena.korkmaz@example.com | 0500 122 22 22",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Kurgu Yazılım A.Ş. yazılmış.",
+     "okunan_deger": "Kurgu Yazılım A.Ş.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Yazılım geliştirme yazılmış.",
+     "okunan_deger": "Yazılım geliştirme",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0266 000 12 34 geçerli.",
+     "okunan_deger": "0266 000 12 34",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: ik@kurguyazilim.example.com geçerli.",
+     "okunan_deger": "ik@kurguyazilim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 27.07.2026 – 21.08.2026 geçerli.",
+     "okunan_deger": "27.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Ahmet Karaca geçerli.",
+     "okunan_deger": "Ahmet Karaca",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Yazılım Geliştirme Müdürü yazılmış.",
+     "okunan_deger": "Yazılım Geliştirme Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 17, yetkilinin e-postası: ahmet.karaca@kurguyazilim e-posta biçimine uymuyor.",
+     "okunan_deger": "ahmet.karaca@kurguyazilim",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 18, yetkilinin telefonu: alan boş ve kaşede telefon numarası yok; telefon numarası yazılmalı.",
+     "okunan_deger": null,
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 22.06.2026; belge staj başlangıcından 33 gün önce yüklenmiş.",
+     "okunan_deger": "22.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 27.07.2026 – 21.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 27.07.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_23.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 7.6,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202213709923",
+    "student_name": "Ayşe-Nur Kaplan",
+    "tc_number": "10000002362",
+    "student_email": "tolga.aslan@example.com",
+    "student_phone": "0500 123 23 23",
+    "company_name": "Deneme Bilişim Ltd. Şti.",
+    "company_activity": "3 Bilgisayar, 1 Elektrik-Elektronik",
+    "company_phones": [
+     "0232 000 45 67"
+    ],
+    "company_email": "info@denemebilisim.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "03.08.2026",
+    "end_date": "28.08.2026",
+    "saturday_work": null,
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Fatma Yalçın",
+    "authority_title": null,
+    "authority_email": "fatma.yalcin@denemebilisim.example.com",
+    "authority_phone": "0232 000 45 70",
+    "authority_stamp": {
+     "present": true,
+     "text": "Deneme Bilişim Ltd. Şti.\nAtatürk Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67 Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+    },
+    "approval_date": "02.07.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202213709923 doğru biçimde.",
+     "okunan_deger": "202213709923",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Ayşe-Nur Kaplan rakam ya da işaret içeriyor; yalnızca harf ve boşluk olmalı.",
+     "okunan_deger": "Ayşe-Nur Kaplan",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000002362 geçerli.",
+     "okunan_deger": "10000002362",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta tolga.aslan@example.com ve telefon 0500 123 23 23 geçerli.",
+     "okunan_deger": "tolga.aslan@example.com | 0500 123 23 23",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "dogru",
+     "gerekce": "Madde 5, firma adı: Deneme Bilişim Ltd. Şti. yazılmış.",
+     "okunan_deger": "Deneme Bilişim Ltd. Şti.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: 3 Bilgisayar, 1 Elektrik-Elektronik yazılmış.",
+     "okunan_deger": "3 Bilgisayar, 1 Elektrik-Elektronik",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0232 000 45 67 geçerli.",
+     "okunan_deger": "0232 000 45 67",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: info@denemebilisim.example.com geçerli.",
+     "okunan_deger": "info@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "dogru",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 03.08.2026 – 28.08.2026 geçerli.",
+     "okunan_deger": "03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 13, cumartesi çalışma: alan boş; E, H, Evet ya da Hayır yazılmalı.",
+     "okunan_deger": null,
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "dogru",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Fatma Yalçın geçerli.",
+     "okunan_deger": "Fatma Yalçın",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: alan boş; doldurulmalı.",
+     "okunan_deger": null,
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: fatma.yalcin@denemebilisim.example.com geçerli.",
+     "okunan_deger": "fatma.yalcin@denemebilisim.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0232 000 45 70 geçerli.",
+     "okunan_deger": "0232 000 45 70",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "dogru",
+     "gerekce": "Madde 21, onay tarihi ve teslim: onay tarihi 02.07.2026; belge staj başlangıcından 30 gün önce yüklenmiş.",
+     "okunan_deger": "02.07.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "dogru",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: 03.08.2026 – 28.08.2026 arası 20 iş günü; staj dönemi akademik takvime uygun.",
+     "okunan_deger": "20 iş günü | 03.08.2026 – 28.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  },
+  {
+   "document": "ek1_24.pdf",
+   "error": null,
+   "from_cache": true,
+   "seconds": 3.8,
+   "attempts": 1,
+   "reading": {
+    "student_number": "202313709924",
+    "student_name": "Merve Çakır",
+    "tc_number": "10000002430",
+    "student_email": "merve.cakir@example.com",
+    "student_phone": "0500 124 24 24",
+    "company_name": null,
+    "company_activity": "Gömülü sistemler",
+    "company_phones": [
+     "0216 000 34 10"
+    ],
+    "company_email": "kariyer@ornektek.example.com",
+    "abroad": "H",
+    "internship_days": "20 iş günü",
+    "start_date": "31.06.2026",
+    "end_date": "21.08.2026",
+    "saturday_work": "H",
+    "paid": "H",
+    "company_stamp": {
+     "present": false,
+     "text": null
+    },
+    "authority_name": "Dr.",
+    "authority_title": "Ar-Ge Müdürü",
+    "authority_email": "murat.esen@ornektek.example.com",
+    "authority_phone": "0216 000 34 20",
+    "authority_stamp": {
+     "present": true,
+     "text": "Örnek Teknoloji A.Ş.\nPlaza Kat: 3 Ataşehir / İSTANBUL\nTel: 0216 000 34 10 Fax: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
+    },
+    "approval_date": "03.06.2026"
+   },
+   "results": [
+    {
+     "madde": 1,
+     "sonuc": "dogru",
+     "gerekce": "Madde 1, öğrenci numarası: 202313709924 doğru biçimde.",
+     "okunan_deger": "202313709924",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 2,
+     "sonuc": "dogru",
+     "gerekce": "Madde 2, öğrencinin adı soyadı: Merve Çakır geçerli.",
+     "okunan_deger": "Merve Çakır",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 3,
+     "sonuc": "dogru",
+     "gerekce": "Madde 3, TC kimlik numarası: 10000002430 geçerli.",
+     "okunan_deger": "10000002430",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 4,
+     "sonuc": "dogru",
+     "gerekce": "Madde 4, öğrencinin e-postası ve telefonu: e-posta merve.cakir@example.com ve telefon 0500 124 24 24 geçerli.",
+     "okunan_deger": "merve.cakir@example.com | 0500 124 24 24",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 5,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 5, firma adı: alan boş; doldurulmalı.",
+     "okunan_deger": null,
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 6,
+     "sonuc": "dogru",
+     "gerekce": "Madde 6, faaliyet alanı: Gömülü sistemler yazılmış.",
+     "okunan_deger": "Gömülü sistemler",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 7,
+     "sonuc": "dogru",
+     "gerekce": "Madde 7, firma telefonu: 0216 000 34 10 geçerli.",
+     "okunan_deger": "0216 000 34 10",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 8,
+     "sonuc": "dogru",
+     "gerekce": "Madde 8, firma e-postası: kariyer@ornektek.example.com geçerli.",
+     "okunan_deger": "kariyer@ornektek.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 11,
+     "sonuc": "dogru",
+     "gerekce": "Madde 11, yurt dışı stajı: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 12,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 12, staj başlama ve bitiş tarihleri: 31.06.2026 geçerli bir tarih değil; gün.ay.yıl biçiminde yazılmalı.",
+     "okunan_deger": "31.06.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 13,
+     "sonuc": "dogru",
+     "gerekce": "Madde 13, cumartesi çalışma: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 14,
+     "sonuc": "dogru",
+     "gerekce": "Madde 14, ücret: H geçerli.",
+     "okunan_deger": "H",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 15,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 15, yetkilinin adı soyadı: Dr. ad ve soyad içermiyor; ad ve soyad birlikte yazılmalı.",
+     "okunan_deger": "Dr.",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 16,
+     "sonuc": "dogru",
+     "gerekce": "Madde 16, yetkilinin görev unvanı: Ar-Ge Müdürü yazılmış.",
+     "okunan_deger": "Ar-Ge Müdürü",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 17,
+     "sonuc": "dogru",
+     "gerekce": "Madde 17, yetkilinin e-postası: murat.esen@ornektek.example.com geçerli.",
+     "okunan_deger": "murat.esen@ornektek.example.com",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 18,
+     "sonuc": "dogru",
+     "gerekce": "Madde 18, yetkilinin telefonu: 0216 000 34 20 geçerli.",
+     "okunan_deger": "0216 000 34 20",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 21,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 21, onay tarihi ve teslim: staj başlama tarihi okunamadığı için teslim süresi denetlenemedi.",
+     "okunan_deger": "03.06.2026",
+     "karar_turu": "kural"
+    },
+    {
+     "madde": 26,
+     "sonuc": "yanlis",
+     "gerekce": "Madde 26, staj tarihlerinin uygunluğu: staj başlama ve bitiş tarihleri okunamadığı için tarihler denetlenemedi.",
+     "okunan_deger": "20 iş günü | 31.06.2026 – 21.08.2026",
+     "karar_turu": "kural"
+    }
+   ]
+  }
+ ]
+}

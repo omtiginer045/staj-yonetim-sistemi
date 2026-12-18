@@ -6,7 +6,7 @@ import pytest
 
 from denetim.kurallar.maddeler import RULE_CHECKS
 from test_seti import yollar
-from test_seti.belgeler import DOCUMENTS, ITEMS, labels_rows, manifest_rows
+from test_seti.belgeler import DOCUMENTS, ITEMS, ground_truth, labels_rows, manifest_rows
 
 LABELED = [d for d in DOCUMENTS if d.template != "ek1a"]
 
@@ -76,6 +76,14 @@ def test_labels_csv_is_up_to_date():
 def test_manifest_csv_is_up_to_date():
     with open(yollar.MANIFEST_CSV, encoding="utf-8", newline="") as f:
         assert list(csv.DictReader(f)) == manifest_rows()
+
+
+def test_ground_truth_json_is_up_to_date():
+    import json
+
+    data = json.loads(yollar.GROUND_TRUTH_JSON.read_text(encoding="utf-8"))
+    assert data == ground_truth()
+    assert len(data) == len(LABELED)
 
 
 def test_every_document_pdf_exists():

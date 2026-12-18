@@ -12,3 +12,4 @@ venv/
 *.log
 uploads/
 *.egg-info/
+.cache/

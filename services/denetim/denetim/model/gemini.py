@@ -1,0 +1,84 @@
+"""Gemini sağlayıcısı (Google AI Studio, google-genai SDK)."""
+
+import re
+import time
+from collections.abc import Callable
+
+from google import genai
+from google.genai import errors, types
+from pydantic import ValidationError
+
+from denetim.model.istem import EXTRACTION_PROMPT
+from denetim.model.okuma import Ek1Reading
+from denetim.model.saglayici import ProviderBusyError, ProviderError
+from denetim.pdf.sayfalar import IMAGE_MIME_TYPE
+
+DEFAULT_THINKING_LEVEL = "LOW"  # alanları okumak için uzun düşünme gerekmez; süreyi kısaltır (FO-07). gemini-3.8-flash MINIMAL desteklemiyor.
+BUSY_CODES = {429, 500, 503, 504}  # istek sınırı ya da geçici yoğunluk: bekleyip yeniden dene
+MAX_ATTEMPTS = 6
+BASE_DELAY_SECONDS = 10.0
+MAX_DELAY_SECONDS = 120.0
+
+
+def _suggested_delay(error: errors.APIError) -> float | None:
+    """Google hata cevabında önerilen bekleme süresi (ör. "retryDelay": "31s")."""
+    body = error.details if isinstance(error.details, dict) else {}
+    for detail in body.get("error", {}).get("details", []) or []:
+        match = re.fullmatch(r"(\d+(?:\.\d+)?)s", str(detail.get("retryDelay", "")))
+        if match:
+            return float(match[1]) + 1.0
+    return None
+
+
+class GeminiProvider:
+    name = "gemini"
+
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        model: str,
+        thinking_level: str = DEFAULT_THINKING_LEVEL,
+        client=None,
+        sleep: Callable[[float], None] = time.sleep,
+        max_attempts: int = MAX_ATTEMPTS,
+    ):
+        self.model = model
+        self.thinking_level = thinking_level.upper()
+        # Okumayı etkileyen ayarlar; değerlendirme önbelleğinin anahtarına girer.
+        self.cache_tag = f"thinking={self.thinking_level};image={IMAGE_MIME_TYPE}"
+        self._client = client or genai.Client(api_key=api_key)
+        self._sleep = sleep
+        self._max_attempts = max_attempts
+        self.last_attempts = 0  # son istekte yapılan deneme sayısı (değerlendirme raporu için)
+
+    def extract_fields(self, pages: list[bytes]) -> Ek1Reading:
+        contents = [types.Part.from_bytes(data=page, mime_type=IMAGE_MIME_TYPE) for page in pages] + [EXTRACTION_PROMPT]
+        config = types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=Ek1Reading,
+            thinking_config=types.ThinkingConfig(thinking_level=self.thinking_level),
+        )
+        response = self._generate(contents, config)
+        if isinstance(response.parsed, Ek1Reading):
+            return response.parsed
+        try:
+            return Ek1Reading.model_validate_json(response.text or "")
+        except ValidationError as exc:
+            raise ProviderError("Gemini cevabı beklenen JSON biçiminde değil.") from exc
+
+    def _generate(self, contents, config):
+        for attempt in range(1, self._max_attempts + 1):
+            self.last_attempts = attempt
+            try:
+                return self._client.models.generate_content(model=self.model, contents=contents, config=config)
+            except errors.APIError as exc:
+                if exc.code not in BUSY_CODES:
+                    raise ProviderError(f"Gemini isteği reddetti ({exc.code} {exc.status}): {exc.message}") from exc
+                if attempt == self._max_attempts:
+                    raise ProviderBusyError(
+                        f"Gemini {self._max_attempts} denemede cevap vermedi ({exc.code} {exc.status})."
+                    ) from exc
+                delay = _suggested_delay(exc) or BASE_DELAY_SECONDS * 2 ** (attempt - 1)
+                self._sleep(min(delay, MAX_DELAY_SECONDS))
+        raise AssertionError("ulaşılamaz")

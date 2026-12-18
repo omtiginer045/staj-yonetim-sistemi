@@ -48,8 +48,9 @@ apps/web/                     Next.js uygulaması (TypeScript)
 services/denetim/             FastAPI denetim servisi (Python)
   denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
   denetim/takvim/             iş günü hesabı
-  denetim/model/              VisionProvider ve sağlayıcılar (gemini, ollama)
-  denetim/pdf/                PDF yapı incelemesi
+  denetim/model/              VisionProvider ve sağlayıcılar (gemini; ollama sunumdan önce)
+  denetim/pdf/                PDF sayfalarını resme çevirme, PDF yapı incelemesi
+  denetim/degerlendirme/      değerlendirme komutu (python -m denetim.degerlendirme)
   tests/
   test_seti/                  sentetik EK-1 test setinin üreticisi (python -m test_seti; Docker imajına girmez)
 data/akademik_takvim.json     akademik takvim ve tatiller (ilk veri; veritabanı buradan doldurulur)
@@ -58,6 +59,7 @@ test-data/ek1/sablon/         resmî boş formlar (EK-1 Rev 00 ve 01, EK-1A)
 test-data/ek1/belgeler/       SAHTE EK-1 belgeleri (PDF, test_seti ile üretilir)
 test-data/ek1/belgeler.csv    her belgenin şablonu, yükleme zamanı, kaynağı ve bilinçli hataları
 test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanlış
+test-data/ek1/alanlar.json    her belgede modelin okuması gereken değerler (alan okuma doğruluğu için)
 ```
 
 ## Yayın (deploy)
@@ -204,9 +206,11 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 - Varsayılan sağlayıcı: **Gemini Flash** (Google AI Studio ücretsiz katmanı). Model adı `.env` içinde (`GEMINI_MODEL`); kodda sabit yazılmaz.
 - Tüm model çağrıları tek bir sağlayıcı arayüzünden geçer (ör. `VisionProvider.extract_fields()`, `judge()`). Sağlayıcı `.env` ile seçilir (`VISION_PROVIDER=gemini|ollama`). Kodun başka yerinde doğrudan model SDK'sı çağrılmaz.
 - Ücretsiz katmanda gönderilen veriler sağlayıcı tarafından ürün geliştirmede kullanılabilir. Bu yüzden projede **yalnızca sahte belgeler** kullanılır; gerçek bir öğrencinin belgesi asla gönderilmez.
-- Gerçek kullanımda hedef mimari yerel modeldir (komisyonun sistemiyle aynı: veriler kurum dışına çıkmaz). Bu nedenle `ollama` sağlayıcısı da çalışır halde tutulur.
+- Gerçek kullanımda hedef mimari yerel modeldir (komisyonun sistemiyle aynı: veriler kurum dışına çıkmaz). Bu nedenle `ollama` sağlayıcısı **sunumdan önce** eklenir ve çalışır halde tutulur: FO-06 ve kabul kriteri 8, sağlayıcının yalnızca ayar değiştirilerek değiştirilmesini ister. Yerel modelin iyi sonuç vermesi şart değildir, çalışması yeterlidir.
+- Alan çıkarımında model her değeri **yazıldığı gibi** okur; düzeltmez, tamamlamaz, biçimlendirmez. Kaşeler iki yerde ayrı okunur: firma bölümü (`company_stamp`) ve İmza/Kaşe kutusu (`authority_stamp`). Talimat `denetim/model/istem.py` içindedir; metin değişirse `PROMPT_VERSION` artırılır.
+- Mevcut model: `gemini-3.5-flash-lite` (`.env`; kullanıcı kararı, 18.12.2026). `gemini-3.8-flash` aynı belgeyi kusursuz okudu ama yoğunluk nedeniyle 135 sn sürdü (FO-07: en çok 60 sn); Flash-Lite 7,5 sn. Düşünme düzeyi `GEMINI_THINKING_LEVEL=LOW`, sayfalar JPEG olarak gönderilir. 503 (yoğunluk) ve 429 (istek sınırı) hatalarında artan aralıklarla 6 kez denenir; Google bekleme süresi önerirse ona uyulur.
 - Ücretsiz katmanın istek sınırları vardır: istekler sıraya alınır, 429 hatasında bekleyip yeniden denenir, kota dolarsa öğrenciye "denetim sırada" durumu gösterilir.
-- Değerlendirme komutu aynı test setini iki sağlayıcıyla da çalıştırıp karşılaştırma tablosu üretebilmeli.
+- İki sağlayıcıyla karşılaştırma tablosu isteğe bağlıdır (kullanıcı kararı, 18.12.2026); değerlendirme raporunun JSON çıktısı buna hazırdır.
 
 ### Değerlendirme
 - `test-data/ek1/etiketler.csv`: her satır `belge, madde, beklenen (dogru/yanlis)`.
@@ -214,6 +218,8 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 - Test seti `services/denetim/test_seti/` ile üretilir ve elle düzenlenmez; belge eklemek ya da değiştirmek için `test_seti/belgeler.py` değiştirilip `python -m test_seti` çalıştırılır. Üretim belirleyicidir (aynı girdi, aynı dosyalar).
 - Bir değerlendirme komutu tüm test belgelerini denetler ve **madde bazında** doğruluk, yanlış pozitif ve yanlış negatif sayılarını raporlar. Sonuçlar `docs/raporlar/` altına yazılır.
 - Etiketi olmayan madde değerlendirme dışında kalır (komisyonun uzlaşmadığı maddelerin dışarıda bırakılmasıyla aynı mantık).
+- Komut: `python -m denetim.degerlendirme` (services/denetim içinde). Raporu `docs/raporlar/degerlendirme/<tarih>-<sağlayıcı>-<model>.md` ve `.json` olarak yazar: kabul kriteri 2, madde bazında yakalanan hata / yanlış red / kaçan hata, alan okuma doğruluğu (`alanlar.json`'a göre), belge başına süre (FO-07) ve farklar.
+- Modelin okumaları `services/denetim/.cache/` altında önbelleğe alınır (commit edilmez); aynı belge, model ve talimat sürümü için ikinci kez istek gitmez. `--sadece-onbellek` hiç istek göndermeden raporu yeniden üretir; `--belge ek1_07.pdf` tek belgeyi çalıştırır.
 
 ## Bildirimler
 
@@ -266,7 +272,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 2. ✅ Kural doğrulayıcıları ve ortak tanımlar (saf fonksiyonlar + birim testleri; model gerekmez)
 3. ✅ Akademik takvim ve tatil verisi, iş günü hesaplayıcı (madde 26)
 4. ✅ Sahte EK-1 test seti ve `etiketler.csv`
-5. Alan çıkarımı (görsel dil modeli) ve değerlendirme komutu
+5. ✅ Alan çıkarımı (görsel dil modeli) ve değerlendirme komutu
 6. Model ve PDF maddeleri (0, 9, 10, 19, 20, 22, 25)
 7. Veritabanı şeması, roller, giriş, demo hesapları
 8. Staj Bilgi Merkezi

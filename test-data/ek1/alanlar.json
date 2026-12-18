@@ -1,0 +1,759 @@
+{
+ "ek1_01.pdf": {
+  "student_number": "202313709901",
+  "student_name": "Elif Yıldırım",
+  "tc_number": "10000000146",
+  "nationality": null,
+  "student_email": "elif.yildirim@example.com",
+  "student_phone": "0500 101 01 01",
+  "company_name": "Kurgu Yazılım A.Ş.",
+  "company_activity": "Yazılım geliştirme",
+  "company_phones": [
+   "0266 000 12 34"
+  ],
+  "company_email": "ik@kurguyazilim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "03.08.2026",
+  "end_date": "28.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Ahmet Karaca",
+  "authority_title": "Yazılım Geliştirme Müdürü",
+  "authority_email": "ahmet.karaca@kurguyazilim.example.com",
+  "authority_phone": "0266 000 12 40",
+  "authority_stamp": {
+   "present": true,
+   "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34  Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
+  },
+  "approval_date": "18.06.2026"
+ },
+ "ek1_02.pdf": {
+  "student_number": "202213709902",
+  "student_name": "Mert Kaya",
+  "tc_number": "10000000214",
+  "nationality": null,
+  "student_email": "mert.kaya@example.com",
+  "student_phone": "0500 102 02 02",
+  "company_name": "Deneme Bilişim Ltd. Şti.",
+  "company_activity": "Bilgi teknolojileri danışmanlığı",
+  "company_phones": [
+   "0232 000 45 67"
+  ],
+  "company_email": "info@denemebilisim.example.com",
+  "abroad": "Hayır",
+  "internship_days": "20 iş günü",
+  "start_date": "3 Ağustos 2026",
+  "end_date": "25 Ağustos 2026",
+  "saturday_work": "E",
+  "paid": "Evet",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Fatma Yalçın",
+  "authority_title": "İnsan Kaynakları Uzmanı",
+  "authority_email": "fatma.yalcin@denemebilisim.example.com",
+  "authority_phone": "0232 000 45 70",
+  "authority_stamp": {
+   "present": true,
+   "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+  },
+  "approval_date": "29 Haziran 2026"
+ },
+ "ek1_03.pdf": {
+  "student_number": "202313709903",
+  "student_name": "Zeynep Arslan",
+  "tc_number": "10000000382",
+  "nationality": null,
+  "student_email": "zeynep.arslan@example.com",
+  "student_phone": "0500 103 03 03",
+  "company_name": "Örnek Teknoloji A.Ş.",
+  "company_activity": "Gömülü sistemler",
+  "company_phones": [],
+  "company_email": "",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "10.08.2026",
+  "end_date": "04.09.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": true,
+   "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
+  },
+  "authority_name": "Murat Esen",
+  "authority_title": "Ar-Ge Müdürü",
+  "authority_email": "murat.esen@ornektek.example.com",
+  "authority_phone": "0216 000 34 20",
+  "authority_stamp": {
+   "present": true,
+   "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
+  },
+  "approval_date": "23.06.2026"
+ },
+ "ek1_04.pdf": {
+  "student_number": "202213709904",
+  "student_name": "Burak Demir",
+  "tc_number": "10000000450",
+  "nationality": null,
+  "student_email": "burak.demir@example.com",
+  "student_phone": "0500 104 04 04",
+  "company_name": "Hayal Elektronik San. ve Tic. Ltd. Şti.",
+  "company_activity": "Elektronik kart tasarımı",
+  "company_phones": [
+   "0312 000 78 90"
+  ],
+  "company_email": "bilgi@hayalelektronik.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "20.07.2026",
+  "end_date": "14.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Doç. Dr. Selma TUNÇ",
+  "authority_title": "Ar-Ge Direktörü",
+  "authority_email": "selma.tunc@hayalelektronik.example.com",
+  "authority_phone": "Dahili 116",
+  "authority_stamp": {
+   "present": true,
+   "text": "Doç. Dr. Selma TUNÇ\nAr-Ge Direktörü"
+  },
+  "approval_date": "13.06.2026"
+ },
+ "ek1_05.pdf": {
+  "student_number": "202213709905",
+  "student_name": "Aysel Mammadova",
+  "tc_number": "99123456740 / Azerbaycan",
+  "nationality": null,
+  "student_email": "aysel.mammadova@example.com",
+  "student_phone": "0500 105 05 05",
+  "company_name": "Model Veri Sistemleri A.Ş.",
+  "company_activity": "Veri merkezi ve bulut hizmetleri",
+  "company_phones": [
+   "0850 000 07 24"
+  ],
+  "company_email": "ik@modelveri.example.org",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "23.06.25",
+  "end_date": "21.07.25",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Gülşen Akın",
+  "authority_title": "Bilgi İşlem Şefi",
+  "authority_email": "gulsen.akin@modelveri.example.org",
+  "authority_phone": "0850 000 07 30",
+  "authority_stamp": {
+   "present": true,
+   "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24  Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D. 000 000 0005"
+  },
+  "approval_date": "26.05.25"
+ },
+ "ek1_06.pdf": {
+  "student_number": "202313709906",
+  "student_name": "Emre Şahin",
+  "tc_number": "10000000696",
+  "nationality": null,
+  "student_email": "emre.sahin@example.com",
+  "student_phone": "0500 106 06 06",
+  "company_name": "Kurgu Yazılım A.Ş.",
+  "company_activity": "Yazılım geliştirme",
+  "company_phones": [
+   "0266 000 12 34"
+  ],
+  "company_email": "ik@kurguyazilim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "27.07.2026",
+  "end_date": "21.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Ahmet Karaca",
+  "authority_title": "Yazılım Geliştirme Müdürü",
+  "authority_email": "ahmet.karaca@kurguyazilim.example.com",
+  "authority_phone": "0266 000 12 40",
+  "authority_stamp": {
+   "present": true,
+   "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34  Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
+  },
+  "approval_date": "27.06.2026"
+ },
+ "ek1_07.pdf": {
+  "student_number": "202313709907",
+  "student_name": "Selin Aydın",
+  "tc_number": "99123456740",
+  "nationality": null,
+  "student_email": "selin.aydin@example.com",
+  "student_phone": "0500 107 07 07",
+  "company_name": "Deneme Bilişim Ltd. Şti.",
+  "company_activity": "Bilgi teknolojileri danışmanlığı",
+  "company_phones": [
+   "0232 000 45 67"
+  ],
+  "company_email": "info@denemebilisim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "03.08.2026",
+  "end_date": "28.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Fatma Yalçın",
+  "authority_title": "İnsan Kaynakları Uzmanı",
+  "authority_email": "fatma.yalcin@denemebilisim.example.com",
+  "authority_phone": "0232 000 45 70",
+  "authority_stamp": {
+   "present": true,
+   "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+  },
+  "approval_date": "03.07.2026"
+ },
+ "ek1_08.pdf": {
+  "student_number": "202213709908",
+  "student_name": "Can Öztürk",
+  "tc_number": "10000000832",
+  "nationality": null,
+  "student_email": "can.ozturk@example.com",
+  "student_phone": "0500 108 08 08",
+  "company_name": "Deneme Bilişim Ltd. Şti.",
+  "company_activity": "Bilgi teknolojileri danışmanlığı",
+  "company_phones": [
+   "0232 000 45 67"
+  ],
+  "company_email": "info@denemebilisim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "10.08.2026",
+  "end_date": "04.09.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Fatma Yalçın",
+  "authority_title": "İnsan Kaynakları Uzmanı",
+  "authority_email": "fatma.yalcin@denemebilisim.example.com",
+  "authority_phone": "0232 000 45 70",
+  "authority_stamp": {
+   "present": true,
+   "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+  },
+  "approval_date": "06.07.2026"
+ },
+ "ek1_09.pdf": {
+  "student_number": "202313709909",
+  "student_name": "Deniz Koç",
+  "tc_number": "10000000900",
+  "nationality": null,
+  "student_email": "deniz.koc@example.com",
+  "student_phone": null,
+  "company_name": "Örnek Teknoloji A.Ş.",
+  "company_activity": "Gömülü sistemler",
+  "company_phones": [
+   "0216 000 34 10"
+  ],
+  "company_email": "kariyer@ornektek.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "17.08.2026",
+  "end_date": "11.09.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Murat Esen",
+  "authority_title": "Ar-Ge Müdürü",
+  "authority_email": "murat.esen@ornektek.example.com",
+  "authority_phone": "0216 000 34 20",
+  "authority_stamp": {
+   "present": true,
+   "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
+  },
+  "approval_date": "08.07.2026"
+ },
+ "ek1_10.pdf": {
+  "student_number": "202213709910",
+  "student_name": "Ece Kurt",
+  "tc_number": "10000001068",
+  "nationality": null,
+  "student_email": "ece.kurt@example.com",
+  "student_phone": "0500 110 10 10",
+  "company_name": "Hayal Elektronik San. ve Tic. Ltd. Şti.",
+  "company_activity": "Elektronik kart tasarımı",
+  "company_phones": [
+   "612 1400"
+  ],
+  "company_email": "bilgi@hayalelektronik.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "20.07.2026",
+  "end_date": "14.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Serkan Öner",
+  "authority_title": "Kıdemli Elektronik Mühendisi",
+  "authority_email": "serkan.oner@hayalelektronik.example.com",
+  "authority_phone": "0312 000 78 95",
+  "authority_stamp": {
+   "present": true,
+   "text": "Hayal Elektronik San. ve Tic. Ltd. Şti.\nKurgu OSB 5. Cad. No:7 Sincan/ANKARA\nTel: 0312 000 78 90  Faks: 0312 000 78 91\nE-posta: bilgi@hayalelektronik.example.com\nSincan V.D. 000 000 0004"
+  },
+  "approval_date": "20.06.2026"
+ },
+ "ek1_11.pdf": {
+  "student_number": "202313709911",
+  "student_name": "Yusuf Polat",
+  "tc_number": "10000001136",
+  "nationality": null,
+  "student_email": "yusuf.polat@example.com",
+  "student_phone": "0500 111 11 11",
+  "company_name": "Model Veri Sistemleri A.Ş.",
+  "company_activity": "Veri merkezi ve bulut hizmetleri",
+  "company_phones": [
+   "0850 000 07 24"
+  ],
+  "company_email": "ik@modelveri.example.org",
+  "abroad": "",
+  "internship_days": "20 iş günü",
+  "start_date": "27.07.2026",
+  "end_date": "21.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Gülşen Akın",
+  "authority_title": "Bilgi İşlem Şefi",
+  "authority_email": "gulsen.akin@modelveri.example.org",
+  "authority_phone": "0850 000 07 30",
+  "authority_stamp": {
+   "present": true,
+   "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24  Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D. 000 000 0005"
+  },
+  "approval_date": "28.06.2026"
+ },
+ "ek1_12.pdf": {
+  "student_number": "202213709912",
+  "student_name": "Melis Doğan",
+  "tc_number": "10000001204",
+  "nationality": null,
+  "student_email": "melis.dogan@example.com",
+  "student_phone": "0500 112 12 12",
+  "company_name": "Kurgu Yazılım A.Ş.",
+  "company_activity": "Yazılım geliştirme",
+  "company_phones": [
+   "0266 000 12 34"
+  ],
+  "company_email": "ik@kurguyazilim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "20.07.2026",
+  "end_date": "21.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Ahmet Karaca",
+  "authority_title": "Yazılım Geliştirme Müdürü",
+  "authority_email": "ahmet.karaca@kurguyazilim.example.com",
+  "authority_phone": "0266 000 12 40",
+  "authority_stamp": {
+   "present": true,
+   "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34  Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
+  },
+  "approval_date": "16.06.2026"
+ },
+ "ek1_13.pdf": {
+  "student_number": "202313709913",
+  "student_name": "Kaan Erdem",
+  "tc_number": "10000001372",
+  "nationality": null,
+  "student_email": "kaan.erdem@example.com",
+  "student_phone": "0500 113 13 13",
+  "company_name": "Deneme Bilişim Ltd. Şti.",
+  "company_activity": "Bilgi teknolojileri danışmanlığı",
+  "company_phones": [
+   "0232 000 45 67"
+  ],
+  "company_email": "info@denemebilisim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "03.08.2026",
+  "end_date": "27.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Fatma Yalçın",
+  "authority_title": "İnsan Kaynakları Uzmanı",
+  "authority_email": "fatma.yalcin@denemebilisim.example.com",
+  "authority_phone": "0232 000 45 70",
+  "authority_stamp": {
+   "present": true,
+   "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+  },
+  "approval_date": "30.06.2026"
+ },
+ "ek1_14.pdf": {
+  "student_number": "202213709914",
+  "student_name": "İrem Aksoy",
+  "tc_number": "10000001440",
+  "nationality": null,
+  "student_email": "irem.aksoy@example.com",
+  "student_phone": "0500 114 14 14",
+  "company_name": "Örnek Teknoloji A.Ş.",
+  "company_activity": "Gömülü sistemler",
+  "company_phones": [
+   "0216 000 34 10"
+  ],
+  "company_email": "kariyer@ornektek.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "18.08.2026",
+  "end_date": "14.09.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Murat Esen",
+  "authority_title": "Ar-Ge Müdürü",
+  "authority_email": "murat.esen@ornektek.example.com",
+  "authority_phone": "0216 000 34 20",
+  "authority_stamp": {
+   "present": true,
+   "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
+  },
+  "approval_date": "13.07.2026"
+ },
+ "ek1_15.pdf": {
+  "student_number": "202313709915",
+  "student_name": "Oğuz Tekin",
+  "tc_number": "10000001518",
+  "nationality": null,
+  "student_email": "oguz.tekin@example.com",
+  "student_phone": "0500 115 15 15",
+  "company_name": "Hayal Elektronik San. ve Tic. Ltd. Şti.",
+  "company_activity": "Elektronik kart tasarımı",
+  "company_phones": [
+   "0312 000 78 90"
+  ],
+  "company_email": "bilgi@hayalelektronik.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "10.08.2026",
+  "end_date": "04.09.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Serkan Öner",
+  "authority_title": "Kıdemli Elektronik Mühendisi",
+  "authority_email": "serkan.oner@hayalelektronik.example.com",
+  "authority_phone": "0312 000 78 95",
+  "authority_stamp": {
+   "present": true,
+   "text": "Hayal Elektronik San. ve Tic. Ltd. Şti.\nKurgu OSB 5. Cad. No:7 Sincan/ANKARA\nTel: 0312 000 78 90  Faks: 0312 000 78 91\nE-posta: bilgi@hayalelektronik.example.com\nSincan V.D. 000 000 0004"
+  },
+  "approval_date": "30.07.2026"
+ },
+ "ek1_16.pdf": {
+  "student_number": "202213709916",
+  "student_name": "Gizem Uçar",
+  "tc_number": "10000001686",
+  "nationality": null,
+  "student_email": "gizem.ucar@example.com",
+  "student_phone": "0500 116 16 16",
+  "company_name": "Model Veri Sistemleri A.Ş.",
+  "company_activity": "Veri merkezi ve bulut hizmetleri",
+  "company_phones": [
+   "0850 000 07 24"
+  ],
+  "company_email": "ik@modelveri.example.org",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "03.08.2026",
+  "end_date": "28.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Gülşen Akın",
+  "authority_title": "Bilgi İşlem Şefi",
+  "authority_email": "gulsen.akin@modelveri.example.org",
+  "authority_phone": "0850 000 07 30",
+  "authority_stamp": {
+   "present": true,
+   "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24  Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D. 000 000 0005"
+  },
+  "approval_date": "01.07.2026"
+ },
+ "ek1_17.pdf": {
+  "student_number": "202313709917",
+  "student_name": "Barış Güler",
+  "tc_number": "10000001754",
+  "nationality": null,
+  "student_email": "baris.guler@example.com",
+  "student_phone": "0500 117 17 17",
+  "company_name": "Kurgu Yazılım A.Ş.",
+  "company_activity": "Yazılım geliştirme",
+  "company_phones": [
+   "0266 000 12 34"
+  ],
+  "company_email": "ik@kurguyazilim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "27.07.2026",
+  "end_date": "21.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Ahmet Karaca",
+  "authority_title": "Yazılım Geliştirme Müdürü",
+  "authority_email": "ahmet.karaca@kurguyazilim.example.com",
+  "authority_phone": "0266 000 12 40",
+  "authority_stamp": {
+   "present": true,
+   "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34  Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
+  },
+  "approval_date": "24.06.2026"
+ },
+ "ek1_18.pdf": {
+  "student_number": "202213709918",
+  "student_name": "Duygu Kılıç",
+  "tc_number": "10000001822",
+  "nationality": null,
+  "student_email": "duygu.kilic@example.com",
+  "student_phone": "0500 118 18 18",
+  "company_name": "Deneme Bilişim Ltd. Şti.",
+  "company_activity": "Bilgi teknolojileri danışmanlığı",
+  "company_phones": [
+   "0232 000 45 67"
+  ],
+  "company_email": "info@denemebilisim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "10.08.2026",
+  "end_date": "04.09.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Fatma Yalçın",
+  "authority_title": "İnsan Kaynakları Uzmanı",
+  "authority_email": "fatma.yalcin@denemebilisim.example.com",
+  "authority_phone": "0232 000 45 70",
+  "authority_stamp": {
+   "present": true,
+   "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+  },
+  "approval_date": "04.07.2026"
+ },
+ "ek1_19.pdf": {
+  "student_number": "202313709919",
+  "student_name": "Hakan Yavuz",
+  "tc_number": "10000001990",
+  "nationality": null,
+  "student_email": "hakan.yavuz@example.com",
+  "student_phone": "0500 119 19 19",
+  "company_name": "Örnek Teknoloji A.Ş.",
+  "company_activity": "Gömülü sistemler",
+  "company_phones": [
+   "0216 000 34 10"
+  ],
+  "company_email": "",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "03.08.2026",
+  "end_date": "28.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Murat Esen",
+  "authority_title": "Ar-Ge Müdürü",
+  "authority_email": "murat.esen@ornektek.example.com",
+  "authority_phone": "0216 000 34 20",
+  "authority_stamp": {
+   "present": true,
+   "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nKozyatağı V.D. 000 000 0003"
+  },
+  "approval_date": "05.07.2026"
+ },
+ "ek1_21.pdf": {
+  "student_number": "201213709921",
+  "student_name": "Arda Bulut",
+  "tc_number": "10000002126",
+  "nationality": null,
+  "student_email": "arda.bulut@example.com",
+  "student_phone": "0500 121 21 21",
+  "company_name": "Model Veri Sistemleri A.Ş.",
+  "company_activity": "Veri merkezi ve bulut hizmetleri",
+  "company_phones": [
+   "0850 000 07 24"
+  ],
+  "company_email": "ik@modelveri.example.org",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "20.07.2026",
+  "end_date": "14.08.2026",
+  "saturday_work": "H",
+  "paid": "Hayir",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Gülşen Akın",
+  "authority_title": "Bilgi İşlem Şefi",
+  "authority_email": "gulsen.akin@modelveri.example.org",
+  "authority_phone": "0850 000 07 30",
+  "authority_stamp": {
+   "present": true,
+   "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24  Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D. 000 000 0005"
+  },
+  "approval_date": "17.06.2026"
+ },
+ "ek1_22.pdf": {
+  "student_number": "202313709922",
+  "student_name": "Sena Korkmaz",
+  "tc_number": "10000002294",
+  "nationality": null,
+  "student_email": "sena.korkmaz@example.com",
+  "student_phone": "0500 122 22 22",
+  "company_name": "Kurgu Yazılım A.Ş.",
+  "company_activity": "Yazılım geliştirme",
+  "company_phones": [
+   "0266 000 12 34"
+  ],
+  "company_email": "ik@kurguyazilim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "27.07.2026",
+  "end_date": "21.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Ahmet Karaca",
+  "authority_title": "Yazılım Geliştirme Müdürü",
+  "authority_email": "ahmet.karaca@kurguyazilim",
+  "authority_phone": "",
+  "authority_stamp": {
+   "present": true,
+   "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nAltıeylül V.D. 000 000 0001"
+  },
+  "approval_date": "22.06.2026"
+ },
+ "ek1_23.pdf": {
+  "student_number": "202213709923",
+  "student_name": "Ayşe-Nur Kaplan",
+  "tc_number": "10000002362",
+  "nationality": null,
+  "student_email": "tolga.aslan@example.com",
+  "student_phone": "0500 123 23 23",
+  "company_name": "Deneme Bilişim Ltd. Şti.",
+  "company_activity": "",
+  "company_phones": [
+   "0232 000 45 67"
+  ],
+  "company_email": "info@denemebilisim.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "03.08.2026",
+  "end_date": "28.08.2026",
+  "saturday_work": "",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Fatma Yalçın",
+  "authority_title": "",
+  "authority_email": "fatma.yalcin@denemebilisim.example.com",
+  "authority_phone": "0232 000 45 70",
+  "authority_stamp": {
+   "present": true,
+   "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
+  },
+  "approval_date": "02.07.2026"
+ },
+ "ek1_24.pdf": {
+  "student_number": "202313709924",
+  "student_name": "Merve Çakır",
+  "tc_number": "10000002430",
+  "nationality": null,
+  "student_email": "merve.cakir@example.com",
+  "student_phone": "0500 124 24 24",
+  "company_name": "",
+  "company_activity": "Gömülü sistemler",
+  "company_phones": [
+   "0216 000 34 10"
+  ],
+  "company_email": "kariyer@ornektek.example.com",
+  "abroad": "H",
+  "internship_days": "20 iş günü",
+  "start_date": "31.06.2026",
+  "end_date": "21.08.2026",
+  "saturday_work": "H",
+  "paid": "H",
+  "company_stamp": {
+   "present": false,
+   "text": null
+  },
+  "authority_name": "Dr.",
+  "authority_title": "Ar-Ge Müdürü",
+  "authority_email": "murat.esen@ornektek.example.com",
+  "authority_phone": "0216 000 34 20",
+  "authority_stamp": {
+   "present": true,
+   "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
+  },
+  "approval_date": "03.06.2026"
+ }
+}

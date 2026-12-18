@@ -4,12 +4,13 @@ Her belge aynı tohumla üretildiği için çıktı her çalıştırmada aynıd�
 """
 
 import csv
+import json
 
 import numpy as np
 import pymupdf
 
 from test_seti import cizim, sablon, yollar
-from test_seti.belgeler import DOCUMENTS, DocSpec, labels_rows, manifest_rows
+from test_seti.belgeler import DOCUMENTS, DocSpec, ground_truth, labels_rows, manifest_rows
 
 TEMPLATES = {"rev00": yollar.EK1_REV00, "rev01": yollar.EK1_REV01, "ek1a": yollar.EK1A_REV00}
 EK1A_APPROVAL_SHIFT = 52  # EK-1A'da "Öğrencinin Onayı" kutusu 52 pt aşağıda
@@ -17,6 +18,8 @@ EK1A_APPROVAL_SHIFT = 52  # EK-1A'da "Öğrencinin Onayı" kutusu 52 pt aşağı
 # Öğelerin merkezleri (PDF noktası)
 STAMP_CENTER = {"box": (471, 462), "company": (200, 352)}
 AUTHORITY_SIGNATURE_CENTER = (452, 466)
+# Yapıştırılmış imza kutunun solunda: kutu, düz zeminli imza ve kaşe resmini yan yana alamayacak kadar dar.
+PASTED_AUTHORITY_SIGNATURE_CENTER = (330, 466)
 STUDENT_SIGNATURE_CENTER = (226, 618)
 
 PASTED_BACKGROUND = (240, 240, 235)
@@ -82,16 +85,12 @@ def _apply_wet_marks(spec: DocSpec, page: np.ndarray, rng: np.random.Generator) 
 
 
 def _insert_pasted(spec: DocSpec, page: pymupdf.Page, rng: np.random.Generator, shared: dict[str, bytes]) -> None:
-    """Yapıştırılmış kaşe ve imzaları PDF'e ayrı resim olarak ekler."""
-    for stamp in spec.stamps:
-        if stamp.look != "pasted":
-            continue
-        mask = cizim.stamp_mask(stamp.kind, stamp.lines)
-        key = stamp.image_key or f"{spec.id}-{stamp.place}"
-        if key not in shared:
-            shared[key] = cizim.pasted_image(mask, cizim.STAMP_INK, PASTED_BACKGROUND)
-        page.insert_image(_rect_pt(STAMP_CENTER[stamp.place], (mask.width + 12, mask.height + 12)), stream=shared[key])
-    signatures = [(spec.authority_signature, AUTHORITY_SIGNATURE_CENTER), (spec.student_signature, _shift(spec, STUDENT_SIGNATURE_CENTER, approval=True))]
+    """Yapıştırılmış kaşe ve imzaları PDF'e ayrı resim olarak ekler.
+
+    İmzalar önce, kaşeler sonra eklenir: kaşe resmi üstte kalır ve yazısının tamamı okunur
+    (alanlar.json kaşenin bütün yazısının okunabildiğini varsayar).
+    """
+    signatures = [(spec.authority_signature, PASTED_AUTHORITY_SIGNATURE_CENTER), (spec.student_signature, _shift(spec, STUDENT_SIGNATURE_CENTER, approval=True))]
     for look, center in signatures:
         if look not in {"pasted", "pasted_green"}:
             continue
@@ -101,6 +100,14 @@ def _insert_pasted(spec: DocSpec, page: pymupdf.Page, rng: np.random.Generator, 
         else:
             data = cizim.pasted_image(mask, cizim.SIGNATURE_INK, (250, 250, 250))
         page.insert_image(_rect_pt(center, (mask.width + 12, mask.height + 12)), stream=data)
+    for stamp in spec.stamps:
+        if stamp.look != "pasted":
+            continue
+        mask = cizim.stamp_mask(stamp.kind, stamp.lines)
+        key = stamp.image_key or f"{spec.id}-{stamp.place}"
+        if key not in shared:
+            shared[key] = cizim.pasted_image(mask, cizim.STAMP_INK, PASTED_BACKGROUND)
+        page.insert_image(_rect_pt(STAMP_CENTER[stamp.place], (mask.width + 12, mask.height + 12)), stream=shared[key])
 
 
 def _scanned_document(pages: list[bytes], size: pymupdf.Rect) -> pymupdf.Document:
@@ -170,5 +177,8 @@ def main() -> None:
         yollar.LABELS_CSV,
         ["belge", "madde", "beklenen"],
         [{"belge": b, "madde": m, "beklenen": e} for b, m, e in labels_rows()],
+    )
+    yollar.GROUND_TRUTH_JSON.write_text(
+        json.dumps(ground_truth(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
     print(f"{len(DOCUMENTS)} belge, {len(labels_rows())} etiket yazıldı.")
