@@ -1,0 +1,25 @@
+belge,sablon,stil,yukleme_zamani,kaynak,aciklama,bilincli_hatalar
+ek1_01.pdf,rev01,tarama,2026-06-20T10:00:00+03:00,sentetik,Temiz; Revizyon 01.,—
+ek1_02.pdf,rev00,tarama,2026-07-01T10:00:00+03:00,sentetik,"Temiz; cumartesi çalışılıyor (20 iş günü cumartesilerle), tarihler yazıyla, çalışan sayısı yazıyla.",—
+ek1_03.pdf,rev01,tarama,2026-06-25T10:00:00+03:00,sentetik,"Temiz; firma telefonu, faksı ve e-postası boş, firma bölümüne basılan kaşede hepsi var (kaşe istisnası).",—
+ek1_04.pdf,rev00,tarama,2026-06-15T10:00:00+03:00,sentetik,"Temiz; yetkili unvanlı, isim kaşesi, firma numarası yazılıyken dahili numara.",—
+ek1_05.pdf,rev00,tarama,2025-05-28T10:00:00+03:00,sentetik,"Temiz; 2025 yazı (15 Temmuz tatil), yabancı uyruklu öğrenci (99 ile başlayan numara ve uyruk), iki haneli yıl.",—
+ek1_06.pdf,rev01,dijital,2026-06-29T10:00:00+03:00,sentetik,Bilgisayarda doldurulmuş; kaşe ve iki imza düz zeminli resim olarak eklenmiş.,M19: kaşe resim olarak yapıştırılmış; M20: yetkili imzası resim olarak yapıştırılmış; M22: öğrenci imzası resim olarak yapıştırılmış
+ek1_07.pdf,rev01,dijital,2026-07-05T10:00:00+03:00,sentetik,Dijital; kaşe görüntüsü belge 08 ile birebir aynı (Örnek 04 ve 15).,"M3: 99 ile başlayan yabancı kimlik numarası, uyruk yazılmamış (Örnek 01); M19: kaşe resim olarak yapıştırılmış; M20: yetkili imzası resim olarak yapıştırılmış; M22: öğrenci imzası resim olarak yapıştırılmış"
+ek1_08.pdf,rev00,dijital,2026-07-08T10:00:00+03:00,sentetik,Dijital; kaşe görüntüsü belge 07 ile birebir aynı.,"M10: mühendis sayısı 18, alan belirtilmemiş (Örnek 01); M19: kaşe resim olarak yapıştırılmış; M20: yetkili imzası resim olarak yapıştırılmış; M22: öğrenci imzası resim olarak yapıştırılmış"
+ek1_09.pdf,rev01,tarama,2026-07-10T10:00:00+03:00,sentetik,Eksik imza: öğrencinin onayında imza yok.,"M4: öğrenci telefonu yazılmamış (Örnek 03, 16); M22: öğrenci imzası yok"
+ek1_10.pdf,rev00,tarama,2026-06-22T10:00:00+03:00,sentetik,Eksik imza: İmza/Kaşe kutusunda yalnızca kaşe var.,"M7: firma telefonu 612 1400, kısa numara (Örnek 06); M20: yetkili imzası yok, yalnızca kaşe var"
+ek1_11.pdf,rev01,tarama,2026-06-30T10:00:00+03:00,sentetik,Taranmış belgenin üzerine öğrenci imzası fotoğraf olarak eklenmiş.,"M11: yurt dışı stajı alanı boş (Örnek 13, 14); M22: yeşil zeminli imza fotoğrafı yapıştırılmış (Örnek 14)"
+ek1_12.pdf,rev01,tarama,2026-06-18T10:00:00+03:00,sentetik,Fazla iş günü.,"M26: 20.07–21.08.2026 arası 25 iş günü, formda 20 gün (Örnek 19)"
+ek1_13.pdf,rev00,tarama,2026-07-02T10:00:00+03:00,sentetik,Eksik iş günü.,M26: 03.08–27.08.2026 arası 19 iş günü
+ek1_14.pdf,rev01,tarama,2026-07-15T10:00:00+03:00,sentetik,"20 iş günü, ama güz yarıyılıyla çakışıyor.","M26: staj 14.09.2026'da, güz yarıyılının ilk günü bitiyor"
+ek1_15.pdf,rev01,tarama,2026-07-31T10:00:00+03:00,sentetik,Geç teslim.,M21: belge staj başlangıcından 10 gün önce yüklenmiş
+ek1_16.pdf,rev00,tarama,2026-07-03T10:00:00+03:00,sentetik,İki sürümün değerleri karışık.,"M25: Revizyon No 00, ama Revizyon Tarihi elle 14/07/2026 yazılmış (Örnek 02)"
+ek1_17.pdf,rev00,tarama,2026-06-26T10:00:00+03:00,sentetik,Eski form sürümü.,"M25: eski form sürümü: Doküman No MF-STJ-FR-01, İlk Yayın Tarihi 05.10.2021"
+ek1_18.pdf,rev01,tarama,2026-07-06T10:00:00+03:00,sentetik,Bozuk sayfa düzeni.,"M25: form iki sayfaya taşmış, Sayfa No 1/2"
+ek1_19.pdf,rev00,tarama,2026-07-07T10:00:00+03:00,sentetik,Belge türü çelişkili.,"M0: sağ üstte EK-1, başlıkta Dönem İçi: iki ibare çelişiyor; M8: firma e-postası boş, kaşede de e-posta yok (Örnek 11)"
+ek1_20.pdf,ek1a,tarama,2026-09-10T10:00:00+03:00,sentetik,"EK-1A: çalışmaya alınmaz, yalnızca madde 0 etiketli.",M0: EK-1A dönem içi staj formu; yaz stajı formu değil
+ek1_21.pdf,rev00,tarama,2026-06-19T10:00:00+03:00,sentetik,,M1: öğrenci numarasında giriş yılı 2012; M9: çalışan sayısı yalnızca —; M14: ücret alanında Hayir (ı yerine i)
+ek1_22.pdf,rev01,tarama,2026-06-24T10:00:00+03:00,sentetik,,"M17: yetkili e-postasının alan adında nokta yok; M18: yetkili telefonu boş, kaşede numara yok (Örnek 16)"
+ek1_23.pdf,rev00,tarama,2026-07-04T10:00:00+03:00,sentetik,,M2: adda tire işareti; M6: faaliyet alanı boş; M13: cumartesi alanı boş; M16: yetkili görev unvanı boş
+ek1_24.pdf,rev01,tarama,2026-06-05T10:00:00+03:00,sentetik,,M5: firma adı boş; M12: başlama tarihi 31.06.2026 takvimde yok; M15: yetkili adı yalnızca unvan (Dr.); M21: başlama tarihi okunamadığı için teslim süresi denetlenemez; M26: başlama tarihi okunamadığı için iş günü denetlenemez
