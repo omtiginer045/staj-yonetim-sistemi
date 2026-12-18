@@ -4,7 +4,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from denetim.degerlendirme.calistir import EXTRACTION, JUDGEMENT, DocumentRun
+from denetim.degerlendirme.calistir import EXTRACTION, JUDGEMENT, MARKS, DocumentRun
 from denetim.degerlendirme.olcum import (
     acceptance,
     field_accuracy,
@@ -13,11 +13,12 @@ from denetim.degerlendirme.olcum import (
     score_items,
 )
 from denetim.kurallar.maddeler import LABELS
-from denetim.kurallar.model_maddeleri import MARK_ITEMS, MARK_NAMES, mark_evidence
-from denetim.model.istem import JUDGE_PROMPT_VERSION, PROMPT_VERSION
+from denetim.kurallar.model_maddeleri import MARK_ITEMS, MARK_NAMES, mark_evidence, model_mark_ok
+from denetim.model.istem import JUDGE_PROMPT_VERSION, MARKS_PROMPT_VERSION, PROMPT_VERSION
 from denetim.model.saglayici import VisionProvider
 
 MAX_SECONDS = 60  # FO-07
+SET_NAMES = {"gelistirme": "geliştirme (sentetik, test_seti ile üretilir)", "sinama": "sınama (taranmış sahte formlar)"}
 DECISION_NAMES = {"kural": "kural", "model": "model", "model_pdf": "model + PDF"}
 
 
@@ -52,6 +53,74 @@ def _rect(rect) -> str:
     return "(" + ", ".join(f"{v:.0f}" for v in rect) + ")"
 
 
+def _model_ok(run: DocumentRun, kind: str) -> bool:
+    assessment = getattr(run.marks_judgement, kind) if run.marks_judgement else None
+    return model_mark_ok(getattr(run.judgement, kind), assessment)
+
+
+def _mark_observations(runs: list[DocumentRun]) -> list[str]:
+    """Kesit değerlendirmesinin koşul koşul dökümü: hangi koşul ne sıklıkla tetiklendi."""
+    lines = ["", "## Kaşe ve imza kesitleri: koşul bazında", "",
+             "Model her işaretin kesitinde kural belgesindeki koşulları ayrı ayrı yanıtladı. Hücreler: koşulun"
+             " tetiklendiği işaret sayısı / değerlendirilen işaret; parantez içinde etiketi doğru olan (temiz) işaretlerde"
+             " tetiklenme sayısı, yani yanlış reddin hangi koşuldan geldiği.", "",
+             "| Madde | Değerlendirilen | Görünmüyor | Islak değil | Düz zemin | Keskin kenar | Farklı çözünürlük |",
+             "|---|---|---|---|---|---|---|"]
+    for item, kind in MARK_ITEMS.items():
+        counts = {k: [0, 0] for k in ("visible", "wet", "flat_background", "sharp_edges", "resolution_differs")}
+        total = 0
+        for run in runs:
+            assessment = getattr(run.marks_judgement, kind) if run.marks_judgement else None
+            if assessment is None or item not in run.document.labels:
+                continue
+            total += 1
+            clean = run.document.labels[item]
+            triggered = {
+                "visible": not assessment.visible, "wet": assessment.visible and not assessment.wet,
+                "flat_background": assessment.flat_background, "sharp_edges": assessment.sharp_edges,
+                "resolution_differs": assessment.resolution_differs,
+            }
+            for key, hit in triggered.items():
+                if hit:
+                    counts[key][0] += 1
+                    counts[key][1] += clean
+        cells = " | ".join(f"{a} ({b})" for a, b in counts.values())
+        lines.append(f"| {item} ({LABELS[item]}) | {total} | {cells} |")
+    return lines
+
+
+def _comparison(runs: list[DocumentRun], previous: Path) -> list[str]:
+    old = json.loads(previous.read_text(encoding="utf-8"))
+    now = score_items(runs)
+    acc, old_acc = acceptance(runs), old.get("acceptance", {})
+    versions = lambda d: (f"çıkarım {d.get('prompt_version', '?')}, karar {d.get('judge_prompt_version', '—')},"
+                          f" kesit {d.get('marks_prompt_version', '—')}")
+    lines = ["", "## Önceki raporla karşılaştırma", "",
+             f"Önceki: `{previous.name}` ({old.get('provider')} / {old.get('model')}; talimatlar: {versions(old)})."
+             f" Şimdi: talimatlar {versions({'prompt_version': PROMPT_VERSION, 'judge_prompt_version': JUDGE_PROMPT_VERSION, 'marks_prompt_version': MARKS_PROMPT_VERSION})}.", "",
+             f"Yakalanan hata: önce {old_acc.get('caught')}/{old_acc.get('errors')}, şimdi {acc.caught}/{acc.errors}."
+             f" Reddedilen temiz belge: önce {len(old_acc.get('rejected_clean', []))}/{len(old_acc.get('clean_documents', []))}"
+             f" ({', '.join(old_acc.get('rejected_clean', [])) or '—'}), şimdi {len(acc.rejected_clean)}/{len(acc.clean_documents)}"
+             f" ({', '.join(acc.rejected_clean) or '—'}).", "",
+             "| Madde | Doğru karar (önce → şimdi) | Yanlış red (önce → şimdi) | Kaçan hata (önce → şimdi) |",
+             "|---|---|---|---|"]
+    for item, s in now.items():
+        o = old.get("items", {}).get(str(item))
+        if not o:
+            continue
+        before = (o["tp"] + o["tn"], o["fp"], o["fn"])
+        after = (s.correct, s.fp, s.fn)
+        if before == after:
+            continue
+        lines.append(f"| {item} ({LABELS[item]}) | {before[0]} → {after[0]} | {before[1]} → {after[1]} | {before[2]} → {after[2]} |")
+    if lines[-1].startswith("|---"):
+        lines.append("| Değişen madde yok | | | |")
+    else:
+        lines.append("")
+        lines.append("Yalnızca sonucu değişen maddeler gösterildi.")
+    return lines
+
+
 def _mark_sections(runs: list[DocumentRun]) -> list[str]:
     lines = ["", "## Kaşe ve imzalar: belge kaynağına göre (madde 19, 20, 22)", "",
              "Sentetik belgelerdeki \"ıslak\" kaşe ve imzalar gerçek mürekkebin taklididir: bu satırlar sistemin yalnızca"
@@ -82,8 +151,7 @@ def _mark_sections(runs: list[DocumentRun]) -> list[str]:
             verdicts = []
             for kind in kinds:
                 item = next(i for i, k in MARK_ITEMS.items() if k == kind)
-                obs = getattr(run.judgement, kind)
-                model_ok = obs.present and obs.wet and not obs.pasted_look
+                model_ok = _model_ok(run, kind)
                 final = run.results[item].passed if item in run.results else None
                 verdicts.append(f"{item}: {'doğru' if model_ok else 'yanlış'} → {'doğru' if final else 'yanlış'}")
             background = image.background or "düz değil"
@@ -92,12 +160,14 @@ def _mark_sections(runs: list[DocumentRun]) -> list[str]:
                          f" | {'; '.join(verdicts) or '—'} |")
         for item, kind in MARK_ITEMS.items():
             obs, ev = getattr(run.judgement, kind), evidence[kind]
-            model_ok = obs.present and obs.wet and not obs.pasted_look
+            model_ok = _model_ok(run, kind)
             if obs.present and not ev.located:
                 unlocated.append(f"{run.document.name}, madde {item} ({MARK_NAMES[kind]}): kutu {obs.box_2d}, sayfa {obs.page}")
             if model_ok and ev.images:
                 disagreements.append(f"{run.document.name}, madde {item}: model ıslak dedi, PDF'te ayrı resim var.")
-            if not model_ok and obs.present and obs.pasted_look and not ev.images:
+            assessment = getattr(run.marks_judgement, kind) if run.marks_judgement else None
+            pasted = assessment and (assessment.flat_background or assessment.sharp_edges or assessment.resolution_differs)
+            if obs.present and pasted and not ev.images:
                 disagreements.append(f"{run.document.name}, madde {item}: model yapıştırılmış dedi, PDF'te ayrı resim yok.")
     lines += ["", "**Model ile PDF incelemesinin ayrıştığı yerler:**", ""]
     lines += [f"- {d}" for d in disagreements] or ["- Yok."]
@@ -106,7 +176,8 @@ def _mark_sections(runs: list[DocumentRun]) -> list[str]:
     return lines
 
 
-def _markdown(runs: list[DocumentRun], truth: dict, provider: VisionProvider, today: date) -> str:
+def _markdown(runs: list[DocumentRun], truth: dict, provider: VisionProvider, today: date,
+              set_name: str = "gelistirme", previous: Path | None = None) -> str:
     read = [r for r in runs if r.report]
     failed = [r for r in runs if r.error]
     scores = score_items(runs)
@@ -114,7 +185,8 @@ def _markdown(runs: list[DocumentRun], truth: dict, provider: VisionProvider, to
     lines = [
         f"# Değerlendirme: {provider.name} / {provider.model}",
         "",
-        f"Tarih: {today:%d.%m.%Y} · Talimat sürümü: çıkarım {PROMPT_VERSION}, karar {JUDGE_PROMPT_VERSION}"
+        f"Tarih: {today:%d.%m.%Y} · Küme: {SET_NAMES.get(set_name, set_name)}"
+        f" · Talimat sürümü: çıkarım {PROMPT_VERSION}, karar {JUDGE_PROMPT_VERSION}, kesit {MARKS_PROMPT_VERSION}"
         f" · Denetlenen belge: {len(read)} · Okunamayan: {len(failed)} · Önbellekten: {sum(r.from_cache for r in read)}",
         "",
         "> Kapsam: kural maddeleri (model okur, kod karar verir), model maddeleri (0, 9, 10, 25) ve model + PDF"
@@ -148,7 +220,10 @@ def _markdown(runs: list[DocumentRun], truth: dict, provider: VisionProvider, to
         if group:
             lines.append(_total_row(f"Toplam: {name}", group))
 
+    if previous:
+        lines += _comparison(runs, previous)
     lines += _mark_sections(runs)
+    lines += _mark_observations(runs)
 
     lines += ["", "## Alan okuma doğruluğu", "",
               "Modelin okuduğu değer, belgeye yazılan değerle karşılaştırıldı (boşluklar sadeleştirilerek; boş, `-`, `—` ve `yok` eşit sayıldı)."
@@ -162,14 +237,14 @@ def _markdown(runs: list[DocumentRun], truth: dict, provider: VisionProvider, to
         slow = [r for r in timed if r.seconds > MAX_SECONDS]
         lines += ["", f"## Süre (FO-07: belge başına en çok {MAX_SECONDS} sn)", "",
                   f"Ortalama {sum(r.seconds for r in timed) / len(timed):.1f} sn, en uzun {max(r.seconds for r in timed):.1f} sn;"
-                  f" {len(slow)} belge {MAX_SECONDS} saniyeyi aştı. Süre iki model çağrısının (alan çıkarımı ve model kararı)"
+                  f" {len(slow)} belge {MAX_SECONDS} saniyeyi aştı. Süre model çağrılarının (alan çıkarımı, model kararı, kesit değerlendirmesi)"
                   " toplamıdır; 429/503 sonrası bekleyip yeniden denemeler dahildir. Önbellekteki süre, isteğin ilk"
                   " gönderildiği çalıştırmanınkidir.", "",
-                  "| Belge | Çıkarım (sn) | Karar (sn) | Toplam (sn) | Deneme |", "|---|---|---|---|---|"]
+                  "| Belge | Çıkarım (sn) | Karar (sn) | Kesit (sn) | Toplam (sn) | Deneme |", "|---|---|---|---|---|---|"]
         for r in timed:
-            parts = [r.calls.get(kind) for kind in (EXTRACTION, JUDGEMENT)]
+            parts = [r.calls.get(kind) for kind in (EXTRACTION, JUDGEMENT, MARKS)]
             cells = [str(c.seconds) if c and c.seconds is not None else "—" for c in parts]
-            lines.append(f"| {r.document.name} | {cells[0]} | {cells[1]} | {r.seconds} | {r.attempts} |")
+            lines.append(f"| {r.document.name} | {' | '.join(cells)} | {r.seconds} | {r.attempts} |")
 
     lines += ["", "## Farklar", ""]
     any_difference = False
@@ -202,6 +277,7 @@ def _json(runs: list[DocumentRun], provider: VisionProvider, today: date) -> dic
         "model": provider.model,
         "prompt_version": PROMPT_VERSION,
         "judge_prompt_version": JUDGE_PROMPT_VERSION,
+        "marks_prompt_version": MARKS_PROMPT_VERSION,
         "date": today.isoformat(),
         "acceptance": {"errors": acc.errors, "caught": acc.caught, "clean_documents": acc.clean_documents,
                        "rejected_clean": acc.rejected_clean},
@@ -217,6 +293,7 @@ def _json(runs: list[DocumentRun], provider: VisionProvider, today: date) -> dic
                 "calls": {kind: vars(call) for kind, call in r.calls.items()},
                 "reading": r.reading.model_dump() if r.reading else None,
                 "judgement": r.judgement.model_dump() if r.judgement else None,
+                "marks_judgement": r.marks_judgement.model_dump() if r.marks_judgement else None,
                 "report": r.report.to_dict() if r.report else None,
                 "images": [vars(i) for i in r.report.structure.images] if r.report and r.report.structure else [],
                 "results": [res.to_dict() for _, res in sorted(r.results.items())],
@@ -227,11 +304,12 @@ def _json(runs: list[DocumentRun], provider: VisionProvider, today: date) -> dic
 
 
 def write_report(runs: list[DocumentRun], truth: dict, provider: VisionProvider, directory: Path,
-                 *, today: date | None = None) -> tuple[Path, Path]:
+                 *, today: date | None = None, suffix: str = "", set_name: str = "gelistirme",
+                 previous: Path | None = None) -> tuple[Path, Path]:
     today = today or date.today()
     directory.mkdir(parents=True, exist_ok=True)
-    stem = f"{today.isoformat()}-{provider.name}-{provider.model}"
+    stem = f"{today.isoformat()}-{provider.name}-{provider.model}" + (f"-{suffix}" if suffix else "")
     md, js = directory / f"{stem}.md", directory / f"{stem}.json"
-    md.write_text(_markdown(runs, truth, provider, today), encoding="utf-8", newline="\n")
+    md.write_text(_markdown(runs, truth, provider, today, set_name, previous), encoding="utf-8", newline="\n")
     js.write_text(json.dumps(_json(runs, provider, today), ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     return md, js

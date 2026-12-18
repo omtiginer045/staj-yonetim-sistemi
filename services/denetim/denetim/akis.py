@@ -1,9 +1,10 @@
 """Bir EK-1 belgesinin baştan sona denetimi (CLAUDE.md, "Belge denetimi" → Akış).
 
-PDF → sayfa görüntüleri → (1) model kararı (judge): madde 0, 9, 10, 25 ve kaşe/imza gözlemleri
+PDF → sayfa görüntüleri → (1) model kararı (judge): madde 0, 9, 10, 25; kaşe ve imzaların varlığı ve yeri
     → belge EK-1A ise burada durulur: kural seti tanımlı değil, komisyon elle inceler
     → (2) alan çıkarımı (extract_fields) → kural doğrulayıcıları
-    → (3) PDF yapı incelemesi → madde 19, 20, 22
+    → (3) kaşe ve imza kesitleri (judge_marks): ıslaklık ve yapıştırma
+    → (4) PDF yapı incelemesi → madde 19, 20, 22
     → madde listesi
 
 Uç nokta (9. adım) bu işlevin üstüne yazılır. Modele istekler sağlayıcı arayüzünden gider.
@@ -13,11 +14,12 @@ from dataclasses import dataclass, field
 
 from denetim.kurallar.alanlar import CheckContext
 from denetim.kurallar.maddeler import run_rule_checks
-from denetim.kurallar.model_maddeleri import MARK_ITEMS, form_type_result, judge_items, mark_evidence
+from denetim.kurallar.model_maddeleri import MARK_ITEMS, form_type_result, judge_items, mark_evidence, mark_rect
 from denetim.kurallar.sonuc import ItemResult
-from denetim.model.karar import Ek1Judgement
+from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement
 from denetim.model.okuma import Ek1Reading, to_fields
 from denetim.model.saglayici import VisionProvider
+from denetim.pdf.kesit import render_crop, render_full_page
 from denetim.pdf.sayfalar import render_pages
 from denetim.pdf.yapi import PdfStructure, inspect_pdf
 
@@ -41,6 +43,7 @@ class CheckReport:
     items: list[ItemResult]
     marks: list[MarkFingerprint] = field(default_factory=list)
     judgement: Ek1Judgement | None = None
+    marks_judgement: Ek1MarksJudgement | None = None
     reading: Ek1Reading | None = None
     structure: PdfStructure | None = None
 
@@ -53,6 +56,21 @@ class CheckReport:
         }
 
 
+def mark_crops(pdf: bytes, judgement: Ek1Judgement, structure: PdfStructure) -> dict[str, bytes]:
+    """Modelin var dediği her işaretin kesiti. Yeri bildirilmemişse sayfanın tamamı gönderilir."""
+    crops = {}
+    for kind in MARK_ITEMS.values():
+        location = getattr(judgement, kind)
+        if not location.present:
+            continue
+        located = mark_rect(location, structure)
+        if located:
+            crops[kind] = render_crop(pdf, *located)
+        else:
+            crops[kind] = render_full_page(pdf, (location.page or 1) - 1)
+    return crops
+
+
 def check_document(pdf: bytes, context: CheckContext, provider: VisionProvider) -> CheckReport:
     pages = render_pages(pdf)
     structure = inspect_pdf(pdf)
@@ -62,7 +80,11 @@ def check_document(pdf: bytes, context: CheckContext, provider: VisionProvider) 
         return CheckReport(form_type, False, [form_type_result(judgement)], judgement=judgement, structure=structure)
 
     reading = provider.extract_fields(pages)
-    items = run_rule_checks(to_fields(reading), context) + judge_items(judgement, structure, context.known_marks)
+    crops = mark_crops(pdf, judgement, structure)
+    marks_judgement = provider.judge_marks(crops) if crops else Ek1MarksJudgement()
+    items = run_rule_checks(to_fields(reading), context) + judge_items(
+        judgement, marks_judgement, structure, context.known_marks
+    )
     evidence = mark_evidence(judgement, structure)
     marks = [
         MarkFingerprint(kind, image.page, image.dhash)
@@ -71,5 +93,5 @@ def check_document(pdf: bytes, context: CheckContext, provider: VisionProvider) 
     ]
     return CheckReport(
         form_type, True, sorted(items, key=lambda r: r.item), marks,
-        judgement=judgement, reading=reading, structure=structure,
+        judgement=judgement, marks_judgement=marks_judgement, reading=reading, structure=structure,
     )

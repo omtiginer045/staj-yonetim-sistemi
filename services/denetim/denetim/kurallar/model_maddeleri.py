@@ -3,11 +3,13 @@
 Saf fonksiyonlar: modelin kararını (Ek1Judgement) ve PDF yapı incelemesini (PdfStructure) alır,
 madde sonuçlarını (ItemResult) döndürür. Modele istek göndermez.
 
-Madde 19, 20 ve 22'de iki kaynak birleştirilir: model işaretin yokluğunu, ıslak olmadığını ya da
-yapıştırılmış göründüğünü söylerse **veya** PDF incelemesi işaretin bulunduğu yere düşen ayrı bir resim
-ya da başka bir belgede tekrar eden görüntü bulursa madde yanlıştır. PDF incelemesi yalnızca kanıt
-ekler; modelin yanlış kararını doğruya çeviremez. Hangi resmin hangi işarete düştüğünü modelin
-bildirdiği konum belirler.
+Madde 19, 20 ve 22'de kural belgesinin üç koşulu ("var", "ıslak", "resim olarak yapıştırılmamış")
+iki kaynaktan denetlenir:
+- Model: işaretin varlığı ve yeri (judge), kesit görüntüsünde ıslaklık ve "Resim olarak yapıştırılmamış"
+  tanımının görsel koşulları: düz renkli dikdörtgen zemin, keskin kenar, farklı çözünürlük (judge_marks).
+- PDF yapı incelemesi: işaretin yerine düşen ayrı gömülü resim, başka belgede birebir tekrar.
+Koşullardan biri bile sağlanmıyorsa madde yanlıştır. PDF incelemesi yalnızca kanıt ekler; modelin
+yanlış kararını doğruya çeviremez. Hangi resmin hangi işarete düştüğünü modelin bildirdiği yer belirler.
 """
 
 from dataclasses import dataclass
@@ -15,7 +17,7 @@ from dataclasses import dataclass
 from denetim.kurallar.alanlar import KnownMark
 from denetim.kurallar.maddeler import LABELS
 from denetim.kurallar.sonuc import ItemResult
-from denetim.model.karar import Ek1Judgement, ItemJudgement, MarkObservation
+from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement, ItemJudgement, MarkAssessment, MarkLocation
 from denetim.pdf.yapi import SAME_IMAGE_MAX_DISTANCE, EmbeddedImage, PdfStructure, hamming
 
 MODEL_ITEMS = (0, 9, 10, 25)
@@ -48,7 +50,7 @@ def _sentence(text: str) -> str:
     return _upper_first(f"{text}.") if text else ""
 
 
-def mark_rect(observation: MarkObservation, structure: PdfStructure) -> tuple[int, tuple[float, float, float, float]] | None:
+def mark_rect(observation: MarkLocation, structure: PdfStructure) -> tuple[int, tuple[float, float, float, float]] | None:
     """Modelin kutusunu (0-1000, [ymin, xmin, ymax, xmax]) sayfadaki PDF noktalarına çevirir; geçersizse None."""
     box = observation.box_2d
     if not observation.present or not box or len(box) != 4:
@@ -107,31 +109,47 @@ def _image_detail(image: EmbeddedImage) -> str:
     return f"{image.width_px}×{image.height_px} piksel, {image.dpi:.0f} dpi, {background}"
 
 
-def _mark_result(item: int, observation: MarkObservation, evidence: MarkEvidence) -> ItemResult:
-    name = MARK_NAMES[evidence.kind]
+def _assessment_problems(name: str, assessment: MarkAssessment | None) -> list[str]:
+    if assessment is None:
+        return [f"{name} için ıslaklık değerlendirilemedi (model kesit görüntüsü için cevap vermedi)"]
+    if not assessment.visible:
+        return [f"{name} kesit görüntüsünde görünmüyor"]
     problems = []
-    if not observation.present:
-        problems.append(f"{name} yok")
-    else:
-        if not observation.wet:
-            problems.append(f"{name} ıslak görünmüyor")
-        if observation.pasted_look:
-            problems.append(f"{name} resim olarak yapıştırılmış görünüyor")
+    if not assessment.wet:
+        problems.append(f"{name} ıslak görünmüyor")
+    signs = [text for hit, text in (
+        (assessment.flat_background, "çevresinde düz renkli dikdörtgen zemin var"),
+        (assessment.sharp_edges, "kenarları keskin"),
+        (assessment.resolution_differs, "çözünürlüğü belgenin geri kalanından farklı"),
+    ) if hit]
+    if signs:
+        problems.append(f"{name} resim olarak yapıştırılmış görünüyor ({', '.join(signs)})")
+    return problems
+
+
+def model_mark_ok(location: MarkLocation, assessment: MarkAssessment | None) -> bool:
+    """Yalnızca modelin gözlemine göre işaret kurala uyuyor mu (PDF kanıtı hariç; raporda karşılaştırma için)."""
+    return location.present and not _assessment_problems("", assessment)
+
+
+def _mark_result(item: int, location: MarkLocation, assessment: MarkAssessment | None, evidence: MarkEvidence) -> ItemResult:
+    name = MARK_NAMES[evidence.kind]
+    problems = [f"{name} yok"] if not location.present else _assessment_problems(name, assessment)
     for image in evidence.images:
         problems.append(f"PDF içinde ayrı resim olarak eklenmiş ({_image_detail(image)})")
     for mark, distance in evidence.repeats:
         same = "birebir aynı" if distance == 0 else f"neredeyse aynı ({distance} bit farklı)"
         problems.append(f"aynı görüntü {mark.document} belgesinde de var ({MARK_NAMES.get(mark.kind, mark.kind)}, {same})")
 
-    model_note = _sentence(observation.reason)
     if problems:
         detail = _upper_first("; ".join(problems)) + "."
     else:
         detail = f"{_upper_first(name)} var, ıslak; PDF içinde ayrı resim yok."
-    if observation.present and not evidence.located:
-        detail += " PDF incelemesi yapılamadı: model işaretin yerini bildirmedi."
-    if model_note:
-        detail += f" Model: {model_note}"
+    if location.present and not evidence.located:
+        detail += " PDF incelemesi yapılamadı: model işaretin yerini bildirmedi; sayfanın tamamı değerlendirildi."
+    notes = [n for n in (_sentence(location.reason), _sentence(assessment.reason) if assessment and location.present else "") if n]
+    if notes:
+        detail += " Model: " + " ".join(notes)
     return ItemResult(item=item, passed=not problems, reason=_reason(item, detail), decision_type="model_pdf")
 
 
@@ -156,7 +174,12 @@ def form_type_result(judgement: Ek1Judgement) -> ItemResult:
     return ItemResult(item=0, passed=passed, reason=_reason(0, detail.strip()), read_value=read or None, decision_type="model")
 
 
-def judge_items(judgement: Ek1Judgement, structure: PdfStructure, known: tuple[KnownMark, ...] = ()) -> list[ItemResult]:
+def judge_items(
+    judgement: Ek1Judgement,
+    marks: Ek1MarksJudgement,
+    structure: PdfStructure,
+    known: tuple[KnownMark, ...] = (),
+) -> list[ItemResult]:
     """Model maddelerinin (0, 9, 10, 19, 20, 22, 25) sonuçları, madde sırasıyla."""
     evidence = mark_evidence(judgement, structure, known)
     results = [
@@ -165,5 +188,7 @@ def judge_items(judgement: Ek1Judgement, structure: PdfStructure, known: tuple[K
         _model_result(10, judgement.engineer_count),
         _model_result(25, judgement.header_box),
     ]
-    results += [_mark_result(item, getattr(judgement, kind), evidence[kind]) for item, kind in MARK_ITEMS.items()]
+    results += [
+        _mark_result(item, getattr(judgement, kind), getattr(marks, kind), evidence[kind]) for item, kind in MARK_ITEMS.items()
+    ]
     return sorted(results, key=lambda r: r.item)
