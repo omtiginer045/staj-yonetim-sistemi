@@ -51,6 +51,7 @@ services/denetim/             FastAPI denetim servisi (Python)
   denetim/model/              VisionProvider ve sağlayıcılar (gemini, ollama)
   denetim/pdf/                PDF yapı incelemesi
   tests/
+data/akademik_takvim.json     akademik takvim ve tatiller (ilk veri; veritabanı buradan doldurulur)
 docs/                         kurallar, gereksinimler, kararlar, raporlar
 test-data/ek1/                SAHTE EK-1 belgeleri (PDF)
 test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanlış
@@ -59,7 +60,7 @@ test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanl�
 ## Yayın (deploy)
 
 Site yayınlanacak; hoca canlı adres üzerinden inceleyecek.
-- Web: Vercel. Veritabanı ve dosya depolama: ücretsiz katmanı olan bir yönetilen PostgreSQL ve S3 uyumlu depolama.
+- Web: Vercel, https://staj-yonetim-sistemi-web.vercel.app/ (Root Directory `apps/web`, Application Preset **Next.js**; `main`'e her merge yeniden yayınlar, her PR önizleme adresi alır). Veritabanı ve dosya depolama: ücretsiz katmanı olan bir yönetilen PostgreSQL ve S3 uyumlu depolama.
 - Denetim servisi: Docker ile paketlenir; Python barındırabilen bir platformda çalışır.
 - **Yayındaki sürüm yalnızca sahte belgelerle çalışır** ve Gemini Flash kullanır. Yerel model (Ollama) karşılaştırma deneylerinde kullanılır.
 - Ortam değişkenleri: `.env.example` her iki parça için güncel tutulur.
@@ -104,6 +105,8 @@ LOGBOOK_REVIEW (sayfa reddi) → LOGBOOK_PENDING
 ### Kapsam
 - Şimdilik yalnızca **EK-1 Zorunlu Yaz Stajı Kabul Formu (KDYS.FR.0296)**.
 - EK-1A (dönem içi) için kural seti henüz yok. Madde 0 belgeyi EK-1A olarak tanırsa sistem onu "kural seti tanımlı değil, komisyon elle inceler" olarak işaretler; reddetmez.
+- Dönem içi staj (EK-1A, KDYS.FR.0297) kaynaklara göre şartlı olarak serbesttir: Staj Yönergesi m.6, devamı gereken dersi olmayan öğrencilerin sınav takvimi dışında ve bölümün belirlediği tarihlerde dönem içinde staj yapabileceğini söyler; bölüm staj sayfası başvuruyu her ayın 10'una kadar alır.
+- 7+1 İşletmede Mesleki Eğitim, bölüm sayfasına göre stajdan ayrı bir müfredat dersidir; GEREKSINIMLER.md'de yer almaz.
 
 ### Karar biçimi
 - Her madde için sonuç **yalnızca `dogru` ya da `yanlis`**. Her sonuçla birlikte bir **gerekçe** yazılır.
@@ -173,12 +176,16 @@ Her biri tek bir yardımcı fonksiyon olarak yazılır; maddeler bunları çağ�
 - **Islak:** mürekkep koyuluğu ve çizgi kalınlığı değişken, kenarlar hafif dağınık, matbu yazıyla üst üste biner.
 - **Resim olarak yapıştırılmamış:** çevresinde düz renkli dikdörtgen zemin yok; kenarları keskin değil, çözünürlüğü belgenin geri kalanıyla aynı; PDF içinde ayrı resim olarak eklenmemiş; aynı görüntü başka belgelerde birebir tekrar etmiyor.
 
+Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki haneli yıl, telefonda nokta, dahili numara, unvanlar, tireli adlar, 20 günün hesabı) `docs/raporlar/02-kural-dogrulayicilari.md` dosyasındadır. Yeni bir yorum gerekirse kullanıcıya sor ve oraya ekle.
+
 ### Madde 26: iş günü hesabı
 - "Gün Sayısı" alanında 20 yazmalı ve tarihler arasındaki iş günü **tam 20** olmalı (eksik de fazla da yanlış).
 - Pazar sayılmaz. Cumartesi, madde 13 `E`/`Evet` ise sayılır.
 - Resmî ve dinî bayramlar sayılmaz. 28 Ekim yarım gün.
 - Staj bahar bütünleme sınavları bittikten sonra başlar, sonraki güz yarıyılı başlamadan biter.
-- Tatiller ve akademik takvim **kodda sabit yazılmaz**; `academic_calendar` ve `holidays` tablolarından okunur. İlk veri, denetim kuralları belgesindeki akademik takvim bölümünden seed edilir.
+- Tatiller ve akademik takvim **kodda sabit yazılmaz**; `academic_calendar` ve `holidays` tablolarından okunur. İlk veri `data/akademik_takvim.json` dosyasındadır (denetim kuralları belgesindeki akademik takvim bölümünden aktarıldı) ve tablolar buradan seed edilir.
+- Denetim servisi veritabanına dokunmadığı için takvimi **denetim isteğiyle alır** (`CheckContext.calendar`, biçimi `data/akademik_takvim.json` ile aynı; `calendar_from_dict`). Web uygulaması takvimi tablolardan okuyup gönderir.
+- Takvimi olmayan ya da güz başlangıcı henüz yayımlanmamış bir yaz için madde 26 `yanlis` olur; gerekçe takvimin eksik olduğunu söyler. Komisyon takvimi girince belge yeniden denetlenir.
 
 ### Madde 21: teslim zamanı
 - Belgenin **yükleme zaman damgası** her yüklemede saklanır; bu madde onu kullanır.
@@ -237,7 +244,8 @@ Kurallar ayarlar tablosundan okunur, kodda sabit yazılmaz.
 
 ## Çalışma şekli
 
-- **Her adımdan sonra commit ve push.**
+- **Git iş bölümü:** Her adım için Claude güncel `main`'den yeni bir dal açar, işi o dalda yapar ve değişiklikleri commit'e hazır hale getirir (`git add`). **Commit, push, PR açma ve merge kullanıcıdadır**; Claude bunları yapmaz, yalnızca commit başlığı/açıklaması ve PR başlığı/açıklaması yazar. Bir dalda tek commit tercih edilir.
+- Commit ve PR metinlerine imza satırı (`Co-Authored-By: Claude …`, "Generated with Claude Code") eklenmez.
 - Commit mesajı Türkçe ve numaralı: `M26: iş günü hesaplayıcı` veya `GR-23: staj bürosuna toplu e-posta`.
 - Büyük bir değişiklikten önce planı yaz ve onay bekle.
 - Her aşamanın sonunda `docs/raporlar/` altına kısa rapor: ne yapıldı, hangi maddeler/gereksinimler karşılandı, ne kaldı.
@@ -246,9 +254,11 @@ Kurallar ayarlar tablosundan okunur, kodda sabit yazılmaz.
 
 ## Geliştirme sırası (MVP)
 
-1. Repo iskeleti: `apps/web` ve `services/denetim` çalışır halde, boş bir sayfa Vercel'de yayında (yayın erkenden test edilir)
-2. Kural doğrulayıcıları ve ortak tanımlar (saf fonksiyonlar + birim testleri; model gerekmez)
-3. Akademik takvim ve tatil verisi, iş günü hesaplayıcı (madde 26)
+Her adımın raporu `docs/raporlar/` altındadır.
+
+1. ✅ Repo iskeleti: `apps/web` ve `services/denetim` çalışır halde, boş bir sayfa Vercel'de yayında (yayın erkenden test edilir)
+2. ✅ Kural doğrulayıcıları ve ortak tanımlar (saf fonksiyonlar + birim testleri; model gerekmez)
+3. ✅ Akademik takvim ve tatil verisi, iş günü hesaplayıcı (madde 26)
 4. Sahte EK-1 test seti ve `etiketler.csv`
 5. Alan çıkarımı (görsel dil modeli) ve değerlendirme komutu
 6. Model ve PDF maddeleri (0, 9, 10, 19, 20, 22, 25)
