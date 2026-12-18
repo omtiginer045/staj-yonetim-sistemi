@@ -1,7 +1,12 @@
-"""Test belgelerini sağlayıcıyla okuyup kural doğrulayıcılarından geçirir.
+"""Test belgelerini denetim akışından (denetim/akis.py) geçirir.
 
-Modelin okumaları önbelleğe yazılır (services/denetim/.cache, commit edilmez): aynı belge,
-sağlayıcı, model ve talimat sürümü için ikinci kez istek gönderilmez.
+Modelin cevapları önbelleğe yazılır (services/denetim/.cache, commit edilmez): aynı belge, sağlayıcı,
+model, ayarlar ve talimat sürümü için ikinci kez istek gönderilmez. Alan çıkarımı `.cache/cikarim/`,
+model kararı `.cache/karar/` altındadır.
+
+Tekrar eden kaşe/imza denetimi (madde 19, 20, 22) iki geçişle yapılır: önce her belge denetlenir ve
+işaretlere düşen resimlerin özetleri toplanır; sonra her belge, diğer belgelerin özetleriyle yeniden
+denetlenir. İkinci geçiş yalnızca önbelleği kullanır, modele istek göndermez.
 """
 
 import hashlib
@@ -11,60 +16,153 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from denetim.akis import CheckReport, check_document
 from denetim.ayarlar import SERVICE_ROOT
 from denetim.degerlendirme.veri import CALENDAR_FILE, EvalDocument
-from denetim.kurallar.alanlar import CheckContext
-from denetim.kurallar.maddeler import RULE_CHECKS, run_rule_checks
+from denetim.kurallar.alanlar import CheckContext, KnownMark
 from denetim.kurallar.sonuc import ItemResult
-from denetim.model.istem import PROMPT_VERSION
-from denetim.model.okuma import Ek1Reading, to_fields
+from denetim.model.istem import JUDGE_PROMPT_VERSION, PROMPT_VERSION
+from denetim.model.karar import Ek1Judgement
+from denetim.model.okuma import Ek1Reading
 from denetim.model.saglayici import ProviderError, VisionProvider
-from denetim.pdf.sayfalar import render_pages
 from denetim.takvim.veri import AcademicCalendar, load_calendar
 
-DEFAULT_CACHE_DIR = SERVICE_ROOT / ".cache" / "cikarim"
+DEFAULT_CACHE_DIR = SERVICE_ROOT / ".cache"
+EXTRACTION, JUDGEMENT = "cikarim", "karar"
+
+
+@dataclass
+class CallInfo:
+    from_cache: bool
+    seconds: float | None = None
+    attempts: int | None = None
 
 
 @dataclass
 class DocumentRun:
     document: EvalDocument
-    reading: Ek1Reading | None = None
+    report: CheckReport | None = None
     results: dict[int, ItemResult] = field(default_factory=dict)
     error: str | None = None
-    from_cache: bool = False
-    seconds: float | None = None
-    attempts: int | None = None
+    calls: dict[str, CallInfo] = field(default_factory=dict)  # EXTRACTION / JUDGEMENT
+
+    @property
+    def reading(self) -> Ek1Reading | None:
+        return self.report.reading if self.report else None
+
+    @property
+    def judgement(self) -> Ek1Judgement | None:
+        return self.report.judgement if self.report else None
+
+    @property
+    def from_cache(self) -> bool:
+        return bool(self.calls) and all(c.from_cache for c in self.calls.values())
+
+    @property
+    def seconds(self) -> float | None:
+        values = [c.seconds for c in self.calls.values() if c.seconds is not None]
+        return round(sum(values), 1) if values else None
+
+    @property
+    def attempts(self) -> int | None:
+        values = [c.attempts for c in self.calls.values() if c.attempts is not None]
+        return sum(values) if values else None
 
 
-class ExtractionCache:
+class ModelCache:
     def __init__(self, directory: Path = DEFAULT_CACHE_DIR):
         self.directory = Path(directory)
 
-    def _path(self, pdf: bytes, provider: VisionProvider) -> Path:
+    def _path(self, kind: str, pdf: bytes, provider: VisionProvider) -> Path:
         settings = getattr(provider, "cache_tag", "")
-        key = hashlib.sha256(pdf + f"|{provider.name}|{provider.model}|{PROMPT_VERSION}|{settings}".encode()).hexdigest()[:24]
-        return self.directory / f"{key}.json"
+        if kind == EXTRACTION:  # 5. adımdaki anahtar; önceki okumalar geçerli kalır
+            text = f"|{provider.name}|{provider.model}|{PROMPT_VERSION}|{settings}"
+        else:
+            text = f"|{kind}|{provider.name}|{provider.model}|{JUDGE_PROMPT_VERSION}|{settings}"
+        key = hashlib.sha256(pdf + text.encode()).hexdigest()[:24]
+        return self.directory / kind / f"{key}.json"
 
-    def get(self, pdf: bytes, provider: VisionProvider) -> dict | None:
-        path = self._path(pdf, provider)
+    def get(self, kind: str, pdf: bytes, provider: VisionProvider) -> dict | None:
+        path = self._path(kind, pdf, provider)
         return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
-    def put(self, pdf: bytes, provider: VisionProvider, entry: dict) -> None:
-        path = self._path(pdf, provider)
+    def put(self, kind: str, pdf: bytes, provider: VisionProvider, entry: dict) -> None:
+        path = self._path(kind, pdf, provider)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(entry, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def rule_items(document: EvalDocument) -> set[int]:
-    """Belgede etiketi olan kural maddeleri (model maddeleri 6. adımda)."""
-    return set(document.labels) & set(RULE_CHECKS)
+class Pacer:
+    """Ücretsiz katmanın dakikalık istek sınırı için iki istek arasında bekler."""
+
+    def __init__(self, wait_seconds: float, sleep: Callable[[float], None] = time.sleep):
+        self.wait_seconds, self._sleep, self._requested = wait_seconds, sleep, False
+
+    def before_request(self) -> None:
+        if self._requested and self.wait_seconds:
+            self._sleep(self.wait_seconds)
+        self._requested = True
+
+
+class CachedProvider:
+    """Tek bir belge için önbellekli sağlayıcı: önce önbelleğe bakar, yoksa (izin varsa) istek gönderir."""
+
+    def __init__(self, provider: VisionProvider, cache: ModelCache, document: EvalDocument, pdf: bytes,
+                 *, use_api: bool, pacer: Pacer):
+        self.name, self.model = provider.name, provider.model
+        self._provider, self._cache, self._document, self._pdf = provider, cache, document, pdf
+        self._use_api, self._pacer = use_api, pacer
+        self.calls: dict[str, CallInfo] = {}
+
+    def extract_fields(self, pages: list[bytes]) -> Ek1Reading:
+        return self._call(EXTRACTION, "reading", Ek1Reading, self._provider.extract_fields, pages)
+
+    def judge(self, pages: list[bytes]) -> Ek1Judgement:
+        return self._call(JUDGEMENT, "judgement", Ek1Judgement, self._provider.judge, pages)
+
+    def _call(self, kind, key, schema, method, pages):
+        cached = self._cache.get(kind, self._pdf, self._provider)
+        if cached:
+            self.calls[kind] = CallInfo(True, cached.get("seconds"), cached.get("attempts"))
+            return schema.model_validate(cached[key])
+        if not self._use_api:
+            raise ProviderError(f"önbellekte {'okuma' if kind == EXTRACTION else 'model kararı'} yok (--sadece-onbellek)")
+        self._pacer.before_request()
+        started = time.monotonic()
+        try:
+            result = method(pages)
+        finally:
+            seconds = round(time.monotonic() - started, 1)
+            self.calls[kind] = CallInfo(False, seconds, getattr(self._provider, "last_attempts", None))
+        version = PROMPT_VERSION if kind == EXTRACTION else JUDGE_PROMPT_VERSION
+        self._cache.put(kind, self._pdf, self._provider, {
+            "document": self._document.name, "provider": self.name, "model": self.model,
+            "prompt_version": version, "seconds": seconds, "attempts": self.calls[kind].attempts,
+            key: result.model_dump(),
+        })
+        return result
+
+
+def _check(document: EvalDocument, provider: VisionProvider, cache: ModelCache, calendar: AcademicCalendar,
+           known: tuple[KnownMark, ...], *, use_api: bool, pacer: Pacer) -> DocumentRun:
+    run = DocumentRun(document)
+    pdf = document.path.read_bytes()
+    cached = CachedProvider(provider, cache, document, pdf, use_api=use_api, pacer=pacer)
+    context = CheckContext(uploaded_at=document.upload_at, calendar=calendar, known_marks=known)
+    try:
+        run.report = check_document(pdf, context, cached)
+        run.results = {r.item: r for r in run.report.items}
+    except ProviderError as exc:
+        run.error = str(exc)
+    run.calls = cached.calls
+    return run
 
 
 def run_evaluation(
     documents: list[EvalDocument],
     provider: VisionProvider,
     *,
-    cache: ExtractionCache,
+    cache: ModelCache,
     calendar: AcademicCalendar | None = None,
     use_api: bool = True,
     wait_seconds: float = 5.0,
@@ -72,41 +170,32 @@ def run_evaluation(
     sleep: Callable[[float], None] = time.sleep,
 ) -> list[DocumentRun]:
     calendar = calendar or load_calendar(CALENDAR_FILE)
+    pacer = Pacer(wait_seconds, sleep)
     runs: list[DocumentRun] = []
-    requested = False
     for document in documents:
-        if not rule_items(document):
-            log(f"{document.name}: kural maddesi etiketi yok, atlandı")
+        if not document.labels:
+            log(f"{document.name}: etiket yok, atlandı")
             continue
-        run = DocumentRun(document)
-        pdf = document.path.read_bytes()
-        cached = cache.get(pdf, provider)
-        if cached:
-            run.reading = Ek1Reading.model_validate(cached["reading"])
-            run.from_cache, run.seconds, run.attempts = True, cached.get("seconds"), cached.get("attempts")
-        elif not use_api:
-            run.error = "önbellekte okuma yok (--sadece-onbellek)"
+        run = _check(document, provider, cache, calendar, (), use_api=use_api, pacer=pacer)
+        if run.error:
+            status = run.error
+        elif run.from_cache:
+            status = "önbellekten"
         else:
-            if requested and wait_seconds:
-                sleep(wait_seconds)  # ücretsiz katmanın dakikalık istek sınırı için
-            requested = True
-            started = time.monotonic()
-            try:
-                run.reading = provider.extract_fields(render_pages(pdf))
-            except ProviderError as exc:
-                run.error = str(exc)
-            run.seconds = round(time.monotonic() - started, 1)
-            run.attempts = getattr(provider, "last_attempts", None)
-            if run.reading:
-                cache.put(pdf, provider, {
-                    "document": document.name, "provider": provider.name, "model": provider.model,
-                    "prompt_version": PROMPT_VERSION, "seconds": run.seconds, "attempts": run.attempts,
-                    "reading": run.reading.model_dump(),
-                })
-        if run.reading:
-            context = CheckContext(uploaded_at=document.upload_at, calendar=calendar)
-            run.results = {r.item: r for r in run_rule_checks(to_fields(run.reading), context)}
-        status = run.error or ("önbellekten" if run.from_cache else f"{run.seconds} sn, {run.attempts} deneme")
+            status = f"{run.seconds} sn, {run.attempts} deneme"
         log(f"{document.name}: {status}")
         runs.append(run)
+
+    # İkinci geçiş: diğer belgelerdeki kaşe ve imza özetleriyle tekrar denetimi (yalnızca önbellek).
+    marks = {
+        run.document.name: tuple(KnownMark(run.document.name, m.kind, m.dhash) for m in run.report.marks)
+        for run in runs if run.report
+    }
+    for run in runs:
+        known = tuple(mark for name, own in marks.items() if name != run.document.name for mark in own)
+        if run.report is None or not known:
+            continue
+        second = _check(run.document, provider, cache, calendar, known, use_api=False, pacer=pacer)
+        if second.report:
+            run.report, run.results = second.report, second.results
     return runs

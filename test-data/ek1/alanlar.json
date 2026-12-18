@@ -30,7 +30,9 @@
    "present": true,
    "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34  Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
   },
-  "approval_date": "18.06.2026"
+  "approval_date": "18.06.2026",
+  "employee_count": "45",
+  "engineer_count": "6 (Bilgisayar Mühendisi)"
  },
  "ek1_02.pdf": {
   "student_number": "202213709902",
@@ -63,7 +65,9 @@
    "present": true,
    "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
   },
-  "approval_date": "29 Haziran 2026"
+  "approval_date": "29 Haziran 2026",
+  "employee_count": "elli",
+  "engineer_count": "3 Bilgisayar, 1 Elektrik-Elektronik"
  },
  "ek1_03.pdf": {
   "student_number": "202313709903",
@@ -94,7 +98,9 @@
    "present": true,
    "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
   },
-  "approval_date": "23.06.2026"
+  "approval_date": "23.06.2026",
+  "employee_count": "120",
+  "engineer_count": "10 Elektronik, 4 Bilgisayar"
  },
  "ek1_04.pdf": {
   "student_number": "202213709904",
@@ -127,7 +133,9 @@
    "present": true,
    "text": "Doç. Dr. Selma TUNÇ\nAr-Ge Direktörü"
   },
-  "approval_date": "13.06.2026"
+  "approval_date": "13.06.2026",
+  "employee_count": "28",
+  "engineer_count": "2 (Elektronik Mühendisi)"
  },
  "ek1_05.pdf": {
   "student_number": "202213709905",
@@ -160,7 +168,9 @@
    "present": true,
    "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24  Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D. 000 000 0005"
   },
-  "approval_date": "26.05.25"
+  "approval_date": "26.05.25",
+  "employee_count": "300",
+  "engineer_count": "25 Bilgisayar, 5 Elektrik"
  },
  "ek1_06.pdf": {
   "student_number": "202313709906",
@@ -193,7 +203,9 @@
    "present": true,
    "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34  Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
   },
-  "approval_date": "27.06.2026"
+  "approval_date": "27.06.2026",
+  "employee_count": "45",
+  "engineer_count": "6 (Bilgisayar Mühendisi)"
  },
  "ek1_07.pdf": {
   "student_number": "202313709907",
@@ -226,7 +238,9 @@
    "present": true,
    "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
   },
-  "approval_date": "03.07.2026"
+  "approval_date": "03.07.2026",
+  "employee_count": "elli",
+  "engineer_count": "3 Bilgisayar, 1 Elektrik-Elektronik"
  },
  "ek1_08.pdf": {
   "student_number": "202213709908",
@@ -259,7 +273,9 @@
    "present": true,
    "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
   },
-  "approval_date": "06.07.2026"
+  "approval_date": "06.07.2026",
+  "employee_count": "elli",
+  "engineer_count": "18"
  },
  "ek1_09.pdf": {
   "student_number": "202313709909",
@@ -292,7 +308,9 @@
    "present": true,
    "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
   },
-  "approval_date": "08.07.2026"
+  "approval_date": "08.07.2026",
+  "employee_count": "120",
+  "engineer_count": "10 Elektronik, 4 Bilgisayar"
  },
  "ek1_10.pdf": {
   "student_number": "202213709910",
@@ -325,7 +343,9 @@
    "present": true,
    "text": "Hayal Elektronik San. ve Tic. Ltd. Şti.\nKurgu OSB 5. Cad. No:7 Sincan/ANKARA\nTel: 0312 000 78 90  Faks: 0312 000 78 91\nE-posta: bilgi@hayalelektronik.example.com\nSincan V.D. 000 000 0004"
   },
-  "approval_date": "20.06.2026"
+  "approval_date": "20.06.2026",
+  "employee_count": "28",
+  "engineer_count": "2 (Elektronik Mühendisi)"
  },
  "ek1_11.pdf": {
   "student_number": "202313709911",
@@ -358,7 +378,9 @@
    "present": true,
    "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24  Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D. 000 000 0005"
   },
-  "approval_date": "28.06.2026"
+  "approval_date": "28.06.2026",
+  "employee_count": "300",
+  "engineer_count": "25 Bilgisayar, 5 Elektrik"
  },
  "ek1_12.pdf": {
   "student_number": "202213709912",
@@ -391,7 +413,9 @@
    "present": true,
    "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34  Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
   },
-  "approval_date": "16.06.2026"
+  "approval_date": "16.06.2026",
+  "employee_count": "45",
+  "engineer_count": "6 (Bilgisayar Mühendisi)"
  },
  "ek1_13.pdf": {
   "student_number": "202313709913",
@@ -424,7 +448,9 @@
    "present": true,
    "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
   },
-  "approval_date": "30.06.2026"
+  "approval_date": "30.06.2026",
+  "employee_count": "elli",
+  "engineer_count": "3 Bilgisayar, 1 Elektrik-Elektronik"
  },
  "ek1_14.pdf": {
   "student_number": "202213709914",
@@ -457,7 +483,9 @@
    "present": true,
    "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
   },
-  "approval_date": "13.07.2026"
+  "approval_date": "13.07.2026",
+  "employee_count": "120",
+  "engineer_count": "10 Elektronik, 4 Bilgisayar"
  },
  "ek1_15.pdf": {
   "student_number": "202313709915",
@@ -490,7 +518,9 @@
    "present": true,
    "text": "Hayal Elektronik San. ve Tic. Ltd. Şti.\nKurgu OSB 5. Cad. No:7 Sincan/ANKARA\nTel: 0312 000 78 90  Faks: 0312 000 78 91\nE-posta: bilgi@hayalelektronik.example.com\nSincan V.D. 000 000 0004"
   },
-  "approval_date": "30.07.2026"
+  "approval_date": "30.07.2026",
+  "employee_count": "28",
+  "engineer_count": "2 (Elektronik Mühendisi)"
  },
  "ek1_16.pdf": {
   "student_number": "202213709916",
@@ -523,7 +553,9 @@
    "present": true,
    "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24  Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D. 000 000 0005"
   },
-  "approval_date": "01.07.2026"
+  "approval_date": "01.07.2026",
+  "employee_count": "300",
+  "engineer_count": "25 Bilgisayar, 5 Elektrik"
  },
  "ek1_17.pdf": {
   "student_number": "202313709917",
@@ -556,7 +588,9 @@
    "present": true,
    "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nTel: 0266 000 12 34  Faks: 0266 000 12 35\nE-posta: ik@kurguyazilim.example.com\nAltıeylül V.D. 000 000 0001"
   },
-  "approval_date": "24.06.2026"
+  "approval_date": "24.06.2026",
+  "employee_count": "45",
+  "engineer_count": "6 (Bilgisayar Mühendisi)"
  },
  "ek1_18.pdf": {
   "student_number": "202213709918",
@@ -589,7 +623,9 @@
    "present": true,
    "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
   },
-  "approval_date": "04.07.2026"
+  "approval_date": "04.07.2026",
+  "employee_count": "elli",
+  "engineer_count": "3 Bilgisayar, 1 Elektrik-Elektronik"
  },
  "ek1_19.pdf": {
   "student_number": "202313709919",
@@ -622,7 +658,9 @@
    "present": true,
    "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nKozyatağı V.D. 000 000 0003"
   },
-  "approval_date": "05.07.2026"
+  "approval_date": "05.07.2026",
+  "employee_count": "120",
+  "engineer_count": "10 Elektronik, 4 Bilgisayar"
  },
  "ek1_21.pdf": {
   "student_number": "201213709921",
@@ -655,7 +693,9 @@
    "present": true,
    "text": "Model Veri Sistemleri A.Ş.\nÖrnek Teknopark No:21 Pendik/İSTANBUL\nTel: 0850 000 07 24  Faks: 0216 000 07 25\nE-posta: ik@modelveri.example.org\nPendik V.D. 000 000 0005"
   },
-  "approval_date": "17.06.2026"
+  "approval_date": "17.06.2026",
+  "employee_count": "—",
+  "engineer_count": "25 Bilgisayar, 5 Elektrik"
  },
  "ek1_22.pdf": {
   "student_number": "202313709922",
@@ -688,7 +728,9 @@
    "present": true,
    "text": "Kurgu Yazılım A.Ş.\nDeneme Mah. Örnek Cad. No:12 Altıeylül/BALIKESİR\nAltıeylül V.D. 000 000 0001"
   },
-  "approval_date": "22.06.2026"
+  "approval_date": "22.06.2026",
+  "employee_count": "45",
+  "engineer_count": "6 (Bilgisayar Mühendisi)"
  },
  "ek1_23.pdf": {
   "student_number": "202213709923",
@@ -721,7 +763,9 @@
    "present": true,
    "text": "Deneme Bilişim Ltd. Şti.\nTaslak Sok. No:4 Bornova/İZMİR\nTel: 0232 000 45 67  Faks: 0232 000 45 68\nE-posta: info@denemebilisim.example.com\nBornova V.D. 000 000 0002"
   },
-  "approval_date": "02.07.2026"
+  "approval_date": "02.07.2026",
+  "employee_count": "elli",
+  "engineer_count": "3 Bilgisayar, 1 Elektrik-Elektronik"
  },
  "ek1_24.pdf": {
   "student_number": "202313709924",
@@ -754,6 +798,8 @@
    "present": true,
    "text": "Örnek Teknoloji A.Ş.\nModel Plaza Kat:3 Ataşehir/İSTANBUL\nTel: 0216 000 34 10  Faks: 0216 000 34 11\nE-posta: kariyer@ornektek.example.com\nKozyatağı V.D. 000 000 0003"
   },
-  "approval_date": "03.06.2026"
+  "approval_date": "03.06.2026",
+  "employee_count": "120",
+  "engineer_count": "10 Elektronik, 4 Bilgisayar"
  }
 }

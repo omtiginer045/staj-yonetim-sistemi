@@ -6,9 +6,10 @@ from collections.abc import Callable
 
 from google import genai
 from google.genai import errors, types
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
-from denetim.model.istem import EXTRACTION_PROMPT
+from denetim.model.istem import EXTRACTION_PROMPT, JUDGE_PROMPT
+from denetim.model.karar import Ek1Judgement
 from denetim.model.okuma import Ek1Reading
 from denetim.model.saglayici import ProviderBusyError, ProviderError
 from denetim.pdf.sayfalar import IMAGE_MIME_TYPE
@@ -53,17 +54,23 @@ class GeminiProvider:
         self.last_attempts = 0  # son istekte yapılan deneme sayısı (değerlendirme raporu için)
 
     def extract_fields(self, pages: list[bytes]) -> Ek1Reading:
-        contents = [types.Part.from_bytes(data=page, mime_type=IMAGE_MIME_TYPE) for page in pages] + [EXTRACTION_PROMPT]
+        return self._structured(pages, EXTRACTION_PROMPT, Ek1Reading)
+
+    def judge(self, pages: list[bytes]) -> Ek1Judgement:
+        return self._structured(pages, JUDGE_PROMPT, Ek1Judgement)
+
+    def _structured[T: BaseModel](self, pages: list[bytes], prompt: str, schema: type[T]) -> T:
+        contents = [types.Part.from_bytes(data=page, mime_type=IMAGE_MIME_TYPE) for page in pages] + [prompt]
         config = types.GenerateContentConfig(
             response_mime_type="application/json",
-            response_schema=Ek1Reading,
+            response_schema=schema,
             thinking_config=types.ThinkingConfig(thinking_level=self.thinking_level),
         )
         response = self._generate(contents, config)
-        if isinstance(response.parsed, Ek1Reading):
+        if isinstance(response.parsed, schema):
             return response.parsed
         try:
-            return Ek1Reading.model_validate_json(response.text or "")
+            return schema.model_validate_json(response.text or "")
         except ValidationError as exc:
             raise ProviderError("Gemini cevabı beklenen JSON biçiminde değil.") from exc
 

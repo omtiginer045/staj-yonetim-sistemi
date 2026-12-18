@@ -30,6 +30,7 @@ MIN_SUBMISSION_DAYS = 20  # Formdaki not: staj başlangıcından yirmi (20) gün
 SUMMER_INTERNSHIP_WORKDAYS = 20  # Yaz stajı her zaman 20 iş günüdür (madde 26).
 
 LABELS = {
+    0: "belge türü",
     1: "öğrenci numarası",
     2: "öğrencinin adı soyadı",
     3: "TC kimlik numarası",
@@ -38,6 +39,8 @@ LABELS = {
     6: "faaliyet alanı",
     7: "firma telefonu",
     8: "firma e-postası",
+    9: "firma çalışan sayısı",
+    10: "mühendis sayısı ve alanı",
     11: "yurt dışı stajı",
     12: "staj başlama ve bitiş tarihleri",
     13: "cumartesi çalışma",
@@ -46,7 +49,11 @@ LABELS = {
     16: "yetkilinin görev unvanı",
     17: "yetkilinin e-postası",
     18: "yetkilinin telefonu",
+    19: "kaşe",
+    20: "yetkilinin imzası",
     21: "onay tarihi ve teslim",
+    22: "öğrenci imzası",
+    25: "form başlık kutusu",
     26: "staj tarihlerinin uygunluğu",
 }
 

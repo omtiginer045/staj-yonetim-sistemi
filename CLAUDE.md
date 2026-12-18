@@ -109,7 +109,7 @@ LOGBOOK_REVIEW (sayfa reddi) → LOGBOOK_PENDING
 
 ### Kapsam
 - Şimdilik yalnızca **EK-1 Zorunlu Yaz Stajı Kabul Formu (KDYS.FR.0296)**.
-- EK-1A (dönem içi) için kural seti henüz yok. Madde 0 belgeyi EK-1A olarak tanırsa sistem onu "kural seti tanımlı değil, komisyon elle inceler" olarak işaretler; reddetmez.
+- EK-1A (dönem içi) için kural seti henüz yok. Madde 0 belgeyi EK-1A olarak tanırsa sistem onu "kural seti tanımlı değil, komisyon elle inceler" olarak işaretler; reddetmez. Çıktıda madde 0 `yanlis`, belge düzeyinde `belge_turu: "EK-1A"` ve `kural_seti_tanimli: false` olur; diğer maddeler denetlenmez (`denetim/akis.py`).
 - Dönem içi staj (EK-1A, KDYS.FR.0297) kaynaklara göre şartlı olarak serbesttir: Staj Yönergesi m.6, devamı gereken dersi olmayan öğrencilerin sınav takvimi dışında ve bölümün belirlediği tarihlerde dönem içinde staj yapabileceğini söyler; bölüm staj sayfası başvuruyu her ayın 10'una kadar alır.
 - 7+1 İşletmede Mesleki Eğitim, bölüm sayfasına göre stajdan ayrı bir müfredat dersidir; GEREKSINIMLER.md'de yer almaz.
 
@@ -201,6 +201,10 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 - PDF içindeki gömülü resimler çıkarılır; imza/kaşe kutusu bölgesine düşen ayrı bir resim varsa işaretlenir.
 - Kaşe ve imza görüntülerinin algısal özeti (perceptual hash) saklanır; başka bir belgede birebir aynısı varsa yapıştırma şüphesi olarak işaretlenir.
 - Bu özetler kişisel veri sayılır; yalnızca karşılaştırma için tutulur.
+- Denetim servisi veritabanına yazmadığı için özetleri web uygulaması saklar ve denetim isteğiyle gönderir (`CheckContext.known_marks`); servis bu belgede işaretlere düşen resimlerin özetlerini cevapta döndürür. Aynı başvurunun düzeltilip yeniden yüklenen sürümleri gönderilmez.
+- Hangi gömülü resmin hangi işarete (kaşe, imza) düştüğünü modelin bildirdiği konum (`box_2d`) belirler; sayfanın tamamını kaplayan resim taramadır, form üst bilgisindeki logo hiçbir işarete düşmez.
+- Birleştirme: model işaretin yokluğunu, ıslak olmadığını ya da yapıştırılmış göründüğünü söylerse **veya** PDF incelemesi işarete düşen ayrı bir resim ya da tekrar bulursa madde `yanlis`. PDF incelemesi modelin `yanlis` kararını `dogru`ya çeviremez.
+- Algısal özet yeni bağımlılık olmadan PyMuPDF ile hesaplanır (dHash, 256 bit; `denetim/pdf/yapi.py`).
 
 ### Model
 - Varsayılan sağlayıcı: **Gemini Flash** (Google AI Studio ücretsiz katmanı). Model adı `.env` içinde (`GEMINI_MODEL`); kodda sabit yazılmaz.
@@ -273,7 +277,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 3. ✅ Akademik takvim ve tatil verisi, iş günü hesaplayıcı (madde 26)
 4. ✅ Sahte EK-1 test seti ve `etiketler.csv`
 5. ✅ Alan çıkarımı (görsel dil modeli) ve değerlendirme komutu
-6. Model ve PDF maddeleri (0, 9, 10, 19, 20, 22, 25)
+6. ✅ Model ve PDF maddeleri (0, 9, 10, 19, 20, 22, 25)
 7. Veritabanı şeması, roller, giriş, demo hesapları
 8. Staj Bilgi Merkezi
 9. Başvuru ve denetim entegrasyonu

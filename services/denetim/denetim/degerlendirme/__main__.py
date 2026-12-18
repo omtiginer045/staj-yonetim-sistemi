@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from denetim.ayarlar import load_env_file
-from denetim.degerlendirme.calistir import ExtractionCache, run_evaluation
+from denetim.degerlendirme.calistir import ModelCache, run_evaluation
 from denetim.degerlendirme.olcum import acceptance
 from denetim.degerlendirme.rapor import write_report
 from denetim.degerlendirme.veri import DATA_DIR, REPORT_DIR, load_ground_truth, load_test_set
@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.belge:
         documents = [d for d in documents if d.name in set(args.belge)]
     print(f"{provider.name} / {provider.model}: {len(documents)} belge")
-    runs = run_evaluation(documents, provider, cache=ExtractionCache(), use_api=not args.sadece_onbellek,
+    runs = run_evaluation(documents, provider, cache=ModelCache(), use_api=not args.sadece_onbellek,
                           wait_seconds=args.bekleme)
     md, js = write_report(runs, load_ground_truth(args.veri), provider, args.rapor_klasoru)
     acc = acceptance(runs)

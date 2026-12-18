@@ -5,7 +5,8 @@ from google.genai import errors, types
 
 from denetim.model import get_provider
 from denetim.model.gemini import GeminiProvider
-from denetim.model.istem import EXTRACTION_PROMPT
+from denetim.model.istem import EXTRACTION_PROMPT, JUDGE_PROMPT
+from denetim.model.karar import Ek1Judgement
 from denetim.model.okuma import Ek1Reading, StampReading, to_fields
 from denetim.model.saglayici import ProviderBusyError, ProviderError
 
@@ -19,7 +20,7 @@ READING = Ek1Reading(
 
 
 class FakeResponse:
-    def __init__(self, reading: Ek1Reading):
+    def __init__(self, reading):
         self.parsed = reading
         self.text = reading.model_dump_json()
 
@@ -68,6 +69,27 @@ def test_sends_pages_prompt_and_schema():
     assert call["config"].response_mime_type == "application/json"
     assert call["config"].response_schema is Ek1Reading
     assert call["config"].thinking_config.thinking_level == "LOW"
+
+
+def test_judge_sends_judge_prompt_and_schema():
+    from tests.sahte import perfect_judgement
+
+    judgement = perfect_judgement("ek1_01.pdf")
+    provider, client = _provider([FakeResponse(judgement)], [])
+    assert provider.judge([b"jpeg"]) == judgement
+    call = client.models.calls[0]
+    assert JUDGE_PROMPT in call["contents"] and EXTRACTION_PROMPT not in call["contents"]
+    assert call["config"].response_schema is Ek1Judgement
+
+
+def test_judge_retries_when_busy():
+    from tests.sahte import perfect_judgement
+
+    sleeps = []
+    judgement = perfect_judgement("ek1_06.pdf")
+    provider, client = _provider([_error(503, "UNAVAILABLE"), FakeResponse(judgement)], sleeps)
+    assert provider.judge([b"jpeg"]) == judgement
+    assert len(client.models.calls) == 2 and len(sleeps) == 1
 
 
 def test_parses_text_when_sdk_does_not():

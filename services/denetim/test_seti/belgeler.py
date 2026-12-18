@@ -488,6 +488,9 @@ def ground_truth() -> dict[str, dict]:
             continue
         data = asdict(d.fields())
         data["company_phones"] = list(data["company_phones"])
+        # Model maddelerinde (9, 10) kararın dayandığı hücreler; Ek1Fields'te yoktur.
+        data["employee_count"] = d.values["employee_count"]
+        data["engineer_count"] = d.values["engineer_count"]
         truth[f"ek1_{d.id}.pdf"] = data
     return truth
 
