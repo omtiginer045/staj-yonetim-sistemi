@@ -4,8 +4,10 @@ Alan çıkarımı (geliştirme sırası 5. adım) bu yapıyı doldurur. Model ya
 doğru/yanlış kararını kural doğrulayıcıları verir. Okunamayan ya da boş alan None'dır.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+
+from denetim.takvim.veri import AcademicCalendar
 
 # Türkiye 2016'dan beri yıl boyu UTC+3 kullanır.
 TURKEY_TZ = timezone(timedelta(hours=3), "TRT")
@@ -34,6 +36,7 @@ class Ek1Fields:
     company_phones: tuple[str, ...] = ()
     company_email: str | None = None
     abroad: str | None = None
+    internship_days: str | None = None  # "Yapacağı Staj Türü ve Gün Sayısı" alanındaki gün sayısı
     start_date: str | None = None
     end_date: str | None = None
     saturday_work: str | None = None
@@ -54,6 +57,8 @@ class CheckContext:
     """Belgede yazmayan ama denetimde gereken bilgiler."""
 
     uploaded_at: datetime  # yükleme zaman damgası, saat dilimi bilgisiyle
+    # Web uygulamasının gönderdiği akademik takvim ve tatiller (madde 26). Boşsa madde 26 yanlış olur.
+    calendar: AcademicCalendar = field(default_factory=AcademicCalendar)
 
     def __post_init__(self) -> None:
         if self.uploaded_at.tzinfo is None:

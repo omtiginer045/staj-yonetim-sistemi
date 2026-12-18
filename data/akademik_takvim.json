@@ -1,0 +1,76 @@
+{
+  "source": "docs/denetim_kurallari.md, \"Akademik takvim\" bölümü (Balıkesir Üniversitesi Öğrenci İşleri Daire Başkanlığı akademik takvimleri; 2025-26 için 29.08.2025 tarihli güncellenmiş takvim)",
+  "academic_years": [
+    {
+      "name": "2022-23",
+      "spring_final_exams": { "start": "2023-06-05", "end": "2023-06-16" },
+      "spring_makeup_exams": { "start": "2023-07-03", "end": "2023-07-07" },
+      "summer_school": null,
+      "summer_school_exams": null,
+      "next_fall_start": "2023-10-02"
+    },
+    {
+      "name": "2023-24",
+      "spring_final_exams": { "start": "2024-05-29", "end": "2024-06-04" },
+      "spring_makeup_exams": { "start": "2024-06-10", "end": "2024-06-14" },
+      "summer_school": null,
+      "summer_school_exams": null,
+      "next_fall_start": "2024-09-09"
+    },
+    {
+      "name": "2024-25",
+      "spring_final_exams": { "start": "2025-05-23", "end": "2025-06-01" },
+      "spring_makeup_exams": { "start": "2025-06-16", "end": "2025-06-20" },
+      "summer_school": null,
+      "summer_school_exams": null,
+      "next_fall_start": "2025-09-22"
+    },
+    {
+      "name": "2025-26",
+      "spring_final_exams": { "start": "2026-06-17", "end": "2026-06-30" },
+      "spring_makeup_exams": { "start": "2026-07-08", "end": "2026-07-14" },
+      "summer_school": { "start": "2026-07-27", "end": "2026-08-28" },
+      "summer_school_exams": { "start": "2026-08-31", "end": "2026-09-02" },
+      "next_fall_start": "2026-09-14"
+    },
+    {
+      "name": "2026-27",
+      "spring_final_exams": { "start": "2027-06-10", "end": "2027-06-18" },
+      "spring_makeup_exams": { "start": "2027-06-28", "end": "2027-07-02" },
+      "summer_school": { "start": "2027-07-19", "end": "2027-08-20" },
+      "summer_school_exams": null,
+      "next_fall_start": null
+    }
+  ],
+  "holidays": [
+    { "name": "Kurban Bayramı", "start": "2023-06-27", "end": "2023-07-01", "half_day": false },
+    { "name": "Kurban Bayramı", "start": "2024-06-15", "end": "2024-06-19", "half_day": false },
+    { "name": "Kurban Bayramı", "start": "2025-06-05", "end": "2025-06-09", "half_day": false },
+    { "name": "Kurban Bayramı", "start": "2026-05-26", "end": "2026-05-30", "half_day": false },
+    { "name": "Kurban Bayramı", "start": "2027-05-15", "end": "2027-05-19", "half_day": false },
+
+    { "name": "Demokrasi ve Millî Birlik Günü", "start": "2023-07-15", "end": "2023-07-15", "half_day": false },
+    { "name": "Demokrasi ve Millî Birlik Günü", "start": "2024-07-15", "end": "2024-07-15", "half_day": false },
+    { "name": "Demokrasi ve Millî Birlik Günü", "start": "2025-07-15", "end": "2025-07-15", "half_day": false },
+    { "name": "Demokrasi ve Millî Birlik Günü", "start": "2026-07-15", "end": "2026-07-15", "half_day": false },
+    { "name": "Demokrasi ve Millî Birlik Günü", "start": "2027-07-15", "end": "2027-07-15", "half_day": false },
+
+    { "name": "Zafer Bayramı", "start": "2023-08-30", "end": "2023-08-30", "half_day": false },
+    { "name": "Zafer Bayramı", "start": "2024-08-30", "end": "2024-08-30", "half_day": false },
+    { "name": "Zafer Bayramı", "start": "2025-08-30", "end": "2025-08-30", "half_day": false },
+    { "name": "Zafer Bayramı", "start": "2026-08-30", "end": "2026-08-30", "half_day": false },
+    { "name": "Zafer Bayramı", "start": "2027-08-30", "end": "2027-08-30", "half_day": false },
+
+    { "name": "Cumhuriyet Bayramı arifesi", "start": "2023-10-28", "end": "2023-10-28", "half_day": true },
+    { "name": "Cumhuriyet Bayramı arifesi", "start": "2024-10-28", "end": "2024-10-28", "half_day": true },
+    { "name": "Cumhuriyet Bayramı arifesi", "start": "2025-10-28", "end": "2025-10-28", "half_day": true },
+    { "name": "Cumhuriyet Bayramı arifesi", "start": "2026-10-28", "end": "2026-10-28", "half_day": true },
+    { "name": "Cumhuriyet Bayramı arifesi", "start": "2027-10-28", "end": "2027-10-28", "half_day": true },
+
+    { "name": "Cumhuriyet Bayramı", "start": "2023-10-29", "end": "2023-10-29", "half_day": false },
+    { "name": "Cumhuriyet Bayramı", "start": "2024-10-29", "end": "2024-10-29", "half_day": false },
+    { "name": "Cumhuriyet Bayramı", "start": "2025-10-29", "end": "2025-10-29", "half_day": false },
+    { "name": "Cumhuriyet Bayramı", "start": "2026-10-29", "end": "2026-10-29", "half_day": false },
+    { "name": "Cumhuriyet Bayramı", "start": "2027-10-29", "end": "2027-10-29", "half_day": false }
+  ]
+}

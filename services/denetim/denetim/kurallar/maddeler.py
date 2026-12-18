@@ -1,12 +1,13 @@
 """Kuralla karar verilen maddelerin doğrulayıcıları (docs/denetim_kurallari.md, "Kurallar").
 
 Her doğrulayıcı saf bir fonksiyondur: modelin okuduğu ham alanları (Ek1Fields) ve denetim
-bağlamını (CheckContext) alır, madde sonucunu (ItemResult) döndürür. Madde 26 (iş günü)
-takvim verisine dayandığı için denetim/takvim altında ayrıca yazılır.
+bağlamını (CheckContext) alır, madde sonucunu (ItemResult) döndürür. Madde 26 iş günü hesabı
+için denetim/takvim modülünü ve bağlamdaki akademik takvimi kullanır.
 """
 
 import re
 from collections.abc import Callable
+from datetime import date
 
 from denetim.kurallar.alanlar import CheckContext, Ek1Fields, Stamp
 from denetim.kurallar.ortak import (
@@ -19,11 +20,14 @@ from denetim.kurallar.ortak import (
     is_valid_phone,
     parse_date,
     parse_yes_no,
+    tr_lower,
 )
 from denetim.kurallar.sonuc import ItemResult
+from denetim.takvim.is_gunu import add_workdays, count_workdays
 
 FIRST_ENTRY_YEAR = 2015  # Bölüm 2015'te öğrenci almaya başladı.
 MIN_SUBMISSION_DAYS = 20  # Formdaki not: staj başlangıcından yirmi (20) gün önce.
+SUMMER_INTERNSHIP_WORKDAYS = 20  # Yaz stajı her zaman 20 iş günüdür (madde 26).
 
 LABELS = {
     1: "öğrenci numarası",
@@ -43,9 +47,11 @@ LABELS = {
     17: "yetkilinin e-postası",
     18: "yetkilinin telefonu",
     21: "onay tarihi ve teslim",
+    26: "staj tarihlerinin uygunluğu",
 }
 
 _STUDENT_NUMBER = re.compile(r"^(\d{4})13709\d{3}$")
+_DAY_COUNT = re.compile(r"^(\d+)\s*(?:iş\s+)?(?:günü|gün)?$")
 _ABBREVIATION = re.compile(r"^(?:[^\W\d_]+\.)+$")
 _TC_WITH_SUFFIX = re.compile(r"^(\d+)(.*)$", re.DOTALL)
 
@@ -303,6 +309,74 @@ def check_approval_and_submission(fields: Ek1Fields, ctx: CheckContext) -> ItemR
     return _result(21, True, f"onay tarihi {value.strip()}; belge staj başlangıcından {days} gün önce yüklenmiş.", value)
 
 
+def _fmt(day: date) -> str:
+    return day.strftime("%d.%m.%Y")
+
+
+def _day_count_problem(value: str | None) -> str | None:
+    target = SUMMER_INTERNSHIP_WORKDAYS
+    if is_blank(value):
+        return f"gün sayısı yazılmamış; yaz stajı {target} iş günüdür"
+    match = _DAY_COUNT.match(tr_lower(value.strip()))
+    if not match:
+        return f"gün sayısı {value.strip()} okunamadı; {target} yazılmalı"
+    if int(match[1]) != target:
+        return f"gün sayısı {value.strip()} yazılmış; yaz stajı {target} iş günüdür"
+    return None
+
+
+def check_internship_period(fields: Ek1Fields, ctx: CheckContext) -> ItemResult:
+    target = SUMMER_INTERNSHIP_WORKDAYS
+    read = f"{_shown(fields.internship_days)} | {_shown(fields.start_date)} – {_shown(fields.end_date)}"
+    problems = []
+    day_problem = _day_count_problem(fields.internship_days)
+    if day_problem:
+        problems.append(day_problem)
+
+    start, end = parse_date(fields.start_date), parse_date(fields.end_date)
+    if start is None or end is None or start > end:
+        problems.append("staj başlama ve bitiş tarihleri okunamadığı için tarihler denetlenemedi")
+        return _result(26, False, "; ".join(problems) + ".", read)
+
+    year = ctx.calendar.year_for_summer(start.year)
+    if year is None:
+        problems.append(
+            f"{start.year} yazı için akademik takvim girilmemiş; komisyon takvimi girince belge yeniden denetlenecek"
+        )
+        return _result(26, False, "; ".join(problems) + ".", read)
+
+    if start <= year.spring_makeup_end:
+        problems.append(
+            f"staj {_fmt(start)} tarihinde başlıyor; bahar bütünleme sınavları {_fmt(year.spring_makeup_end)} "
+            "tarihinde bitiyor, staj bundan sonra başlamalı"
+        )
+    if year.next_fall_start is None:
+        problems.append(
+            f"{year.name} sonrasındaki güz yarıyılının başlangıcı akademik takvimde henüz yok; "
+            "komisyon takvimi girince belge yeniden denetlenecek"
+        )
+    elif end >= year.next_fall_start:
+        problems.append(
+            f"staj {_fmt(end)} tarihinde bitiyor; güz yarıyılı {_fmt(year.next_fall_start)} "
+            "tarihinde başlıyor, staj bundan önce bitmeli"
+        )
+
+    saturday_work = parse_yes_no(fields.saturday_work) is True
+    workdays = count_workdays(start, end, ctx.calendar, saturday_work)
+    if workdays != target:
+        expected_end = add_workdays(start, target, ctx.calendar, saturday_work)
+        problems.append(
+            f"{_fmt(start)} – {_fmt(end)} arası {workdays} iş günü; {_fmt(start)} başlangıçla "
+            f"{target} iş günü {_fmt(expected_end)} tarihinde biter"
+        )
+
+    if problems:
+        return _result(26, False, "; ".join(problems) + ".", read)
+    return _result(
+        26, True, f"{_fmt(start)} – {_fmt(end)} arası {target} iş günü; staj dönemi akademik takvime uygun.", read
+    )
+
+
 RULE_CHECKS: dict[int, Check] = {
     1: check_student_number,
     2: check_student_name,
@@ -321,6 +395,7 @@ RULE_CHECKS: dict[int, Check] = {
     17: check_authority_email,
     18: check_authority_phone,
     21: check_approval_and_submission,
+    26: check_internship_period,
 }
 
 
