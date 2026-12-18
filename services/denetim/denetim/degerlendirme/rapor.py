@@ -4,14 +4,21 @@ import json
 from datetime import date
 from pathlib import Path
 
-from denetim.degerlendirme.calistir import DocumentRun
-from denetim.degerlendirme.olcum import acceptance, field_accuracy, field_differences, score_items
+from denetim.degerlendirme.calistir import EXTRACTION, JUDGEMENT, DocumentRun
+from denetim.degerlendirme.olcum import (
+    acceptance,
+    field_accuracy,
+    field_differences,
+    mark_scores_by_source,
+    score_items,
+)
 from denetim.kurallar.maddeler import LABELS
-from denetim.model.istem import PROMPT_VERSION
+from denetim.kurallar.model_maddeleri import MARK_ITEMS, MARK_NAMES, mark_evidence
+from denetim.model.istem import JUDGE_PROMPT_VERSION, PROMPT_VERSION
 from denetim.model.saglayici import VisionProvider
 
 MAX_SECONDS = 60  # FO-07
-MODEL_ITEMS = "0, 9, 10, 19, 20, 22, 25"
+DECISION_NAMES = {"kural": "kural", "model": "model", "model_pdf": "model + PDF"}
 
 
 def _pct(part: int, whole: int) -> str:
@@ -26,19 +33,93 @@ def _value(value: object) -> str:
     return "boş" if value in (None, (), "") else f"`{value}`"
 
 
+def _decision_types(runs: list[DocumentRun]) -> dict[int, str]:
+    kinds: dict[int, str] = {}
+    for run in runs:
+        for item, result in run.results.items():
+            kinds.setdefault(item, result.decision_type)
+    return kinds
+
+
+def _total_row(title: str, scores) -> str:
+    scores = list(scores)
+    tp, fp, fn, tn = (sum(getattr(s, k) for s in scores) for k in ("tp", "fp", "fn", "tn"))
+    correct, count = tp + tn, tp + fp + fn + tn
+    return f"| {title} | | | {count} | {correct} ({_pct(correct, count)}) | {tp} | {fp} | {fn} |"
+
+
+def _rect(rect) -> str:
+    return "(" + ", ".join(f"{v:.0f}" for v in rect) + ")"
+
+
+def _mark_sections(runs: list[DocumentRun]) -> list[str]:
+    lines = ["", "## Kaşe ve imzalar: belge kaynağına göre (madde 19, 20, 22)", "",
+             "Sentetik belgelerdeki \"ıslak\" kaşe ve imzalar gerçek mürekkebin taklididir: bu satırlar sistemin yalnızca"
+             " bizim taklidimizi ayırt edebildiğini gösterir. Islaklık yargısı için gerçek taramalar gerekir.", "",
+             "| Kaynak | Madde | Değerlendirilen | Doğru karar | Yakalanan hata | Yanlış red | Kaçan hata |",
+             "|---|---|---|---|---|---|---|"]
+    by_source = mark_scores_by_source(runs)
+    for source, scores in by_source.items():
+        for item, s in scores.items():
+            lines.append(f"| {source} | {item} ({LABELS[item]}) | {s.total} | {s.correct} ({_pct(s.correct, s.total)})"
+                         f" | {s.tp} | {s.fp} | {s.fn} |")
+    if "gercek_tarama" not in by_source:
+        lines += ["", "Test setinde gerçek tarama yok (`belgeler.csv`, `kaynak` sütunu); bütün satırlar sentetik."]
+
+    lines += ["", "## PDF yapı incelemesi", "",
+              "Sayfanın tamamını kaplayan resimler tarama sayılır ve listelenmez. Ayrı resimler, modelin bildirdiği"
+              " işaret kutusuyla örtüşüyorsa o işarete atanır; hiçbir işarete düşmeyen resim (ör. form üst bilgisindeki"
+              " logo) maddeleri etkilemez.", "",
+              "| Belge | Sayfa | Yer (pt) | Piksel | dpi | Zemin | İşaret | Kaşe/imza kararı: model → sonuç |",
+              "|---|---|---|---|---|---|---|---|"]
+    disagreements, unlocated = [], []
+    for run in runs:
+        if not run.report or not run.judgement or not run.report.structure:
+            continue
+        evidence = mark_evidence(run.judgement, run.report.structure)
+        for image in run.report.structure.separate_images:
+            kinds = [k for k, e in evidence.items() if image in e.images]
+            verdicts = []
+            for kind in kinds:
+                item = next(i for i, k in MARK_ITEMS.items() if k == kind)
+                obs = getattr(run.judgement, kind)
+                model_ok = obs.present and obs.wet and not obs.pasted_look
+                final = run.results[item].passed if item in run.results else None
+                verdicts.append(f"{item}: {'doğru' if model_ok else 'yanlış'} → {'doğru' if final else 'yanlış'}")
+            background = image.background or "düz değil"
+            lines.append(f"| {run.document.name} | {image.page + 1} | {_rect(image.rect)} | {image.width_px}×{image.height_px}"
+                         f" | {image.dpi:.0f} | {background} | {', '.join(MARK_NAMES[k] for k in kinds) or '—'}"
+                         f" | {'; '.join(verdicts) or '—'} |")
+        for item, kind in MARK_ITEMS.items():
+            obs, ev = getattr(run.judgement, kind), evidence[kind]
+            model_ok = obs.present and obs.wet and not obs.pasted_look
+            if obs.present and not ev.located:
+                unlocated.append(f"{run.document.name}, madde {item} ({MARK_NAMES[kind]}): kutu {obs.box_2d}, sayfa {obs.page}")
+            if model_ok and ev.images:
+                disagreements.append(f"{run.document.name}, madde {item}: model ıslak dedi, PDF'te ayrı resim var.")
+            if not model_ok and obs.present and obs.pasted_look and not ev.images:
+                disagreements.append(f"{run.document.name}, madde {item}: model yapıştırılmış dedi, PDF'te ayrı resim yok.")
+    lines += ["", "**Model ile PDF incelemesinin ayrıştığı yerler:**", ""]
+    lines += [f"- {d}" for d in disagreements] or ["- Yok."]
+    lines += ["", "**Model işareti gördü ama yerini geçerli bir kutuyla bildirmedi (PDF incelemesi yapılamadı):**", ""]
+    lines += [f"- {u}" for u in unlocated] or ["- Yok."]
+    return lines
+
+
 def _markdown(runs: list[DocumentRun], truth: dict, provider: VisionProvider, today: date) -> str:
-    read = [r for r in runs if r.reading]
+    read = [r for r in runs if r.report]
     failed = [r for r in runs if r.error]
     scores = score_items(runs)
     acc = acceptance(runs)
     lines = [
         f"# Değerlendirme: {provider.name} / {provider.model}",
         "",
-        f"Tarih: {today:%d.%m.%Y} · Talimat sürümü: {PROMPT_VERSION} · Denetlenen belge: {len(read)}"
-        f" · Okunamayan: {len(failed)} · Önbellekten: {sum(r.from_cache for r in read)}",
+        f"Tarih: {today:%d.%m.%Y} · Talimat sürümü: çıkarım {PROMPT_VERSION}, karar {JUDGE_PROMPT_VERSION}"
+        f" · Denetlenen belge: {len(read)} · Okunamayan: {len(failed)} · Önbellekten: {sum(r.from_cache for r in read)}",
         "",
-        f"> Kapsam: kural türündeki maddeler. Model maddeleri ({MODEL_ITEMS}) 6. adımda eklenecek."
-        " Etiketi olmayan madde değerlendirme dışındadır (EK-1A belgesi yalnızca madde 0 için etiketli).",
+        "> Kapsam: kural maddeleri (model okur, kod karar verir), model maddeleri (0, 9, 10, 25) ve model + PDF"
+        " incelemesi maddeleri (19, 20, 22). Etiketi olmayan madde değerlendirme dışındadır (EK-1A belgesi yalnızca"
+        " madde 0 için etiketli; belge EK-1A tanınırsa diğer maddeler denetlenmez).",
         "",
         "## Kabul kriteri 2 (GEREKSINIMLER.md, Bölüm 9)",
         "",
@@ -54,14 +135,20 @@ def _markdown(runs: list[DocumentRun], truth: dict, provider: VisionProvider, to
         "Yakalanan hata: etiket yanlış, sistem de yanlış dedi. Yanlış red: etiket doğru, sistem yanlış dedi."
         " Kaçan hata: etiket yanlış, sistem doğru dedi.",
         "",
-        "| Madde | Konu | Değerlendirilen | Doğru karar | Yakalanan hata | Yanlış red | Kaçan hata |",
-        "|---|---|---|---|---|---|---|",
+        "| Madde | Konu | Karar türü | Değerlendirilen | Doğru karar | Yakalanan hata | Yanlış red | Kaçan hata |",
+        "|---|---|---|---|---|---|---|---|",
     ]
+    kinds = _decision_types(runs)
     for item, s in scores.items():
-        lines.append(f"| {item} | {LABELS[item]} | {s.total} | {s.correct} ({_pct(s.correct, s.total)}) | {s.tp} | {s.fp} | {s.fn} |")
-    total = [sum(getattr(s, k) for s in scores.values()) for k in ("tp", "fp", "fn", "tn")]
-    correct, count = total[0] + total[3], sum(total)
-    lines.append(f"| **Toplam** | | {count} | {correct} ({_pct(correct, count)}) | {total[0]} | {total[1]} | {total[2]} |")
+        lines.append(f"| {item} | {LABELS[item]} | {DECISION_NAMES[kinds[item]]} | {s.total} |"
+                     f" {s.correct} ({_pct(s.correct, s.total)}) | {s.tp} | {s.fp} | {s.fn} |")
+    lines.append(_total_row("**Toplam**", scores.values()))
+    for kind, name in DECISION_NAMES.items():
+        group = [s for item, s in scores.items() if kinds[item] == kind]
+        if group:
+            lines.append(_total_row(f"Toplam: {name}", group))
+
+    lines += _mark_sections(runs)
 
     lines += ["", "## Alan okuma doğruluğu", "",
               "Modelin okuduğu değer, belgeye yazılan değerle karşılaştırıldı (boşluklar sadeleştirilerek; boş, `-`, `—` ve `yok` eşit sayıldı)."
@@ -75,9 +162,14 @@ def _markdown(runs: list[DocumentRun], truth: dict, provider: VisionProvider, to
         slow = [r for r in timed if r.seconds > MAX_SECONDS]
         lines += ["", f"## Süre (FO-07: belge başına en çok {MAX_SECONDS} sn)", "",
                   f"Ortalama {sum(r.seconds for r in timed) / len(timed):.1f} sn, en uzun {max(r.seconds for r in timed):.1f} sn;"
-                  f" {len(slow)} belge {MAX_SECONDS} saniyeyi aştı. Süreye 429/503 sonrası bekleyip yeniden denemeler dahildir.", "",
-                  "| Belge | Süre (sn) | Deneme |", "|---|---|---|"]
-        lines += [f"| {r.document.name} | {r.seconds} | {r.attempts} |" for r in timed]
+                  f" {len(slow)} belge {MAX_SECONDS} saniyeyi aştı. Süre iki model çağrısının (alan çıkarımı ve model kararı)"
+                  " toplamıdır; 429/503 sonrası bekleyip yeniden denemeler dahildir. Önbellekteki süre, isteğin ilk"
+                  " gönderildiği çalıştırmanınkidir.", "",
+                  "| Belge | Çıkarım (sn) | Karar (sn) | Toplam (sn) | Deneme |", "|---|---|---|---|---|"]
+        for r in timed:
+            parts = [r.calls.get(kind) for kind in (EXTRACTION, JUDGEMENT)]
+            cells = [str(c.seconds) if c and c.seconds is not None else "—" for c in parts]
+            lines.append(f"| {r.document.name} | {cells[0]} | {cells[1]} | {r.seconds} | {r.attempts} |")
 
     lines += ["", "## Farklar", ""]
     any_difference = False
@@ -109,10 +201,12 @@ def _json(runs: list[DocumentRun], provider: VisionProvider, today: date) -> dic
         "provider": provider.name,
         "model": provider.model,
         "prompt_version": PROMPT_VERSION,
+        "judge_prompt_version": JUDGE_PROMPT_VERSION,
         "date": today.isoformat(),
         "acceptance": {"errors": acc.errors, "caught": acc.caught, "clean_documents": acc.clean_documents,
                        "rejected_clean": acc.rejected_clean},
         "items": {str(i): vars(s) for i, s in score_items(runs).items()},
+        "mark_items_by_source": {src: {str(i): vars(s) for i, s in sc.items()} for src, sc in mark_scores_by_source(runs).items()},
         "runs": [
             {
                 "document": r.document.name,
@@ -120,7 +214,11 @@ def _json(runs: list[DocumentRun], provider: VisionProvider, today: date) -> dic
                 "from_cache": r.from_cache,
                 "seconds": r.seconds,
                 "attempts": r.attempts,
+                "calls": {kind: vars(call) for kind, call in r.calls.items()},
                 "reading": r.reading.model_dump() if r.reading else None,
+                "judgement": r.judgement.model_dump() if r.judgement else None,
+                "report": r.report.to_dict() if r.report else None,
+                "images": [vars(i) for i in r.report.structure.images] if r.report and r.report.structure else [],
                 "results": [res.to_dict() for _, res in sorted(r.results.items())],
             }
             for r in runs

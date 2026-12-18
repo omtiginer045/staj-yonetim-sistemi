@@ -9,11 +9,13 @@ from dataclasses import dataclass, fields
 
 from denetim.degerlendirme.calistir import DocumentRun
 from denetim.kurallar.alanlar import Ek1Fields
+from denetim.kurallar.model_maddeleri import MARK_ITEMS
 from denetim.kurallar.ortak import find_emails, find_phones, is_blank
 from denetim.model.okuma import to_fields
 
 SCALAR_FIELDS = [f.name for f in fields(Ek1Fields) if f.name not in {"nationality", "company_phones", "company_stamp", "authority_stamp"}]
 STAMP_FIELDS = ("company_stamp", "authority_stamp")
+JUDGE_FIELDS = ("employee_count", "engineer_count")  # model maddeleri 9 ve 10'un okuduğu hücreler
 
 
 @dataclass
@@ -51,10 +53,12 @@ def _evaluated(run: DocumentRun):
             yield item, expected_ok, run.results[item].passed
 
 
-def score_items(runs: list[DocumentRun]) -> dict[int, ItemScore]:
+def score_items(runs: list[DocumentRun], items: set[int] | None = None) -> dict[int, ItemScore]:
     scores: dict[int, ItemScore] = {}
     for run in runs:
         for item, expected_ok, passed in _evaluated(run):
+            if items is not None and item not in items:
+                continue
             score = scores.setdefault(item, ItemScore(item))
             if not expected_ok and not passed:
                 score.tp += 1
@@ -65,6 +69,15 @@ def score_items(runs: list[DocumentRun]) -> dict[int, ItemScore]:
             else:
                 score.tn += 1
     return dict(sorted(scores.items()))
+
+
+def mark_scores_by_source(runs: list[DocumentRun]) -> dict[str, dict[int, ItemScore]]:
+    """Madde 19, 20, 22: belgenin kaynağına göre (sentetik / gercek_tarama) ayrı ölçüm.
+
+    Sentetik "ıslak" kaşe ve imzalar gerçek mürekkebin taklididir; ıslaklık yargısı kaynağa göre okunmalı.
+    """
+    sources = sorted({run.document.source for run in runs})
+    return {source: score_items([r for r in runs if r.document.source == source], set(MARK_ITEMS)) for source in sources}
 
 
 def acceptance(runs: list[DocumentRun]) -> Acceptance:
@@ -98,8 +111,14 @@ def _contact(text: str | None) -> tuple[tuple[str, ...], tuple[str, ...]]:
 
 def compare_fields(run: DocumentRun, truth: dict) -> dict[str, tuple[object, object]]:
     """Alan adı → (beklenen, okunan); yalnızca karşılaştırılan alanlar."""
-    read = to_fields(run.reading)
     out: dict[str, tuple[object, object]] = {}
+    if run.judgement is not None:
+        for name in JUDGE_FIELDS:
+            if name in truth:
+                out[name] = (_norm(truth[name]), _norm(getattr(run.judgement, name).read_value))
+    if run.reading is None:
+        return out
+    read = to_fields(run.reading)
     for name in SCALAR_FIELDS:
         out[name] = (_norm(truth[name]), _norm(getattr(read, name)))
     out["company_phones"] = (_phones(truth["company_phones"]), _phones(read.company_phones))
@@ -114,7 +133,7 @@ def field_accuracy(runs: list[DocumentRun], truth: dict[str, dict]) -> dict[str,
     """Alan adı → (doğru okunan, toplam)."""
     totals: dict[str, list[int]] = {}
     for run in runs:
-        if run.reading is None or run.document.name not in truth:
+        if run.report is None or run.document.name not in truth:
             continue
         for name, (expected, actual) in compare_fields(run, truth[run.document.name]).items():
             entry = totals.setdefault(name, [0, 0])

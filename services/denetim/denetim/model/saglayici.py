@@ -5,6 +5,7 @@ Kodun başka hiçbir yerinde model SDK'sı doğrudan çağrılmaz (CLAUDE.md, "M
 
 from typing import Protocol
 
+from denetim.model.karar import Ek1Judgement
 from denetim.model.okuma import Ek1Reading
 
 
@@ -21,5 +22,9 @@ class VisionProvider(Protocol):
     model: str
 
     def extract_fields(self, pages: list[bytes]) -> Ek1Reading:
-        """Sayfa görüntülerinden (PNG) EK-1 alanlarını okur."""
+        """Sayfa görüntülerinden (JPEG) EK-1 alanlarının ham değerlerini okur (kural maddeleri için)."""
+        ...
+
+    def judge(self, pages: list[bytes]) -> Ek1Judgement:
+        """Model maddelerinde (0, 9, 10, 25) karar verir; kaşe ve imzalar (19, 20, 22) için gözlem yazar."""
         ...

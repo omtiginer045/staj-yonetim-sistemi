@@ -53,12 +53,27 @@ class Ek1Fields:
 
 
 @dataclass(frozen=True)
+class KnownMark:
+    """Başka bir belgede görülmüş kaşe ya da imza görüntüsünün algısal özeti (madde 19, 20, 22).
+
+    Denetim servisi veritabanına yazmaz: özetleri web uygulaması saklar ve denetim isteğiyle gönderir.
+    Aynı başvurunun düzeltilip yeniden yüklenen sürümleri bu listeye konmamalıdır.
+    """
+
+    document: str
+    kind: str  # "authority_stamp", "authority_signature" ya da "student_signature"
+    dhash: str
+
+
+@dataclass(frozen=True)
 class CheckContext:
     """Belgede yazmayan ama denetimde gereken bilgiler."""
 
     uploaded_at: datetime  # yükleme zaman damgası, saat dilimi bilgisiyle
     # Web uygulamasının gönderdiği akademik takvim ve tatiller (madde 26). Boşsa madde 26 yanlış olur.
     calendar: AcademicCalendar = field(default_factory=AcademicCalendar)
+    # Başka belgelerdeki kaşe ve imza görüntülerinin özetleri (birebir tekrar denetimi).
+    known_marks: tuple[KnownMark, ...] = ()
 
     def __post_init__(self) -> None:
         if self.uploaded_at.tzinfo is None:
