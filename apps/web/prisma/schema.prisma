@@ -1,0 +1,331 @@
+// Staj Yönetim Sistemi veritabanı şeması (geliştirme sırası 7. adım).
+// Tablo adları İngilizce ve snake_case; madde numaraları kural belgesindekilerle aynı.
+// Web uygulaması veritabanının tek sahibidir; denetim servisi buraya yazmaz.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts" // seed betikleri Node'un tür ayıklamasıyla (--experimental-strip-types) çalışır
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Birimler ve kullanıcılar ────────────────────────────────────────────────
+
+/// Bölüm (FO-09: ayarlar, içerik ve kontrol maddeleri birim bazında). Demo birimi demo verisini yalıtır.
+model Unit {
+  id          String       @id @default(cuid())
+  name        String
+  shortName   String       @unique
+  isDemo      Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  users       User[]
+  settings    Setting[]
+  internships Internship[]
+
+  @@map("units")
+}
+
+enum Role {
+  STUDENT
+  COMMISSION
+  ADVISOR
+}
+
+model User {
+  id              String    @id @default(cuid())
+  unitId          String
+  unit            Unit      @relation(fields: [unitId], references: [id])
+  role            Role
+  name            String
+  email           String    @unique
+  passwordHash    String? // şifre belirlenene kadar boş (komisyon/danışman daveti)
+  studentNumber   String?   @unique
+  advisorId       String?
+  advisor         User?     @relation("Advisor", fields: [advisorId], references: [id])
+  students        User[]    @relation("Advisor")
+  emailVerifiedAt DateTime?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  tokens             VerificationToken[]
+  consents           ConsentRecord[]
+  internships        Internship[]
+  advisorChanges     AdvisorChange[]     @relation("AdvisorChangeStudent")
+  advisorChangesMade AdvisorChange[]     @relation("AdvisorChangeActor")
+  auditLogs          AuditLog[]
+  statusChanges      StatusHistory[]
+  uploads            Document[]
+
+  @@index([unitId, role])
+  @@map("users")
+}
+
+enum TokenPurpose {
+  EMAIL_VERIFY
+  SET_PASSWORD
+}
+
+/// Tek kullanımlık bağlantılar. Token düz metin saklanmaz; yalnızca SHA-256 özeti tutulur.
+model VerificationToken {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   TokenPurpose
+  tokenHash String       @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime     @default(now())
+
+  @@index([userId, purpose])
+  @@map("verification_tokens")
+}
+
+/// Komisyonun bir öğrencinin danışmanını değiştirmesi loglanır (CLAUDE.md, "Giriş"). Öğrencinin kendi seçimi de yazılır.
+model AdvisorChange {
+  id           String   @id @default(cuid())
+  studentId    String
+  student      User     @relation("AdvisorChangeStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  oldAdvisorId String?
+  newAdvisorId String
+  changedById  String
+  changedBy    User     @relation("AdvisorChangeActor", fields: [changedById], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@map("advisor_changes")
+}
+
+/// FO-04: kim neyi gördü, hangi kararı verdi. Giriş ve hesap işlemleri de yazılır.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  targetType String?
+  targetId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([targetType, targetId])
+  @@map("audit_logs")
+}
+
+/// FO-01, GR-14: açık rıza kaydı (metin sürümü, tarih).
+model ConsentRecord {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  textVersion String
+  acceptedAt  DateTime @default(now())
+
+  @@map("consent_records")
+}
+
+// ── Staj ve durum akışı ─────────────────────────────────────────────────────
+
+enum InternshipKind {
+  SUMMER // yaz stajı (EK-1)
+  TERM // dönem içi (EK-1A)
+}
+
+/// CLAUDE.md "Durum akışı". Yeni durum eklemeden önce kullanıcıya sorulur.
+enum InternshipStatus {
+  DRAFT
+  AI_CHECK
+  NEEDS_FIX
+  COMMISSION_REVIEW
+  SENT_TO_OFFICE
+  SGK_CHECK
+  IN_INTERNSHIP
+  LOGBOOK_PENDING
+  LOGBOOK_REVIEW
+  RECORD_PENDING
+  APPROVED
+  TRANSFERRED
+  GRADE_PENDING
+}
+
+model Internship {
+  id           String           @id @default(cuid())
+  studentId    String
+  student      User             @relation(fields: [studentId], references: [id])
+  unitId       String
+  unit         Unit             @relation(fields: [unitId], references: [id])
+  kind         InternshipKind   @default(SUMMER)
+  abroad       Boolean          @default(false)
+  paid         Boolean          @default(false)
+  companyName  String?
+  startDate    DateTime?        @db.Date
+  endDate      DateTime?        @db.Date
+  workdays     Int?
+  saturdayWork Boolean          @default(false)
+  status       InternshipStatus @default(DRAFT)
+  videoUrl     String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  statusHistory StatusHistory[]
+  documents     Document[]
+
+  @@index([unitId, status])
+  @@map("internships")
+}
+
+/// Her durum değişikliği buraya yazılır ve bildirim üretir.
+model StatusHistory {
+  id           String            @id @default(cuid())
+  internshipId String
+  internship   Internship        @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  fromStatus   InternshipStatus?
+  toStatus     InternshipStatus
+  changedById  String?
+  changedBy    User?             @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  note         String?
+  createdAt    DateTime          @default(now())
+
+  @@index([internshipId, createdAt])
+  @@map("status_history")
+}
+
+// ── Belgeler ve denetim ─────────────────────────────────────────────────────
+
+enum DocumentKind {
+  EK1
+  EK1A
+  EK2
+  EK3
+  LOGBOOK
+  RECORD_SHEET
+  APPROVAL_LETTER
+}
+
+model Document {
+  id           String       @id @default(cuid())
+  internshipId String
+  internship   Internship   @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  kind         DocumentKind
+  storageKey   String       @unique // tahmin edilemez anahtar (dosya URL'leri tahmin edilemez olmalı)
+  fileName     String
+  uploadedById String
+  uploadedBy   User         @relation(fields: [uploadedById], references: [id])
+  uploadedAt   DateTime     @default(now()) // madde 21: yükleme zaman damgası
+  formVersion  String?
+
+  checkResults     CheckResult[]
+  markFingerprints MarkFingerprint[]
+
+  @@index([internshipId, kind])
+  @@map("documents")
+}
+
+enum DecisionType {
+  RULE // kural
+  MODEL // model
+  MODEL_PDF // model_pdf
+}
+
+/// Kontrol maddeleri (GR-82). Numaralar kural belgesindekilerle aynı; 23 ve 24 kaldırıldı, boşluk kalır.
+model CheckItem {
+  id             String       @id @default(cuid())
+  number         Int
+  title          String
+  decisionType   DecisionType
+  isActive       Boolean      @default(true)
+  rulesetVersion String
+
+  @@unique([number, rulesetVersion])
+  @@map("check_items")
+}
+
+/// Bir belgenin bir denetimi (FO-10: model adı ve kural seti sürümü saklanır).
+model CheckResult {
+  id             String   @id @default(cuid())
+  documentId     String
+  document       Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  rulesetVersion String
+  provider       String
+  model          String
+  promptVersions Json // {"cikarim": "1", "karar": "2", "isaret": "1"}
+  formType       String? // belge_turu
+  rulesetDefined Boolean  @default(true) // EK-1A için false: komisyon elle inceler
+  createdAt      DateTime @default(now())
+
+  items CheckItemResult[]
+
+  @@index([documentId, createdAt])
+  @@map("check_results")
+}
+
+model CheckItemResult {
+  id            String       @id @default(cuid())
+  checkResultId String
+  checkResult   CheckResult  @relation(fields: [checkResultId], references: [id], onDelete: Cascade)
+  item          Int
+  passed        Boolean
+  reason        String
+  readValue     String?
+  decisionType  DecisionType
+
+  @@unique([checkResultId, item])
+  @@map("check_item_results")
+}
+
+/// Kaşe ve imza görüntülerinin algısal özeti (madde 19, 20, 22). Kişisel veri sayılır; yalnızca karşılaştırma için tutulur.
+model MarkFingerprint {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  kind       String // authority_stamp, authority_signature, student_signature
+  page       Int
+  dhash      String
+  createdAt  DateTime @default(now())
+
+  @@index([dhash])
+  @@map("mark_fingerprints")
+}
+
+// ── Takvim ve ayarlar ───────────────────────────────────────────────────────
+
+/// Akademik takvim (madde 26). İlk veri data/akademik_takvim.json; kodda sabit yazılmaz.
+model AcademicYear {
+  id                     String    @id @default(cuid())
+  name                   String    @unique // "2025-26"
+  springFinalStart       DateTime? @db.Date
+  springFinalEnd         DateTime? @db.Date
+  springMakeupStart      DateTime? @db.Date
+  springMakeupEnd        DateTime? @db.Date
+  summerSchoolStart      DateTime? @db.Date
+  summerSchoolEnd        DateTime? @db.Date
+  summerSchoolExamsStart DateTime? @db.Date
+  summerSchoolExamsEnd   DateTime? @db.Date
+  nextFallStart          DateTime? @db.Date // yayımlanmadıysa boş: madde 26 yanlış olur
+
+  @@map("academic_calendar")
+}
+
+/// Resmî ve dinî bayramlar; 28 Ekim gibi yarım günler halfDay ile.
+model Holiday {
+  id      String   @id @default(cuid())
+  name    String
+  start   DateTime @db.Date
+  end     DateTime @db.Date
+  halfDay Boolean  @default(false)
+
+  @@unique([name, start])
+  @@map("holidays")
+}
+
+/// Birim bazında ayarlar (başvuru dönemleri, staj bürosu e-postası…). Kodda sabit yazılmaz.
+model Setting {
+  id     String @id @default(cuid())
+  unitId String
+  unit   Unit   @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  key    String
+  value  Json
+
+  @@unique([unitId, key])
+  @@map("settings")
+}

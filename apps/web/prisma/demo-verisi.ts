@@ -1,0 +1,70 @@
+// Demo biriminin sahte verisi (DEMO_MODE'daki "… olarak dene" düğmeleri bu hesaplarla girer).
+// Bütün kişiler ve firmalar uydurmadır. Her adım kendi demo verisini buraya ekler.
+import type { PrismaClient } from "../src/generated/prisma/client.ts";
+
+export const DEMO_UNIT = { shortName: "DEMO", name: "Demo (sahte veri)" };
+
+const at = (iso: string) => new Date(`${iso}T00:00:00Z`);
+
+export async function seedDemo(prisma: PrismaClient): Promise<void> {
+  const unit = await prisma.unit.upsert({
+    where: { shortName: DEMO_UNIT.shortName },
+    update: { name: DEMO_UNIT.name, isDemo: true },
+    create: { ...DEMO_UNIT, isDemo: true },
+  });
+  const verified = new Date();
+  const base = { unitId: unit.id, emailVerifiedAt: verified, passwordHash: null, isActive: true };
+
+  const commission = await prisma.user.create({
+    data: { ...base, role: "COMMISSION", name: "Demo Komisyon Üyesi", email: "demo-komisyon@example.com" },
+  });
+  const advisor = await prisma.user.create({
+    data: { ...base, role: "ADVISOR", name: "Dr. Öğr. Üyesi Demo Danışman", email: "demo-danisman@example.com" },
+  });
+  await prisma.user.create({
+    data: { ...base, role: "ADVISOR", name: "Doç. Dr. İkinci Danışman", email: "demo-danisman2@example.com" },
+  });
+  const student = await prisma.user.create({
+    data: {
+      ...base, role: "STUDENT", name: "Deniz Demo", email: "demo-ogrenci@example.com",
+      studentNumber: "202213709001", advisorId: advisor.id,
+    },
+  });
+  const transferred = [
+    { name: "Ayşe Örnek", number: "202113709002", company: "Kurgu Yazılım A.Ş.", start: "2026-07-20", end: "2026-08-14", status: "TRANSFERRED" as const },
+    { name: "Mehmet Deneme", number: "202113709003", company: "Hayal Elektronik Ltd. Şti.", start: "2026-08-03", end: "2026-08-28", status: "GRADE_PENDING" as const },
+  ];
+  for (const t of transferred) {
+    const user = await prisma.user.create({
+      data: {
+        ...base, role: "STUDENT", name: t.name, studentNumber: t.number, advisorId: advisor.id,
+        email: `demo-${t.number}@example.com`,
+      },
+    });
+    await prisma.internship.create({
+      data: {
+        studentId: user.id, unitId: unit.id, companyName: t.company, startDate: at(t.start), endDate: at(t.end),
+        workdays: 20, status: t.status,
+        statusHistory: { create: [{ fromStatus: "APPROVED", toStatus: "TRANSFERRED", changedById: commission.id, note: "Demo verisi" }] },
+      },
+    });
+  }
+  for (const user of [student]) {
+    await prisma.advisorChange.create({ data: { studentId: user.id, newAdvisorId: advisor.id, changedById: user.id } });
+  }
+}
+
+/** Demo biriminin bütün verisini siler (kullanıcılar ve onlara bağlı kayıtlar). */
+export async function clearDemo(prisma: PrismaClient): Promise<void> {
+  const unit = await prisma.unit.findUnique({ where: { shortName: DEMO_UNIT.shortName } });
+  if (!unit) return;
+  const users = await prisma.user.findMany({ where: { unitId: unit.id }, select: { id: true } });
+  const ids = users.map((u) => u.id);
+  await prisma.$transaction([
+    prisma.internship.deleteMany({ where: { unitId: unit.id } }),
+    prisma.advisorChange.deleteMany({ where: { OR: [{ studentId: { in: ids } }, { changedById: { in: ids } }] } }),
+    prisma.auditLog.deleteMany({ where: { actorId: { in: ids } } }),
+    prisma.user.updateMany({ where: { unitId: unit.id }, data: { advisorId: null } }),
+    prisma.user.deleteMany({ where: { unitId: unit.id } }),
+  ]);
+}
