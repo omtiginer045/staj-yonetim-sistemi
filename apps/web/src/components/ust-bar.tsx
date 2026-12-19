@@ -1,0 +1,79 @@
+// Üst çubuk. Kullanıcı alanı oturumu okuduğu için Suspense içinde (Cache Components).
+import Link from "next/link";
+import { Suspense } from "react";
+import { cikisYap } from "@/app/eylemler/giris";
+import { getCurrentUser, HOME_BY_ROLE } from "@/lib/yetki";
+import { ROLE_NAMES } from "./ui";
+
+const NAV: Record<string, { href: string; label: string }[]> = {
+  STUDENT: [
+    { href: "/ogrenci", label: "Başvurum" },
+    { href: "/ogrenci/profil", label: "Profil" },
+  ],
+  COMMISSION: [
+    { href: "/komisyon", label: "Panel" },
+    { href: "/komisyon/kullanicilar", label: "Kullanıcılar" },
+  ],
+  ADVISOR: [{ href: "/danisman", label: "Öğrencilerim" }],
+};
+
+async function UserArea() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return (
+      <Link href="/giris" className="rounded-lg px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+        Giriş yap
+      </Link>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <nav aria-label="Ana menü" className="flex gap-1">
+        {NAV[user.role].map((item) => (
+          <Link key={item.href} href={item.href} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="flex items-center gap-3 text-sm">
+        <Link href={HOME_BY_ROLE[user.role]} className="text-slate-700">
+          <span className="font-medium">{user.name}</span>{" "}
+          <span className="text-slate-500">· {ROLE_NAMES[user.role]}</span>
+        </Link>
+        <form action={cikisYap}>
+          <button type="submit" className="min-h-9 rounded-lg border border-slate-300 px-3 text-sm text-slate-700 hover:bg-slate-50">
+            Çıkış
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+async function DemoBanner() {
+  const user = await getCurrentUser();
+  if (!user?.unitIsDemo) return null;
+  return (
+    <div className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">
+      Demo ortamı: buradaki bütün kişiler, firmalar ve belgeler sahtedir.
+    </div>
+  );
+}
+
+export function TopBar() {
+  return (
+    <header className="border-b border-slate-200 bg-white">
+      <Suspense fallback={null}>
+        <DemoBanner />
+      </Suspense>
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <Link href="/" className="font-bold text-slate-900">
+          Staj Yönetim Sistemi
+        </Link>
+        <Suspense fallback={<span className="text-sm text-slate-400">…</span>}>
+          <UserArea />
+        </Suspense>
+      </div>
+    </header>
+  );
+}

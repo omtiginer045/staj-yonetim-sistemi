@@ -8,6 +8,7 @@ Balıkesir Üniversitesi Bilgisayar Mühendisliği, İleri İnternet Programlama
 
 ```
 apps/web/                     Next.js uygulaması (TypeScript)
+  prisma/                     veritabanı şeması, migration'lar, seed ve demo verisi
 services/denetim/             FastAPI denetim servisi (Python)
   denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
   denetim/takvim/             iş günü hesabı
@@ -24,14 +25,22 @@ test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanl�
 
 Gerekenler: Node.js 22, Python 3.12, Docker (isteğe bağlı). Komutlar Windows PowerShell içindir.
 
-**Web uygulaması** (http://localhost:3000):
+**Web uygulaması** (http://localhost:3000). Önce depo kökünde PostgreSQL ve Mailpit'i başlatın (Docker Desktop açık olmalı):
+
+```powershell
+docker compose up -d
+```
 
 ```powershell
 cd apps/web
 npm install
 copy .env.example .env.local
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
+
+`.env.local` içinde `AUTH_SECRET` doldurulmalı (dosyadaki komutla üretilir). `db:seed` birimleri, ayarları, kontrol maddelerini, akademik takvimi, Demo birimindeki sahte hesapları ve ilk komisyon hesabını oluşturur; komisyon hesabının şifre belirleme bağlantısını konsola yazar. Gönderilen e-postalar Mailpit'te görünür: http://localhost:8025. Demo verisini sıfırlamak için `npm run demo:reset`; birim testleri için `npm test`.
 
 **Denetim servisi** (http://localhost:8000/health):
 
@@ -58,7 +67,7 @@ docker build -t staj-denetim services/denetim
 docker run --rm -p 8000:8000 --env-file services/denetim/.env staj-denetim
 ```
 
-`DENETIM_API_KEY` iki `.env` dosyasında aynı olmalıdır. Web uygulaması Vercel'de `apps/web` kök klasörüyle yayınlanır.
+`DENETIM_API_KEY` iki `.env` dosyasında aynı olmalıdır. Web uygulaması Vercel'de `apps/web` kök klasörüyle yayınlanır; yayın veritabanının kurulumu için bkz. [rapor 07](docs/raporlar/07-veritabani-ve-giris.md).
 
 ## Belgeler
 

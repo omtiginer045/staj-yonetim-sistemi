@@ -39,12 +39,18 @@ Denetim kurallarında yazmayan bir şeyi kural gibi uygulama. Emin değilsen sor
 
 - Web uygulaması veritabanının **tek sahibidir**. Denetim servisi veritabanına yazmaz; PDF alır, madde listesini JSON olarak döndürür.
 - Servisler arası istekler paylaşılan bir gizli anahtarla (`DENETIM_API_KEY`) doğrulanır.
-- Yukarıdakiler dışında bağımlılık eklemeden önce sor.
+- Yukarıdakiler dışında bağımlılık eklemeden önce sor. 7. adımda onaylananlar: `@node-rs/argon2` (şifre özeti), `zod` (form doğrulama), `vitest` (web birim testleri). Prisma 7.10.1 (kararlı; npm'deki "latest" bir RC), `next-auth` 5 beta tam sürümle sabit.
+- **Next.js 16 ve Cache Components açık:** oturum ya da veritabanı okuyan bileşen `<Suspense>` içinde olmalı; oturum okuması `getCurrentUser()` içinde `await io()` ile istek anına bırakılır. Middleware'in yeni adı `proxy.ts` (kullanılmıyor; yetki sayfa ve eylemlerde). Sürüme ait belgeler: `apps/web/node_modules/next/dist/docs/`.
+- Seed ve demo betikleri `tsx` olmadan Node'un tür ayıklamasıyla çalışır (`--experimental-strip-types`); bu yüzden `src/lib` içindeki, betiklerin de kullandığı dosyalar birbirini `.ts` uzantısıyla içe aktarır. Prisma istemcisi `src/generated/prisma`'ya üretilir (commit edilmez; `postinstall` ve `build` üretir).
 
 ## Klasör yapısı
 
 ```
 apps/web/                     Next.js uygulaması (TypeScript)
+  prisma/                     şema, migration'lar, seed.ts, demo-verisi.ts
+  src/lib/                    db, yetki (veri erişim katmanı), doğrulama, token, e-posta, denetim kaydı
+  src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci)
+docker-compose.yml            yerel PostgreSQL + Mailpit
 services/denetim/             FastAPI denetim servisi (Python)
   denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
   denetim/takvim/             iş günü hesabı
@@ -78,7 +84,9 @@ Site yayınlanacak; hoca canlı adres üzerinden inceleyecek.
 - **Danışman–öğrenci eşleşmesi:** öğrenci kayıtta (ve sonra profilinde) danışmanını, komisyonun oluşturduğu danışman listesinden seçer. Danışman seçilmeden başvuru yapılamaz. Komisyon bir öğrencinin danışmanını değiştirebilir; değişiklik loglanır.
 - Danışman paneli yalnızca kendi öğrencilerinin `TRANSFERRED` ve `GRADE_PENDING` durumundaki stajlarını gösterir (ad, numara, başlangıç–bitiş, firma). Danışman "not girildi" diye işaretleyebilir.
 - Bir staj danışmana aktarıldığında **danışmana da bildirim gider** (site içi + e-posta).
-- **Demo hesapları:** giriş sayfasında "öğrenci / komisyon / danışman olarak dene" seçenekleri. Bunlar sahte verilerle dolu bir demo ortamına bağlanır ve yalnızca `DEMO_MODE=true` iken görünür.
+- **Demo hesapları:** giriş sayfasında "öğrenci / komisyon / danışman olarak dene" seçenekleri. Bunlar sahte verilerle dolu bir demo ortamına bağlanır ve yalnızca `DEMO_MODE=true` iken görünür. Demo ortamı aynı veritabanında ayrı bir birimdir (`Unit.isDemo`, kısa adı `DEMO`); demo hesaplarının şifresi yoktur, demo biriminde e-posta gönderilmez. Her adım kendi demo verisini `prisma/demo-verisi.ts`'e ekler; `npm run demo:reset` sıfırlar.
+- **Uygulama (7. adım, rapor 07):** Auth.js v5 (Credentials, JWT oturumu, 8 saat), şifreler argon2id, tek kullanımlık bağlantılar (e-posta doğrulama 24 saat, şifre belirleme 48 saat) veritabanında yalnızca SHA-256 özetiyle. Komisyon ve danışman hesapları "şifreni belirle" davetiyle açılır; ilk komisyon hesabını `db:seed` oluşturur. Yayında öğrenci kaydı kapalıdır (`REGISTRATION_ENABLED=false`): gerçek öğrenci verisi toplanmaz.
+- **Yetki:** her sayfa `requireUser(roller)`, her sunucu eylemi `requireActionUser(roller)` ile başlar (`src/lib/yetki.ts`); kullanıcı her istekte veritabanından okunur (devre dışı hesap oturumu düşer). Komisyon yalnızca kendi biriminin kullanıcılarına dokunur. Giriş, hesap ve danışman işlemleri `audit_logs`'a yazılır.
 
 ## Roller
 
@@ -281,7 +289,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 4. ✅ Sahte EK-1 test seti ve `etiketler.csv`
 5. ✅ Alan çıkarımı (görsel dil modeli) ve değerlendirme komutu
 6. ✅ Model ve PDF maddeleri (0, 9, 10, 19, 20, 22, 25)
-7. Veritabanı şeması, roller, giriş, demo hesapları
+7. ✅ Veritabanı şeması, roller, giriş, demo hesapları
 8. Staj Bilgi Merkezi
 9. Başvuru ve denetim entegrasyonu
 10. Bildirimler: site içi + e-posta, ardından Telegram
