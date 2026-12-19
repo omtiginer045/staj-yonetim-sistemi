@@ -21,9 +21,12 @@ model Unit {
   shortName   String       @unique
   isDemo      Boolean      @default(false)
   createdAt   DateTime     @default(now())
-  users       User[]
-  settings    Setting[]
-  internships Internship[]
+  users         User[]
+  settings      Setting[]
+  internships   Internship[]
+  infoSteps     InfoStep[]
+  infoDocuments InfoDocument[]
+  announcements Announcement[]
 
   @@map("units")
 }
@@ -328,4 +331,57 @@ model Setting {
 
   @@unique([unitId, key])
   @@map("settings")
+}
+
+// ── Staj Bilgi Merkezi (GR-01…GR-07) ────────────────────────────────────────
+
+/// 17 adımlık süreç (GR-02, GR-03). statuses: giriş yapmış öğrencinin "şu an bu adımdasın" işareti (GR-04).
+model InfoStep {
+  id          String             @id @default(cuid())
+  unitId      String
+  unit        Unit               @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  number      Int
+  tag         String
+  title       String
+  description String
+  actions     String[]
+  warnings    String[]
+  statuses    InternshipStatus[]
+  updatedAt   DateTime           @updatedAt
+
+  @@unique([unitId, number])
+  @@map("info_steps")
+}
+
+/// Evraklar (GR-05): staj türüne ve ücrete göre filtrelenir. Dosyalar resmî adreslerden indirilir.
+model InfoDocument {
+  id        String           @id @default(cuid())
+  unitId    String
+  unit      Unit             @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  sortOrder Int
+  shortName String
+  title     String
+  formCode  String?
+  version   String?
+  url       String
+  kinds     InternshipKind[]
+  paidOnly  Boolean          @default(false)
+
+  @@index([unitId, sortOrder])
+  @@map("info_documents")
+}
+
+/// Duyurular (GR-07).
+model Announcement {
+  id          String   @id @default(cuid())
+  unitId      String
+  unit        Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  title       String
+  body        String
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([unitId, isPublished, createdAt])
+  @@map("announcements")
 }

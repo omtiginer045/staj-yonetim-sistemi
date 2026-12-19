@@ -13,22 +13,35 @@ const NAV: Record<string, { href: string; label: string }[]> = {
   COMMISSION: [
     { href: "/komisyon", label: "Panel" },
     { href: "/komisyon/kullanicilar", label: "Kullanıcılar" },
+    { href: "/komisyon/bilgi-merkezi", label: "İçerik" },
   ],
   ADVISOR: [{ href: "/danisman", label: "Öğrencilerim" }],
 };
+
+function InfoLink() {
+  return (
+    <Link href="/bilgi-merkezi" className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+      Bilgi Merkezi
+    </Link>
+  );
+}
 
 async function UserArea() {
   const user = await getCurrentUser();
   if (!user) {
     return (
-      <Link href="/giris" className="rounded-lg px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
-        Giriş yap
-      </Link>
+      <div className="flex items-center gap-1">
+        <InfoLink />
+        <Link href="/giris" className="rounded-lg px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+          Giriş yap
+        </Link>
+      </div>
     );
   }
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <nav aria-label="Ana menü" className="flex gap-1">
+      <nav aria-label="Ana menü" className="flex flex-wrap gap-1">
+        <InfoLink />
         {NAV[user.role].map((item) => (
           <Link key={item.href} href={item.href} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
             {item.label}

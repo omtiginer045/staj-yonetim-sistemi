@@ -47,7 +47,7 @@ Denetim kurallarında yazmayan bir şeyi kural gibi uygulama. Emin değilsen sor
 
 ```
 apps/web/                     Next.js uygulaması (TypeScript)
-  prisma/                     şema, migration'lar, seed.ts, demo-verisi.ts
+  prisma/                     şema, migration'lar, seed.ts, ayarlar.ts, bilgi-merkezi-verisi.ts, demo-verisi.ts
   src/lib/                    db, yetki (veri erişim katmanı), doğrulama, token, e-posta, denetim kaydı
   src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci)
 docker-compose.yml            yerel PostgreSQL + Mailpit
@@ -60,6 +60,7 @@ services/denetim/             FastAPI denetim servisi (Python)
   tests/
   test_seti/                  sentetik EK-1 test setinin üreticisi (python -m test_seti; Docker imajına girmez)
 data/akademik_takvim.json     akademik takvim ve tatiller (ilk veri; veritabanı buradan doldurulur)
+data/bilgi_merkezi.json       Staj Bilgi Merkezi ilk verisi: 17 adım, evraklar, duyuru, kaynak adresleri
 docs/                         kurallar, gereksinimler, kararlar, raporlar
 test-data/ek1/sablon/         resmî boş formlar (EK-1 Rev 00 ve 01, EK-1A)
 test-data/ek1/belgeler/       SAHTE EK-1 belgeleri (PDF, test_seti ile üretilir)
@@ -199,6 +200,7 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 - Staj bahar bütünleme sınavları bittikten sonra başlar, sonraki güz yarıyılı başlamadan biter.
 - Tatiller ve akademik takvim **kodda sabit yazılmaz**; `academic_calendar` ve `holidays` tablolarından okunur. İlk veri `data/akademik_takvim.json` dosyasındadır (denetim kuralları belgesindeki akademik takvim bölümünden aktarıldı) ve tablolar buradan seed edilir.
 - Denetim servisi veritabanına dokunmadığı için takvimi **denetim isteğiyle alır** (`CheckContext.calendar`, biçimi `data/akademik_takvim.json` ile aynı; `calendar_from_dict`). Web uygulaması takvimi tablolardan okuyup gönderir.
+- İş günü hesabı iki yerde aynı kurallarla yazılıdır: denetim servisinde `denetim/takvim/is_gunu.py`, web'de Bilgi Merkezi'nin tarih hesaplayıcısı için `apps/web/src/lib/is-gunu.ts`. Biri değişirse öteki de değişir; iki test dosyası aynı örnekleri kullanır.
 - Takvimi olmayan ya da güz başlangıcı henüz yayımlanmamış bir yaz için madde 26 `yanlis` olur; gerekçe takvimin eksik olduğunu söyler. Komisyon takvimi girince belge yeniden denetlenir.
 - Tatil verisi şu an yalnızca yaz dönemine düşen bayramları içerir (kural belgesindeki liste). Dönem içi staj (EK-1A) kuralları eklendiğinde yıl boyu bütün resmî ve dinî bayramlar (Ramazan Bayramı, 1 Ocak, 23 Nisan, 1 Mayıs, 19 Mayıs vb.) veriye eklenmeli.
 
@@ -290,7 +292,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 5. ✅ Alan çıkarımı (görsel dil modeli) ve değerlendirme komutu
 6. ✅ Model ve PDF maddeleri (0, 9, 10, 19, 20, 22, 25)
 7. ✅ Veritabanı şeması, roller, giriş, demo hesapları
-8. Staj Bilgi Merkezi
+8. ✅ Staj Bilgi Merkezi
 9. Başvuru ve denetim entegrasyonu
 10. Bildirimler: site içi + e-posta, ardından Telegram
 11. Komisyon paneli ve toplu e-posta

@@ -4,6 +4,8 @@
 import { readFileSync } from "node:fs";
 import { createPrismaClient } from "../src/lib/db.ts";
 import { expiresAt, hashToken, newToken, tokenLink } from "../src/lib/token.ts";
+import { seedSettings } from "./ayarlar.ts";
+import { seedInfoCenter } from "./bilgi-merkezi-verisi.ts";
 import { clearDemo, DEMO_UNIT, seedDemo } from "./demo-verisi.ts";
 
 const prisma = createPrismaClient();
@@ -38,16 +40,6 @@ const CHECK_ITEMS: [number, string, "RULE" | "MODEL" | "MODEL_PDF"][] = [
   [25, "Form başlık kutusu", "MODEL"],
   [26, "Staj tarihleri uygun mu (20 iş günü, takvim)", "RULE"],
 ];
-
-// Kodda sabit yazılmayan kurallar (CLAUDE.md "Diğer kurallar"); birim bazında.
-const SETTINGS: Record<string, unknown> = {
-  "basvuru.yaz": { start: "06-01", end: "07-15" },
-  "basvuru.donem_ici_son_gun": 10,
-  "staj.yaz_is_gunu": 20,
-  "basvuru.teslim_en_az_gun": 20,
-  "staj_burosu.eposta": null, // komisyon ayarlardan girer (GR-24)
-  "kvkk.metin_surumu": "1",
-};
 
 type Range = { start: string; end: string } | null;
 type CalendarJson = {
@@ -122,19 +114,12 @@ async function main() {
   const calendar = await seedCalendar();
   await clearDemo(prisma);
   await seedDemo(prisma);
-  const demo = await prisma.unit.findUniqueOrThrow({ where: { shortName: DEMO_UNIT.shortName } });
-  for (const unitId of [main.id, demo.id]) {
-    for (const [key, value] of Object.entries(SETTINGS)) {
-      await prisma.setting.upsert({
-        where: { unitId_key: { unitId, key } },
-        update: {},
-        create: { unitId, key, value: value as never },
-      });
-    }
-  }
+  await seedSettings(prisma, main.id, { reset: false });
+  const info = await seedInfoCenter(prisma, main.id);
   const admin = await seedAdmin(main.id);
   console.log(`Birimler: ${MAIN_UNIT.shortName}, ${DEMO_UNIT.shortName} · kontrol maddesi: ${CHECK_ITEMS.length}`
-    + ` · akademik yıl: ${calendar.years} · tatil: ${calendar.holidays}`);
+    + ` · akademik yıl: ${calendar.years} · tatil: ${calendar.holidays}`
+    + ` · bilgi merkezi: ${info.steps ? `${info.steps} adım, ${info.documents} evrak yazıldı` : "var olan içerik korundu"}`);
   console.log(admin);
 }
 

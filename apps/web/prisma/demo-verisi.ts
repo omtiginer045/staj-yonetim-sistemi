@@ -1,6 +1,8 @@
 // Demo biriminin sahte verisi (DEMO_MODE'daki "… olarak dene" düğmeleri bu hesaplarla girer).
 // Bütün kişiler ve firmalar uydurmadır. Her adım kendi demo verisini buraya ekler.
 import type { PrismaClient } from "../src/generated/prisma/client.ts";
+import { seedSettings } from "./ayarlar.ts";
+import { seedInfoCenter } from "./bilgi-merkezi-verisi.ts";
 
 export const DEMO_UNIT = { shortName: "DEMO", name: "Demo (sahte veri)" };
 
@@ -12,6 +14,8 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
     update: { name: DEMO_UNIT.name, isDemo: true },
     create: { ...DEMO_UNIT, isDemo: true },
   });
+  await seedSettings(prisma, unit.id, { reset: true });
+  await seedInfoCenter(prisma, unit.id);
   const verified = new Date();
   const base = { unitId: unit.id, emailVerifiedAt: verified, passwordHash: null, isActive: true };
 
@@ -54,7 +58,7 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
   }
 }
 
-/** Demo biriminin bütün verisini siler (kullanıcılar ve onlara bağlı kayıtlar). */
+/** Demo biriminin bütün verisini siler (kullanıcılar, onlara bağlı kayıtlar ve Bilgi Merkezi içeriği). Ayarlar seedDemo'da sıfırlanır. */
 export async function clearDemo(prisma: PrismaClient): Promise<void> {
   const unit = await prisma.unit.findUnique({ where: { shortName: DEMO_UNIT.shortName } });
   if (!unit) return;
@@ -66,5 +70,8 @@ export async function clearDemo(prisma: PrismaClient): Promise<void> {
     prisma.auditLog.deleteMany({ where: { actorId: { in: ids } } }),
     prisma.user.updateMany({ where: { unitId: unit.id }, data: { advisorId: null } }),
     prisma.user.deleteMany({ where: { unitId: unit.id } }),
+    prisma.infoStep.deleteMany({ where: { unitId: unit.id } }),
+    prisma.infoDocument.deleteMany({ where: { unitId: unit.id } }),
+    prisma.announcement.deleteMany({ where: { unitId: unit.id } }),
   ]);
 }

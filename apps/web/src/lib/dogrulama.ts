@@ -1,5 +1,6 @@
 // Form doğrulama kuralları (saf fonksiyonlar ve zod şemaları). Hata mesajları Türkçe.
 import { z } from "zod";
+import { InternshipStatus } from "../generated/prisma/enums.ts";
 
 export const STUDENT_EMAIL_DOMAIN = "ogr.balikesir.edu.tr";
 export const FIRST_ENTRY_YEAR = 2015; // denetim kuralları madde 1 ile aynı
@@ -69,6 +70,65 @@ export const staffSchema = z.object({
   email,
   role: z.enum(["COMMISSION", "ADVISOR"], { message: "Rol seçin." }),
 });
+
+// ── Staj Bilgi Merkezi (GR-03, GR-07) ─────────────────────────────────────────
+
+/** Çok satırlı metin kutusunu listeye çevirir: satırlar kırpılır, boş satırlar atılır. */
+export function splitLines(text: string): string[] {
+  return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+}
+
+const lines = (label: string) =>
+  z.string().max(4000, `${label} en çok 4000 karakter olabilir.`).transform(splitLines)
+    .refine((list) => list.every((line) => line.length <= 300), `${label}: her satır en çok 300 karakter olabilir.`);
+
+export const infoStepSchema = z.object({
+  stepId: z.string().min(1),
+  tag: z.string().trim().min(1, "Etiket yazın.").max(40, "Etiket en çok 40 karakter olabilir."),
+  title: z.string().trim().min(3, "Başlık en az 3 karakter olmalı.").max(150, "Başlık en çok 150 karakter olabilir."),
+  description: z.string().trim().min(10, "Açıklama en az 10 karakter olmalı.").max(1000, "Açıklama en çok 1000 karakter olabilir."),
+  actions: lines("Yapılacaklar"),
+  warnings: lines("Uyarılar"),
+  statuses: z.array(z.enum(Object.values(InternshipStatus) as [InternshipStatus, ...InternshipStatus[]])),
+});
+
+export const announcementSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().trim().min(3, "Başlık en az 3 karakter olmalı.").max(150, "Başlık en çok 150 karakter olabilir."),
+  body: z.string().trim().min(3, "Metin en az 3 karakter olmalı.").max(2000, "Metin en çok 2000 karakter olabilir."),
+});
+
+/** "MM-DD": takvimde gerçekten olan bir gün (29 Şubat artık yıla göre değişmesin diye kabul edilmez). */
+const monthDay = z.string().trim().refine((value) => {
+  const match = /^(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const date = new Date(Date.UTC(2025, Number(match[1]) - 1, Number(match[2])));
+  return date.getUTCMonth() === Number(match[1]) - 1 && date.getUTCDate() === Number(match[2]);
+}, "Ay-gün AA-GG biçiminde ve takvimde var olan bir gün olmalı (ör. 06-01).");
+
+/** Kaynak adresleri yalnızca üniversitenin alan adından (sayfaya gömüldükleri için dışarıdan bir sayfa gösterilmesin). */
+export const RESOURCE_HOST = "balikesir.edu.tr";
+
+function isUniversityUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && (url.hostname === RESOURCE_HOST || url.hostname.endsWith(`.${RESOURCE_HOST}`));
+  } catch {
+    return false;
+  }
+}
+
+const httpsUrl = z.string().trim().url("Geçerli bir adres yazın.").refine(isUniversityUrl, `Adres https:// ile başlamalı ve ${RESOURCE_HOST} alan adında olmalı.`);
+
+export const infoSettingsSchema = z
+  .object({
+    summerStart: monthDay,
+    summerEnd: monthDay,
+    termLastDay: z.coerce.number().int("Tam sayı yazın.").min(1, "1 ile 28 arasında olmalı.").max(28, "1 ile 28 arasında olmalı (her ayda olan bir gün)."),
+    yonerge: httpsUrl,
+    elKitabi: httpsUrl,
+  })
+  .refine((data) => data.summerStart <= data.summerEnd, { path: ["summerEnd"], message: "Yaz başvuru dönemi başlangıçtan sonra bitmeli." });
 
 export type FieldErrors = Record<string, string>;
 

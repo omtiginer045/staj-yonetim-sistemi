@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  announcementSchema,
+  infoSettingsSchema,
+  infoStepSchema,
   isStudentEmail,
   loginSchema,
   passwordProblem,
   registerSchema,
+  splitLines,
   staffSchema,
   studentNumberProblem,
 } from "./dogrulama";
@@ -77,5 +81,55 @@ describe("diğer şemalar", () => {
   it("personel: öğrenci rolü komisyon tarafından açılamaz", () => {
     expect(staffSchema.safeParse({ name: "Dr. Ali Veli", email: "ali@example.com", role: "STUDENT" }).success).toBe(false);
     expect(staffSchema.safeParse({ name: "Dr. Ali Veli", email: "ali@example.com", role: "ADVISOR" }).success).toBe(true);
+  });
+});
+
+describe("Bilgi Merkezi formları (GR-03, GR-07)", () => {
+  it("splitLines kırpar ve boş satırları atar", () => {
+    expect(splitLines("a\n\n  b  \r\n \n")).toEqual(["a", "b"]);
+  });
+
+  const step = {
+    stepId: "x", tag: "Takvim", title: "Başvuru tarih aralığı", description: "Başvuru dönemi içinde yapılmalıdır.",
+    actions: "Birinci\n\nİkinci", warnings: "", statuses: ["DRAFT", "AI_CHECK"],
+  };
+
+  it("adım: yapılacaklar satırlara bölünür, durumlar listelenir", () => {
+    const parsed = infoStepSchema.parse(step);
+    expect(parsed.actions).toEqual(["Birinci", "İkinci"]);
+    expect(parsed.warnings).toEqual([]);
+    expect(parsed.statuses).toEqual(["DRAFT", "AI_CHECK"]);
+  });
+
+  it("adım: bilinmeyen durum ve kısa başlık reddedilir", () => {
+    expect(infoStepSchema.safeParse({ ...step, statuses: ["YOK"] }).success).toBe(false);
+    expect(infoStepSchema.safeParse({ ...step, title: "ab" }).success).toBe(false);
+  });
+
+  it("duyuru: başlık ve metin gerekli", () => {
+    expect(announcementSchema.safeParse({ title: "Teslim tarihi", body: "30 Ekim" }).success).toBe(true);
+    expect(announcementSchema.safeParse({ title: "", body: "30 Ekim" }).success).toBe(false);
+  });
+
+  const settings = { summerStart: "06-01", summerEnd: "07-15", termLastDay: "10", yonerge: "https://baunwebapi.balikesir.edu.tr/y.pdf", elKitabi: "https://baunwebapi.balikesir.edu.tr/e.pdf" };
+
+  it("ayarlar: geçerli değerler", () => {
+    expect(infoSettingsSchema.parse(settings)).toEqual({ ...settings, termLastDay: 10 });
+  });
+
+  it("ayarlar: takvimde olmayan gün, ters dönem, 28'den büyük gün ve http adresi reddedilir", () => {
+    expect(infoSettingsSchema.safeParse({ ...settings, summerStart: "02-30" }).success).toBe(false);
+    expect(infoSettingsSchema.safeParse({ ...settings, summerStart: "08-01" }).success).toBe(false);
+    expect(infoSettingsSchema.safeParse({ ...settings, termLastDay: "31" }).success).toBe(false);
+    expect(infoSettingsSchema.safeParse({ ...settings, yonerge: "http://baunwebapi.balikesir.edu.tr/y.pdf" }).success).toBe(false);
+  });
+
+  it("ayarlar: kaynak adresi yalnızca balikesir.edu.tr ve alt alan adlarından olabilir", () => {
+    const at = (yonerge: string) => infoSettingsSchema.safeParse({ ...settings, yonerge }).success;
+    expect(at("https://baunwebapi.balikesir.edu.tr/uploads/1737451478850.pdf")).toBe(true);
+    expect(at("https://balikesir.edu.tr/y.pdf")).toBe(true);
+    expect(at("https://kotu-site.com/y.pdf")).toBe(false);
+    expect(at("https://balikesir.edu.tr.kotu-site.com/y.pdf")).toBe(false);
+    expect(at("https://kotubalikesir.edu.tr/y.pdf")).toBe(false);
   });
 });
