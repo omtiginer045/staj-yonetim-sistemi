@@ -1,0 +1,178 @@
+{
+  "source": "Adımlar: bölümün staj süreci sayfası (https://civa.gen.tr/ceng_staj/staj_sureci.html). Evraklar, duyuru ve kaynaklar: bölüm staj sayfası (https://ceng.balikesir.edu.tr/staj). 5. adımın uyarısı denetim kuralları madde 26'ya göre yazıldı (kullanıcı kararı, 20.12.2026). Seed bu dosyayı birime içerik yoksa yazar; sonraki değişiklikleri komisyon panelden yapar.",
+  "steps": [
+    {
+      "number": 1,
+      "tag": "Hazırlık",
+      "title": "Staj yönergesi ve duyurular incelenir",
+      "description": "Öğrenci staj sürecine başlamadan önce bölüm ve fakülte tarafından yayımlanan tüm güncel bilgi kaynaklarını okumalıdır. Bu adım, yanlış belge kullanımı ve eksik başvuru riskini azaltır.",
+      "actions": ["Staj Yönergesi okunur.", "Fakülte staj sayfası incelenir.", "Bölüm staj sayfası incelenir.", "Güncel duyuru ve açıklamalar takip edilir."],
+      "warnings": ["Belgeler ve tarihler güncel duyurulara göre değişebilir."],
+      "statuses": []
+    },
+    {
+      "number": 2,
+      "tag": "Karar",
+      "title": "Staj türü belirlenir",
+      "description": "Öğrenci başvuru yapmadan önce stajını yaz döneminde mi, dönem içinde mi yapacağını belirlemelidir. Başvuru takvimi ve dikkat edilecek koşullar bu tercihe göre değişir.",
+      "actions": ["Yaz dönemi stajı seçilebilir.", "Dönem içi staj seçilebilir.", "Başvuru takvimi staj türüne göre kontrol edilir."],
+      "warnings": ["Dönem içi stajda ders ve sınav takvimi ayrıca dikkate alınmalıdır."],
+      "statuses": []
+    },
+    {
+      "number": 3,
+      "tag": "Takvim",
+      "title": "Başvuru tarih aralığı kontrol edilir",
+      "description": "Başvurunun kabul edilebilmesi için ilgili başvuru döneminde yapılması gerekir. Yaz dönemi ve dönem içi staj başvuruları için farklı zaman kuralları vardır.",
+      "actions": ["Yaz dönemi başvuruları 1 Haziran – 15 Temmuz arasında yapılır.", "Dönem içi staj başvuruları her ayın 10. gününe kadar yapılır.", "Ayın 10. günü başvuru süresine dahildir."],
+      "warnings": ["Belirlenen tarihlerin dışında yapılan başvurular kabul edilmeyebilir."],
+      "statuses": []
+    },
+    {
+      "number": 4,
+      "tag": "İşyeri",
+      "title": "Uygun staj yeri bulunur",
+      "description": "Staj yeri bulma sorumluluğu öğrenciye aittir. Staj yapılacak işyerinde Bilgisayar Mühendisliği ile ilişkili yazılım veya donanım faaliyeti yürütülmelidir.",
+      "actions": ["Staj yeri öğrenci tarafından bulunur.", "İşyerinde yazılım veya donanım faaliyeti olmalıdır.", "Sorumlu mühendis bulunmalıdır.", "Uygunluk kararını Staj Komisyonu verir."],
+      "warnings": ["Sorumlu mühendis bulunmayan işyerlerinde staj yapılamaz."],
+      "statuses": []
+    },
+    {
+      "number": 5,
+      "tag": "Planlama",
+      "title": "Staj tarihleri ve iş günü hesabı yapılır",
+      "description": "Stajın başlangıç ve bitiş tarihleri ile toplam iş günü sayısı doğru hesaplanmalıdır. Resmî tatiller, sınav tarihleri ve dönem içi ders durumu dikkate alınmalıdır.",
+      "actions": ["Başlama, bitiş ve iş günü sayısı doğru hesaplanır.", "Resmî tatiller dikkate alınır.", "Özel durum yoksa staj Pazartesi günü başlatılır.", "Aktif öğrenciler sınav tarihlerinde staj yapamaz.", "Dönem içi staj günlerinde devam zorunluluğu bulunan ders olmamalıdır."],
+      "warnings": ["Tam 20 iş günü olmalı; eksik de fazla da kabul edilmez (denetim kuralları madde 26)."],
+      "statuses": []
+    },
+    {
+      "number": 6,
+      "tag": "Belgeler",
+      "title": "Gerekli belgeler indirilir ve hazırlanır",
+      "description": "Öğrenci, staj türüne uygun belgeleri fakülte veya bölüm staj sayfasından indirir ve eksiksiz biçimde hazırlar.",
+      "actions": ["EK-1 Zorunlu Yaz Stajı Kabul Formu hazırlanır.", "Dönem içi staj için ilgili form kullanılır.", "Ücret alınacaksa EK-2 formu hazırlanır.", "Tüm belgeler eksiksiz hazırlanır."],
+      "warnings": ["EK-2: Staj Ücretlerine İşsizlik Fonu Katkısı Bilgi Formu, ücret alınacaksa işletmeye onaylatılmalıdır."],
+      "statuses": []
+    },
+    {
+      "number": 7,
+      "tag": "Onay",
+      "title": "Belgeler doldurulur ve onaylatılır",
+      "description": "Belgelerde öğrenciye ve işletmeye ait alanlar eksiksiz doldurulur. İşletme yetkilisi tarafından imza ve kaşe işlemleri tamamlanır.",
+      "actions": ["Belgeler eksiksiz doldurulur.", "İşletmeye onaylatılır.", "Tüm imzalar ıslak imza olmalıdır.", "Kaşe ıslak kaşe olmalıdır.", "Fotoğraf yapıştırması kabul edilmez."],
+      "warnings": ["Taranmış ya da fotoğraf olarak yapıştırılmış imza/kaşe kabul edilmez."],
+      "statuses": []
+    },
+    {
+      "number": 8,
+      "tag": "Başvuru",
+      "title": "Online staj başvuru formu doldurulur",
+      "description": "Belgeler tamamlandıktan sonra bölüm staj sayfasındaki çevrimiçi başvuru formu doldurulur ve hazırlanan belgeler sisteme yüklenir.",
+      "actions": ["Bölüm staj sayfasındaki online form doldurulur.", "Hazırlanan belgeler sisteme yüklenir.", "Tüm bilgiler son kez kontrol edilir."],
+      "warnings": ["Form gönderilmeden önce tarih, imza, kaşe ve belge okunabilirliği kontrol edilmelidir."],
+      "statuses": ["DRAFT", "AI_CHECK", "NEEDS_FIX"]
+    },
+    {
+      "number": 9,
+      "tag": "Komisyon",
+      "title": "Staj Komisyonu onayı beklenir",
+      "description": "Online başvuru gönderildikten sonra Staj Komisyonu başvuruyu inceler. İşyerinin uygunluğu, belgeler ve tarih bilgileri kontrol edilir.",
+      "actions": ["Başvuru komisyon tarafından incelenir.", "İşyeri uygunluğu kontrol edilir.", "Belgeler ve tarihler kontrol edilir.", "Uygun başvurular onaylanır."],
+      "warnings": ["Komisyon onayı alınmadan staja başlanmamalıdır."],
+      "statuses": ["COMMISSION_REVIEW"]
+    },
+    {
+      "number": 10,
+      "tag": "E-posta",
+      "title": "Onay e-postası takip edilir",
+      "description": "Staj Komisyonu tarafından onaylanan belge öğrencinin başvuru sırasında belirttiği e-posta adresine gönderilir. Öğrenci e-posta kutusunu düzenli kontrol etmelidir.",
+      "actions": ["E-posta adresi düzenli kontrol edilir.", "Onaylı belge e-posta ile gelir.", "Staja 10 gün kala hâlâ gelmediyse iletişime geçilir."],
+      "warnings": ["E-posta adresinin doğru yazılmış olması önemlidir."],
+      "statuses": ["SENT_TO_OFFICE"]
+    },
+    {
+      "number": 11,
+      "tag": "SGK",
+      "title": "SGK girişi kontrol edilir",
+      "description": "Staj başlangıcından yaklaşık 3 gün önce e-Devlet üzerinden 4A İşe Giriş/Çıkış Bildirimi kontrol edilir. SGK girişi yapılmadan staja başlanamaz.",
+      "actions": ["Staj başlangıcından yaklaşık 3 gün önce kontrol edilir.", "e-Devlet üzerinden 4A İşe Giriş/Çıkış Bildirimi açılır.", "SGK girişi yoksa staja başlanamaz.", "Bilgi için: mfstaj@balikesir.edu.tr"],
+      "warnings": ["SGK girişi tamamlanmadan staja başlanmamalıdır."],
+      "statuses": ["SGK_CHECK"]
+    },
+    {
+      "number": 12,
+      "tag": "Başlangıç",
+      "title": "Staja başlanır",
+      "description": "Komisyon onayı alınmış ve SGK girişi tamamlanmışsa öğrenci staj yerine zamanında giderek stajına başlar.",
+      "actions": ["Komisyon onayı alınmış olmalıdır.", "SGK girişi tamamlanmış olmalıdır.", "Öğrenci staj yerine zamanında başlar.", "Staj süreci işyeri kurallarına uygun yürütülür."],
+      "warnings": ["SGK girişi tamamlanmadan staja başlanmamalıdır."],
+      "statuses": ["IN_INTERNSHIP"]
+    },
+    {
+      "number": 13,
+      "tag": "OBS",
+      "title": "OBS’ye staj bilgileri girilir",
+      "description": "Sigorta belgesi oluştuktan sonra öğrenci OBS’deki staj alanına gerekli bilgileri girer. OBS onayı, staja başlama durumunu tek başına belirlemez.",
+      "actions": ["Sigorta belgesi oluştuktan sonra giriş yapılır.", "OBS’deki staj alanına bilgiler yazılır.", "Firma ve tarih bilgileri doğru girilmelidir.", "OBS onayı staja başlamayı tek başına belirlemez."],
+      "warnings": ["Asıl kritik şartlar komisyon onayı ve SGK girişidir."],
+      "statuses": []
+    },
+    {
+      "number": 14,
+      "tag": "Staj Defteri",
+      "title": "Staj defteri hazırlanır ve düzenli doldurulur",
+      "description": "Staj süresince her iş günü için staj defterine en az bir sayfa yazılır. Yapılan işler, teknik açıklamalar ve gerekiyorsa görsel/kod destekleri eklenir.",
+      "actions": ["Her staj günü için en az bir sayfa doldurulur.", "Yapılan işler ve teknik açıklamalar yazılır.", "Gerekirse ekran görüntüsü ve kod parçaları eklenir.", "Sayfalar işyeri sorumlusu tarafından imzalanır ve kaşelenir."],
+      "warnings": ["Staj defteri eksiksiz ve düzenli tutulmalıdır."],
+      "statuses": []
+    },
+    {
+      "number": 15,
+      "tag": "Sicil Fişi",
+      "title": "Staj Sicil Fişi hazırlanır",
+      "description": "Staj Sicil Fişi resmi bir değerlendirme belgesidir. Staj sonunda işyeri tarafından doldurulur, yetkili kişi tarafından imzalanır ve kapalı zarf içinde hazırlanır.",
+      "actions": ["Staj Sicil Fişi önceden hazırlanır.", "Staj sonunda işyeri tarafından doldurulur.", "Yetkili kişi tarafından imzalanır ve onaylanır.", "Kapalı zarf içinde teslim edilmek üzere hazırlanır."],
+      "warnings": ["Sicil fişi resmi bir değerlendirme belgesidir."],
+      "statuses": []
+    },
+    {
+      "number": 16,
+      "tag": "Vlog",
+      "title": "Staj vlogu hazırlanır",
+      "description": "Öğrenci staj süresince işyerini, yaptığı işleri ve deneyimlerini anlatan kısa bir süreç vlogu hazırlar. Vlog stajın farklı günlerinden parçalar içermelidir.",
+      "actions": ["En az 10 dakikalık video hazırlanır.", "İlk, orta ve son günden bölümler içermelidir.", "İş yeri, yapılan işler ve deneyimler gösterilir.", "Link ve karekod staj defterinin son sayfasına eklenir."],
+      "warnings": ["Online stajda ekran görüntülerinin canlı aktığı bölümler de eklenebilir."],
+      "statuses": []
+    },
+    {
+      "number": 17,
+      "tag": "Teslim",
+      "title": "Staj defteri ve Staj Sicil Fişi teslim edilir",
+      "description": "Staj tamamlandıktan sonra Staj Defteri ve Staj Sicil Fişi, Staj Komisyonu üyelerinden birine elden teslim edilir. Elden teslim edilmek kaydıyla bir arkadaş da teslim edebilir; kargo kabul edilmez.",
+      "actions": ["Staj Defteri ve Staj Sicil Fişi, Staj Komisyonu üyelerinden birine elden teslim edilir.", "Komisyon üyeleri: Hüseyin GÜNEŞ, Hüseyin EZİRMİK.", "Elden teslim edilmek kaydıyla bir arkadaşınız da teslim edebilir.", "Kargo kabul edilmez."],
+      "warnings": ["Yaz dönemi stajıysa okul başladıktan sonra 1 ay içinde teslim edilir.", "Dönem içi staj ise staj bittikten sonra 1 ay içinde teslim edilir.", "Teslim belgeleri eksiksiz, imzalı ve kaşeli olmalıdır."],
+      "statuses": ["LOGBOOK_PENDING", "LOGBOOK_REVIEW", "RECORD_PENDING"]
+    }
+  ],
+  "documents": [
+    { "shortName": "EK-1", "title": "Yaz Stajı Zorunlu Staj Kabul Formu", "formCode": "KDYS.FR.0296", "version": "Rev. 01 · 08.07.2026 (Rev. 00 da geçerli)", "url": "https://kalite.balikesir.edu.tr/formlar", "kinds": ["SUMMER"], "paidOnly": false },
+    { "shortName": "EK-1A", "title": "Dönem İçi Zorunlu Staj Kabul Formu", "formCode": "KDYS.FR.0297", "version": "Rev. 00 · 19.03.2025", "url": "https://kalite.balikesir.edu.tr/formlar", "kinds": ["TERM"], "paidOnly": false },
+    { "shortName": "EK-2", "title": "Staj Ücretlerine İşsizlik Fonu Katkısı Öğrenci İşveren Bilgi Formu", "formCode": "KDYS.FR.0298", "version": null, "url": "https://kalite.balikesir.edu.tr/formlar", "kinds": ["SUMMER", "TERM"], "paidOnly": true },
+    { "shortName": "EK-3", "title": "Staj ücretleri işsizlik fonu katkısı başvuru evrakı", "formCode": null, "version": null, "url": "https://baunwebapi.balikesir.edu.tr/uploads/1767788265426.xlsx", "kinds": ["SUMMER", "TERM"], "paidOnly": true },
+    { "shortName": "Zorunluluk", "title": "Staj zorunluluk belgesi", "formCode": null, "version": null, "url": "https://baunwebapi.balikesir.edu.tr/uploads/1737451599930.pdf", "kinds": ["SUMMER", "TERM"], "paidOnly": false },
+    { "shortName": "Sicil fişi", "title": "Staj sicil fişi", "formCode": null, "version": null, "url": "https://baunwebapi.balikesir.edu.tr/uploads/1737451671710.docx", "kinds": ["SUMMER", "TERM"], "paidOnly": false },
+    { "shortName": "Defter kapağı", "title": "Staj defteri kapağı", "formCode": null, "version": null, "url": "https://baunwebapi.balikesir.edu.tr/uploads/1737451725959.docx", "kinds": ["SUMMER", "TERM"], "paidOnly": false },
+    { "shortName": "Defter sayfası", "title": "Staj defteri sayfaları", "formCode": null, "version": null, "url": "https://baunwebapi.balikesir.edu.tr/uploads/1737451849741.docx", "kinds": ["SUMMER", "TERM"], "paidOnly": false }
+  ],
+  "announcements": [
+    {
+      "title": "Yaz stajı evrak teslimi: 30 Ekim 2026",
+      "body": "Yaz döneminde yapılan stajlara ait evraklar 30 Ekim 2026 Cuma günü mesai bitimine kadar teslim edilmelidir. Staj defteri taranıp tek PDF olarak Microsoft Teams üzerinden yüklenir; sicil fişi kapalı zarfta elden teslim edilir."
+    }
+  ],
+  "resources": {
+    "yonerge": "https://baunwebapi.balikesir.edu.tr/uploads/1737451478850.pdf",
+    "el_kitabi": "https://baunwebapi.balikesir.edu.tr/uploads/1777569601865.pdf"
+  }
+}

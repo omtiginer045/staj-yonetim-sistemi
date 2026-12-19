@@ -9,7 +9,10 @@ export default function Home() {
         Staj başvurusu, yapay zekâ ile evrak denetimi ve staj takibi tek bir yerde.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/panel" className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-5 font-semibold text-white hover:bg-teal-800">
+        <Link href="/bilgi-merkezi" className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-5 font-semibold text-white hover:bg-teal-800">
+          Staj Bilgi Merkezi
+        </Link>
+        <Link href="/panel" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-5 font-semibold text-slate-800 hover:bg-slate-50">
           Panele git
         </Link>
         <Link href="/giris" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-5 font-semibold text-slate-800 hover:bg-slate-50">

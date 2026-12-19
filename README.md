@@ -40,7 +40,7 @@ npm run db:seed
 npm run dev
 ```
 
-`.env.local` içinde `AUTH_SECRET` doldurulmalı (dosyadaki komutla üretilir). `db:seed` birimleri, ayarları, kontrol maddelerini, akademik takvimi, Demo birimindeki sahte hesapları ve ilk komisyon hesabını oluşturur; komisyon hesabının şifre belirleme bağlantısını konsola yazar. Gönderilen e-postalar Mailpit'te görünür: http://localhost:8025. Demo verisini sıfırlamak için `npm run demo:reset`; birim testleri için `npm test`.
+`.env.local` içinde `AUTH_SECRET` doldurulmalı (dosyadaki komutla üretilir). `db:seed` birimleri, ayarları, kontrol maddelerini, akademik takvimi, Staj Bilgi Merkezi içeriğini (birimde yoksa), Demo birimindeki sahte hesapları ve ilk komisyon hesabını oluşturur; komisyon hesabının şifre belirleme bağlantısını konsola yazar. Gönderilen e-postalar Mailpit'te görünür: http://localhost:8025. Demo verisini sıfırlamak için `npm run demo:reset`; birim testleri için `npm test`.
 
 **Denetim servisi** (http://localhost:8000/health):
 
