@@ -78,7 +78,7 @@ Uygulamada verilen kararlar:
   - Ardından geliştirme sunucusunda eski service worker ve önbellek silindi.
 - **Denenmeyenler:**
   - Öğrenci sayfasındaki çizelge tarayıcıda görülmedi: demo öğrencinin başvurusu yoktu, örnek seçmek denetim isteği gönderirdi. Bileşen komisyon sayfasındakiyle aynıdır.
-  - "Ana ekrana ekle" telefonda denenmedi; canlı denemede yapılacak.
+  - "Ana ekrana ekle" telefonda denenmedi (canlı denemeye bakın).
 - **Gemini'ye bu adımda istek gitmedi.**
 
 ## Yayına alma ve yayın kontrolü (kullanıcıda)
@@ -136,11 +136,35 @@ Merge'den sonra Vercel kendiliğinden yeniden yayınlar. Ardından kontrol liste
    - Chatbot'a bir soru sorulur.
    - PWA kurulabilirliği denetlenir.
 
-   Sonuç ve Gemini'ye giden istek sayısı bu rapora eklenecek.
+   Sonuç aşağıda ("Canlı deneme").
+
+## Canlı deneme (21.12.2026, merge ve yayından sonra)
+
+PR #17 merge edildi; Vercel yeni sürümü yayına aldı (`/manifest.webmanifest`, `/sw.js`, `/simge/192` 200; Render `/health` 200). Deneme tarayıcı panelinden, demo düğmeleriyle yapıldı; şifre girilmedi.
+
+| Adım | Rol | Sonuç |
+|---|---|---|
+| Örnek seçimi (ek1_01, temiz) ve KVKK onayı | Öğrenci | Taslak açıldı. Durum çizelgesinde Taslak "şu an", tahmini tarihler SGK 31.07, staj 03.08, defter 29.08.2026. |
+| Denetime gönderme | Öğrenci | Yaklaşık 20 sn'de bitti (`gemini-3.5-flash-lite`). 25 maddenin hepsi doğru; başvuru Komisyon onayı'na geçti. Formla belge arasındaki iki fark (numara, ad) komisyona gösterildi; bunlar demo öğrencinin örnek belgeyle eşleşmemesinden kaynaklanıyor (rapor 11). |
+| Onay | Komisyon | Onaylandı; durum Komisyon onayı'nda kaldı (rapor 11, karar 1). |
+| Staj bürosuna gönderim | Komisyon | "1 başvuru staj bürosuna gönderildi … Demo ortamı: e-posta gönderilmez."; Excel bağlantısı göründü. |
+| Defter kabulü, sahte sicil fişi, stajı onaylama | Komisyon | Demo başvurusu Seda Defterci: Defter incelemede → Sicil fişi bekleniyor → Staj onaylandı. Defter kontrolleri (20 günlük sayfa, imza, kaşe, video linki, karekod, kopya yok) seed'deki sabit sonuçlardan. |
+| Danışmana aktarım | Komisyon | "1 staj danışmanlara aktarıldı; danışmanlara ve öğrencilere bildirim gitti." Durum dağılımı güncellendi. |
+| Danışman paneli | Danışman | Seda Defterci listede ("Not girildi" düğmesiyle); "Yeni staj aktarıldı" bildirimi geldi, e-posta demoda atlandı. |
+| Bildirimler | Öğrenci | Dört bildirim: başvuru alındı, denetim tamamlandı (hata yok), komisyon onayı, staj bürosuna gönderildi; e-posta demoda atlandı. |
+| Chatbot | Öğrenci | "Staj defterinin her sayfasında imza ve kaşe gerekli mi?" Yaklaşık 2,5 sn'de, üç kaynakla (Bilgi Merkezi 14. adım, el kitabı s. 11, yönerge s. 2) cevaplandı. |
+| PWA | — | Manifest canlıda doğru (ad, `/panel`, `standalone`, 3 simge); `sw.js` doğru başlıklarla 200. Service worker tarayıcı panelinde kaydolmadı ("An unknown error occurred when fetching the script"); aynı panelde squoosh.app'in service worker'ı da kaydolmadı. Yani bu, panelin uzak sitelerdeki bir kısıtı; yerelde (`next start`) aynı kod çalıştı. **Gerçek bir tarayıcıda (Chrome ya da telefon) "Uygulamayı yükle" ile bir kez denetlenmeli.** |
+
+**Gemini'ye giden istekler:** yaklaşık 4. EK-1 denetimi 3 çağrı (judge, alan çıkarımı, judge_marks; yeniden deneme olduysa daha fazla), chatbot 1. Defter sonuçları demoda sabit olduğu için deftere istek gitmedi.
+
+Kabul kriteri 1 canlıda gösterildi: başvurudan büroya gönderime kadar demo öğrencinin kendi başvurusuyla, defterden danışmana aktarıma kadar demo başvurusuyla. Staj tarihleri cronla ilerlediği için tek bir başvuru bir oturumda baştan sona yürütülemez.
+
+Not: demo hesapları ortaktır. Denemeden sonra demo öğrencinin başvurusu "Staj bürosuna gönderildi" durumunda kaldı; sonraki ziyaretçi "Demo başvurusunu sil ve baştan başla" ile yeniden başlayabilir, demo komisyon "Demo başvurularını yeniden kur" ile başvuruları baştan kurabilir.
 
 ## Bilinen sınırlar ve kalanlar
 
 - **Çizelgedeki not metinleri öğrenciye göre yazılmıştır.** Komisyonun inceleme sayfasında da aynı metin görünür (ör. "Defteriniz komisyon incelemesinde.").
+- **PWA kurulumu gerçek tarayıcıda denenmedi:** tarayıcı paneli uzak sitelerde service worker kaydetmiyor (canlı deneme). Sunum öncesi kontrolde Chrome'da ya da telefonda bakılacak.
 - **Çevrimdışında yalnızca bilgi sayfası var.** Başvuru ve belgeler bilerek cihazda saklanmaz.
 - **GR-32 ve GR-47 yapılmadı** (iyi olur; GR-47 için kaynaklar çelişiyor).
 - **Sonraki adımlar:** zorunlu eksikler (GR-80, GR-81, GR-82), Ollama sağlayıcısı (FO-06, kabul kriteri 8), zaman kalırsa CI ve chatbot geri bildirimi, sunum öncesi son kontrol.
