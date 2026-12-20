@@ -153,7 +153,7 @@ PR #17 merge edildi; Vercel yeni sürümü yayına aldı (`/manifest.webmanifest
 | Danışman paneli | Danışman | Seda Defterci listede ("Not girildi" düğmesiyle); "Yeni staj aktarıldı" bildirimi geldi, e-posta demoda atlandı. |
 | Bildirimler | Öğrenci | Dört bildirim: başvuru alındı, denetim tamamlandı (hata yok), komisyon onayı, staj bürosuna gönderildi; e-posta demoda atlandı. |
 | Chatbot | Öğrenci | "Staj defterinin her sayfasında imza ve kaşe gerekli mi?" Yaklaşık 2,5 sn'de, üç kaynakla (Bilgi Merkezi 14. adım, el kitabı s. 11, yönerge s. 2) cevaplandı. |
-| PWA | — | Manifest canlıda doğru (ad, `/panel`, `standalone`, 3 simge); `sw.js` doğru başlıklarla 200. Service worker tarayıcı panelinde kaydolmadı ("An unknown error occurred when fetching the script"); aynı panelde squoosh.app'in service worker'ı da kaydolmadı. Yani bu, panelin uzak sitelerdeki bir kısıtı; yerelde (`next start`) aynı kod çalıştı. **Gerçek bir tarayıcıda (Chrome ya da telefon) "Uygulamayı yükle" ile bir kez denetlenmeli.** |
+| PWA | — | Manifest canlıda doğru (ad, `/panel`, `standalone`, 3 simge); `sw.js` doğru başlıklarla 200. Service worker tarayıcı panelinde kaydolmadı ("An unknown error occurred when fetching the script"); aynı panelde squoosh.app'in service worker'ı da kaydolmadı. Yani bu, panelin uzak sitelerdeki bir kısıtı. **Gerçek tarayıcıda doğrulandı (21.12.2026, kullanıcı, masaüstü Chrome):** DevTools → Application → Service workers: `sw.js` "activated and is running"; Manifest hatasız. |
 
 **Gemini'ye giden istekler:** yaklaşık 4. EK-1 denetimi 3 çağrı (judge, alan çıkarımı, judge_marks; yeniden deneme olduysa daha fazla), chatbot 1. Defter sonuçları demoda sabit olduğu için deftere istek gitmedi.
 
@@ -164,7 +164,7 @@ Not: demo hesapları ortaktır. Denemeden sonra demo öğrencinin başvurusu "St
 ## Bilinen sınırlar ve kalanlar
 
 - **Çizelgedeki not metinleri öğrenciye göre yazılmıştır.** Komisyonun inceleme sayfasında da aynı metin görünür (ör. "Defteriniz komisyon incelemesinde.").
-- **PWA kurulumu gerçek tarayıcıda denenmedi:** tarayıcı paneli uzak sitelerde service worker kaydetmiyor (canlı deneme). Sunum öncesi kontrolde Chrome'da ya da telefonda bakılacak.
+- **PWA:** service worker ve manifest canlıda masaüstü Chrome'da doğrulandı. "Ana ekrana ekle" telefonda denenmedi; sunum öncesi kontrolde bakılabilir. Claude'un tarayıcı paneli uzak sitelerde service worker kaydetmez, PWA orada denetlenemez.
 - **Çevrimdışında yalnızca bilgi sayfası var.** Başvuru ve belgeler bilerek cihazda saklanmaz.
 - **GR-32 ve GR-47 yapılmadı** (iyi olur; GR-47 için kaynaklar çelişiyor).
 - **Sonraki adımlar:** zorunlu eksikler (GR-80, GR-81, GR-82), Ollama sağlayıcısı (FO-06, kabul kriteri 8), zaman kalırsa CI ve chatbot geri bildirimi, sunum öncesi son kontrol.
