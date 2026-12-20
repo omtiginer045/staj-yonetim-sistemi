@@ -8,6 +8,8 @@ from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
 
+from denetim.defter.istem import LOGBOOK_MARKS_PROMPT, LOGBOOK_PROMPT
+from denetim.defter.sema import LogbookMarks, LogbookReading
 from denetim.model.istem import EXTRACTION_PROMPT, JUDGE_PROMPT, MARKS_PROMPT
 from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement
 from denetim.model.okuma import Ek1Reading
@@ -65,6 +67,15 @@ class GeminiProvider:
         for kind, png in crops.items():
             contents += [f"Görüntü: {kind} ({MARK_CAPTIONS[kind]})", types.Part.from_bytes(data=png, mime_type="image/png")]
         return self._structured_contents(contents + [MARKS_PROMPT], Ek1MarksJudgement)
+
+    def review_logbook(self, pages: list[bytes]) -> LogbookReading:
+        return self._structured(pages, LOGBOOK_PROMPT, LogbookReading)
+
+    def judge_logbook_marks(self, crops: dict[int, bytes]) -> LogbookMarks:
+        contents: list = []
+        for number, jpeg in crops.items():
+            contents += [f"Sayfa {number}", types.Part.from_bytes(data=jpeg, mime_type=IMAGE_MIME_TYPE)]
+        return self._structured_contents(contents + [LOGBOOK_MARKS_PROMPT], LogbookMarks)
 
     def _structured[T: BaseModel](self, pages: list[bytes], prompt: str, schema: type[T]) -> T:
         contents = [types.Part.from_bytes(data=page, mime_type=IMAGE_MIME_TYPE) for page in pages] + [prompt]

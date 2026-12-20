@@ -1,0 +1,22 @@
+belge,kontrol,beklenen,sayfalar
+defter_01.pdf,sayfa_sayisi,dogru,
+defter_01.pdf,imza,dogru,
+defter_01.pdf,kase,dogru,
+defter_01.pdf,video_linki,dogru,
+defter_01.pdf,karekod,dogru,
+defter_01.pdf,link_eslesmesi,dogru,
+defter_01.pdf,kopya_sayfa,dogru,
+defter_02.pdf,sayfa_sayisi,dogru,
+defter_02.pdf,imza,yanlis,6 13
+defter_02.pdf,kase,yanlis,18
+defter_02.pdf,video_linki,dogru,
+defter_02.pdf,karekod,dogru,
+defter_02.pdf,link_eslesmesi,dogru,
+defter_02.pdf,kopya_sayfa,dogru,
+defter_03.pdf,sayfa_sayisi,yanlis,
+defter_03.pdf,imza,dogru,
+defter_03.pdf,kase,dogru,
+defter_03.pdf,video_linki,dogru,
+defter_03.pdf,karekod,yanlis,
+defter_03.pdf,link_eslesmesi,dogru,
+defter_03.pdf,kopya_sayfa,yanlis,9 10

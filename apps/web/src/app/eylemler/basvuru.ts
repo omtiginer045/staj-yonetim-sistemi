@@ -183,7 +183,7 @@ export async function ornekSec(_: ActionState, formData: FormData): Promise<Acti
   const user = await requireActionUser(["STUDENT"]);
   if (!user.unitIsDemo) return { message: "Örnek belgeler yalnızca demo ortamındadır." };
   if (formData.get("consent") !== "on") return { errors: { consent: "Önce aydınlatma metnini onaylayın." }, message: "Önce aydınlatma metnini onaylayın." };
-  const sample = await prisma.demoSample.findFirst({ where: { id: String(formData.get("sampleId") ?? ""), unitId: user.unitId } });
+  const sample = await prisma.demoSample.findFirst({ where: { id: String(formData.get("sampleId") ?? ""), unitId: user.unitId, kind: "EK1" } });
   if (!sample) return { message: "Örnek belge bulunamadı." };
 
   let internship = await prisma.internship.findFirst({ where: { studentId: user.id, status: { in: OPEN_STATUSES } }, orderBy: { createdAt: "desc" } });
@@ -386,7 +386,7 @@ export async function sgkObsIsaretle(_: ActionState, formData: FormData): Promis
       sgkConfirmedAt: sgk ? (internship.sgkConfirmedAt ?? now) : null,
       obsConfirmedAt: obs ? (internship.obsConfirmedAt ?? now) : null,
     },
-    select: { id: true, status: true, abroad: true, startDate: true, sgkConfirmedAt: true },
+    select: { id: true, status: true, abroad: true, startDate: true, endDate: true, sgkConfirmedAt: true },
   });
   await audit(user.id, "basvuru.sgk_obs", { type: "internship", id: internship.id }, { sgk, obs });
   const moved = await applyDailySteps(updated, todayIsoInTurkey(), user.id);

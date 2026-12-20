@@ -1,0 +1,313 @@
+{
+  "saglayici": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "belgeler": {
+    "defter_01.pdf": {
+      "sure_sn": 18.6,
+      "deneme": 1,
+      "sayfa": 22,
+      "okunan_sayfa": 22,
+      "sonuclar": [
+        {
+          "kontrol": "sayfa_sayisi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "imza",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kase",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "video_linki",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "karekod",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "link_eslesmesi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kopya_sayfa",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        }
+      ],
+      "ozet": "Stajyer, Kurgu Yazılım A.Ş.'de 20 iş günü boyunca full-stack web geliştirme süreçlerinde görev almıştır. PostgreSQL, Django REST Framework, React ve Docker gibi teknolojileri kullanarak backend uç noktaları geliştirmiş, veritabanı performansını optimize etmiş ve ön yüz bileşenleri yazmıştır. Ayrıca birim testleri yazma, CI/CD süreçleri, hata ayıklama ve dokümantasyon gibi yazılım mühendisliği pratiklerini deneyimlemiştir.",
+      "teknolojiler": [
+        "Git",
+        "Docker",
+        "VS Code",
+        "PostgreSQL",
+        "Django REST Framework",
+        "Postman",
+        "pytest",
+        "React",
+        "React Query",
+        "Docker Compose",
+        "GitHub Actions",
+        "EXPLAIN",
+        "JWT",
+        "Excel",
+        "OpenAPI"
+      ],
+      "son_sayfa": {
+        "video_link": "https://youtu.be/sahte-staj-vlogu-01",
+        "qr_observation": "Sayfanın sol tarafında staj vlog bağlantısına ait bir karekod bulunmaktadır.",
+        "qr_present": true
+      },
+      "turler": [
+        "kapak",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "son_sayfa"
+      ]
+    },
+    "defter_02.pdf": {
+      "sure_sn": 18.8,
+      "deneme": 1,
+      "sayfa": 22,
+      "okunan_sayfa": 22,
+      "sonuclar": [
+        {
+          "kontrol": "sayfa_sayisi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "imza",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "6 13",
+          "bulunan": "yanlis",
+          "bulunan_sayfalar": "6 13"
+        },
+        {
+          "kontrol": "kase",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "18",
+          "bulunan": "yanlis",
+          "bulunan_sayfalar": "18"
+        },
+        {
+          "kontrol": "video_linki",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "karekod",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "link_eslesmesi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kopya_sayfa",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        }
+      ],
+      "ozet": "Öğrenci staj süresince Kurgu Yazılım A.Ş.'de web geliştirme alanında çalışmıştır. Git, Docker, PostgreSQL, Django REST Framework, React ve React Query gibi modern teknolojileri kullanarak backend ve frontend görevleri gerçekleştirmiştir. Ayrıca birim testleri yazma, CI süreçleri, performans optimizasyonu ve hata ayıklama konularında pratik yapmıştır.",
+      "teknolojiler": [
+        "Git",
+        "Docker",
+        "VS Code",
+        "PostgreSQL",
+        "Django REST Framework",
+        "Postman",
+        "Python",
+        "pytest",
+        "React",
+        "React Query",
+        "Docker Compose",
+        "GitHub Actions",
+        "JWT",
+        "OpenAPI"
+      ],
+      "son_sayfa": {
+        "video_link": "https://youtu.be/sahte-staj-vlogu-01",
+        "qr_observation": "Sayfanın sol orta kısmında staj vlogunu içeren bir karekod bulunmaktadır.",
+        "qr_present": true
+      },
+      "turler": [
+        "kapak",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "son_sayfa"
+      ]
+    },
+    "defter_03.pdf": {
+      "sure_sn": 16.7,
+      "deneme": 1,
+      "sayfa": 21,
+      "okunan_sayfa": 21,
+      "sonuclar": [
+        {
+          "kontrol": "sayfa_sayisi",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "",
+          "bulunan": "yanlis",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "imza",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kase",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "video_linki",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "karekod",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "",
+          "bulunan": "yanlis",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "link_eslesmesi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kopya_sayfa",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "9 10",
+          "bulunan": "yanlis",
+          "bulunan_sayfalar": "9 10"
+        }
+      ],
+      "ozet": "Staj dönemi boyunca öğrenci, modern yazılım geliştirme süreçleri ve araçları konusunda pratik yapmıştır. Git, Docker ve VS Code ile geliştirme ortamını hazırlamış, PostgreSQL veritabanı tasarımı ve optimizasyonu üzerinde çalışmıştır. Django REST Framework ile arka uç servisleri geliştirmiş, pytest ile birim testleri yazmış ve React kullanarak ön yüz bileşenleri oluşturmuştur. Son olarak CI/CD süreçleri, hata ayıklama ve dokümantasyon konularında deneyim kazanmıştır.",
+      "teknolojiler": [
+        "Git",
+        "Docker",
+        "VS Code",
+        "PostgreSQL",
+        "Django REST Framework",
+        "Postman",
+        "pytest",
+        "React",
+        "Docker Compose",
+        "GitHub Actions",
+        "JWT",
+        "OpenAPI"
+      ],
+      "son_sayfa": {
+        "video_link": "https://youtu.be/sahte-staj-vlogu-01",
+        "qr_observation": "Sayfada karekod bulunmamaktadır ve metin olarak karekodun eklenmediği belirtilmiştir.",
+        "qr_present": false
+      },
+      "turler": [
+        "kapak",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "gunluk",
+        "son_sayfa"
+      ]
+    }
+  }
+}

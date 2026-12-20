@@ -4,12 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { Card, formatDate, Loading, Notice, PageTitle, STATUS_NAMES } from "@/components/ui";
+import { LogbookResult, toLogbookView } from "@/components/defter-sonucu";
 import { Timeline } from "@/components/zaman-cizelgesi";
 import { DOCUMENT_NAMES, formMismatches, mainFormKind, requiredDocuments, type InternshipKind, type ReadFields } from "@/lib/basvuru";
 import { prisma } from "@/lib/db";
+import { LOGBOOK_STATUSES, RECORD_UPLOAD_STATUSES } from "@/lib/defter-kurallari";
+import { canRetryCheck } from "@/lib/denetim";
 import { formatDateTime, formatInstant } from "@/lib/tarih";
 import { requireUser } from "@/lib/yetki";
 import { ApprovalLetterUpload, ApproveForm, DemoApprovalLetter, RejectForm } from "../formlar";
+import { AcceptLogbook, ApproveInternship, DemoRecordSheet, RecordSheetUpload, RejectPages, RetryLogbook } from "../defter-formlari";
 
 const KIND_NAMES = { SUMMER: "Yaz stajı", TERM: "Dönem içi staj" } as const;
 const OTHER_DOCUMENTS: Record<string, string> = { APPROVAL_LETTER: "Onay belgesi", LOGBOOK: "Staj defteri", RECORD_SHEET: "Sicil fişi" };
@@ -34,7 +38,10 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
       approvedBy: { select: { name: true } },
       documents: {
         orderBy: { createdAt: "desc" },
-        include: { checkResults: { orderBy: { createdAt: "desc" }, take: 1, include: { items: { orderBy: { item: "asc" } } } } },
+        include: {
+          checkResults: { orderBy: { createdAt: "desc" }, take: 1, include: { items: { orderBy: { item: "asc" } } } },
+          logbookChecks: { orderBy: { createdAt: "desc" }, take: 1 },
+        },
       },
       objections: { orderBy: [{ createdAt: "desc" }, { item: "asc" }] },
       statusHistory: { orderBy: { createdAt: "asc" }, include: { changedBy: { select: { id: true, role: true } } } },
@@ -64,6 +71,12 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
   const wrong = result?.items.filter((i) => !i.passed) ?? [];
   const right = result?.items.filter((i) => i.passed) ?? [];
   const dispatch = internship.dispatches[0];
+  const logbook = internship.documents.find((d) => d.kind === "LOGBOOK");
+  const logbookCheck = logbook?.logbookChecks[0];
+  const recordSheets = internship.documents.filter((d) => d.kind === "RECORD_SHEET");
+  const suggestedPages = logbookCheck
+    ? [...new Set(toLogbookView(logbookCheck).checks.filter((c) => c.sonuc === "yanlis").flatMap((c) => c.sayfalar))].sort((a, b) => a - b)
+    : [];
 
   return (
     <div className="space-y-6">
@@ -81,7 +94,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
           <div className="text-right">
             <p className="font-semibold text-slate-900">{STATUS_NAMES[internship.status]}</p>
             <div className="mt-1 flex flex-wrap justify-end gap-1 text-xs">
-              {internship.approvedAt && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-900">onaylı</span>}
+              {internship.approvedAt && inReview && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-900">onaylı</span>}
               {internship.hasObjection && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">itirazlı</span>}
             </div>
           </div>
@@ -113,6 +126,82 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
           {internship.fixDocuments.map((k) => DOCUMENT_NAMES[k as keyof typeof DOCUMENT_NAMES] ?? k).join(", ")}.
         </Notice>
       )}
+
+      {LOGBOOK_STATUSES.includes(internship.status) && (
+        <Card title="Staj defteri ve video (GR-41…GR-44)">
+          <div className="space-y-4">
+            {internship.status === "LOGBOOK_PENDING" && (
+              <Notice tone="info">
+                {internship.rejectedPages.length
+                  ? `Sayfa ${internship.rejectedPages.join(", ")} reddedildi; öğrencinin düzeltilmiş defteri bekleniyor.`
+                  : "Öğrencinin defteri ve video bağlantısı bekleniyor."}
+              </Notice>
+            )}
+            <p className="text-sm text-slate-700">
+              Video:{" "}
+              {internship.videoUrl ? (
+                <a href={internship.videoUrl} target="_blank" rel="noopener noreferrer" className="break-all text-teal-800 underline-offset-2 hover:underline">{internship.videoUrl}</a>
+              ) : (
+                "girilmedi"
+              )}
+              <span className="block text-xs text-slate-500">Videonun en az 10 dakika olduğunu sistem doğrulamaz; izleyerek kontrol edin.</span>
+            </p>
+            {logbook && (
+              <p className="text-sm text-slate-700">
+                Defter:{" "}
+                <a href={`/api/belgeler/${logbook.id}`} target="_blank" rel="noopener" className="text-teal-800 underline-offset-2 hover:underline">{logbook.fileName}</a> · yükleme{" "}
+                {formatDateTime(logbook.uploadedAt)}
+              </p>
+            )}
+            {logbook?.checkError && <Notice tone="warning">{logbook.checkError}</Notice>}
+            {logbook && !logbookCheck && !logbook.checkError && <p className="text-sm text-slate-600">Yapay zekâ özeti hazırlanıyor; sayfayı birazdan yenileyin.</p>}
+            {logbook && canRetryCheck(logbook) && !logbookCheck && <RetryLogbook internshipId={internship.id} />}
+            {logbookCheck && <LogbookResult check={toLogbookView(logbookCheck)} highlight={internship.rejectedPages} />}
+            {internship.status === "LOGBOOK_REVIEW" && (
+              <div className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
+                <div>
+                  <p className="mb-2 text-sm font-semibold text-slate-900">Kabul</p>
+                  <AcceptLogbook internshipId={internship.id} />
+                </div>
+                <div>
+                  <p className="mb-2 text-sm font-semibold text-slate-900">Sayfa reddi (GR-43)</p>
+                  <RejectPages internshipId={internship.id} suggested={suggestedPages} />
+                </div>
+              </div>
+            )}
+            {internship.logbookAcceptedAt && <p className="text-sm text-emerald-800">Defter {formatDateTime(internship.logbookAcceptedAt)} tarihinde kabul edildi.</p>}
+          </div>
+        </Card>
+      )}
+
+      {(RECORD_UPLOAD_STATUSES.includes(internship.status) || recordSheets.length > 0) && (
+        <Card title="Sicil fişi (GR-45)">
+          <div className="space-y-4">
+            {recordSheets.length > 0 ? (
+              <ul className="space-y-1 text-sm">
+                {recordSheets.map((d) => (
+                  <li key={d.id}>
+                    <a href={`/api/belgeler/${d.id}`} target="_blank" rel="noopener" className="text-teal-800 underline-offset-2 hover:underline">{d.fileName}</a>{" "}
+                    <span className="text-slate-500">· {formatDateTime(d.createdAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-slate-600">Henüz sicil fişi yüklenmedi. Sicil fişini yalnızca komisyon görür.</p>
+            )}
+            {RECORD_UPLOAD_STATUSES.includes(internship.status) &&
+              (user.unitIsDemo ? <DemoRecordSheet internshipId={internship.id} /> : <RecordSheetUpload internshipId={internship.id} />)}
+            {internship.status === "RECORD_PENDING" && (
+              <div className="border-t border-slate-100 pt-4">
+                <p className="mb-2 text-sm text-slate-700">Defter kabul edildi, video ve sicil fişi tamamsa stajı onaylayın (GR-50). Onaylı stajlar toplu olarak danışmana aktarılır.</p>
+                <ApproveInternship internshipId={internship.id} />
+              </div>
+            )}
+          </div>
+        </Card>
+      )}
+
+      {internship.gradedAt && <Notice tone="success">Danışman notu {formatDateTime(internship.gradedAt)} tarihinde girildi olarak işaretledi.</Notice>}
 
       <Card title="Başvuru bilgileri">
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">

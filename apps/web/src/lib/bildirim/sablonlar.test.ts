@@ -144,3 +144,17 @@ describe("komisyon olayları (11. adım)", () => {
     expect(buildNotifications({ type: "APPROVAL_LETTER", ...base })[0]).toMatchObject({ title: "Onay belgeniz hazır", link: "/ogrenci/basvuru" });
   });
 });
+
+describe("not girildi (12. adım)", () => {
+  it("öğrenciye bildirim gider", () => {
+    const n = buildNotifications({ type: "GRADE_ENTERED", internship: ctx("DRAFT", "AI_CHECK").internship, student: person("ogrenci", "STUDENT") });
+    expect(n).toHaveLength(1);
+    expect(n[0].title).toBe("Danışmanınız staj notunuzu girdi");
+  });
+  it("sayfa reddi notu ve tam defter yüklemesi", () => {
+    const m = studentMessage(ctx("LOGBOOK_REVIEW", "LOGBOOK_PENDING", { note: "Reddedilen sayfalar: 6, 13. İmza yok." }));
+    expect(m.body).toContain("Reddedilen sayfalar: 6, 13.");
+    expect(m.body).toContain("defterin tamamını");
+  });
+});
+

@@ -19,13 +19,16 @@ async function CommissionHome() {
   const user = await requireUser(["COMMISSION"]);
   const unitId = user.unitId;
   const today = new Date(`${todayIsoInTurkey()}T00:00:00Z`);
-  const [waiting, objections, approved, fixing, sgkLate, roles] = await Promise.all([
+  const [waiting, objections, approved, fixing, sgkLate, roles, logbooks, records, transfers] = await Promise.all([
     prisma.internship.count({ where: { unitId, status: "COMMISSION_REVIEW", approvedAt: null } }),
     prisma.internship.count({ where: { unitId, status: "COMMISSION_REVIEW", hasObjection: true } }),
     prisma.internship.count({ where: { unitId, status: "COMMISSION_REVIEW", approvedAt: { not: null } } }),
     prisma.internship.count({ where: { unitId, status: { in: ["NEEDS_FIX", "AI_CHECK"] } } }),
     prisma.internship.count({ where: { unitId, status: "SGK_CHECK", sgkConfirmedAt: null, startDate: { lte: today } } }),
     prisma.user.groupBy({ by: ["role"], where: { unitId, isActive: true }, _count: true }),
+    prisma.internship.count({ where: { unitId, status: "LOGBOOK_REVIEW" } }),
+    prisma.internship.count({ where: { unitId, status: "RECORD_PENDING" } }),
+    prisma.internship.count({ where: { unitId, status: "APPROVED" } }),
   ]);
   return (
     <div className="space-y-6">
@@ -34,6 +37,9 @@ async function CommissionHome() {
         <Counter label="İtirazlı" count={objections} href="/komisyon/basvurular?durum=itirazli" tone="amber" />
         <Counter label="Onaylı, büroya gönderilecek" count={approved} href="/komisyon/basvurular?durum=onayli" />
         <Counter label="Düzeltmede / denetimde" count={fixing} href="/komisyon/basvurular?durum=duzeltme" />
+        <Counter label="Defter incelemede" count={logbooks} href="/komisyon/basvurular?durum=defter" tone="teal" />
+        <Counter label="Sicil fişi bekleyen" count={records} href="/komisyon/basvurular?durum=sicil" />
+        <Counter label="Danışmana aktarılacak" count={transfers} href="/komisyon/basvurular?durum=aktarilacak" />
       </div>
       {sgkLate > 0 && (
         <Link href="/komisyon/basvurular?durum=gonderildi" className="block rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">

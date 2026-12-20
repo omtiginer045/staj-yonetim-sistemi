@@ -12,6 +12,10 @@ export const REVIEW_FILTERS = {
   itirazli: "İtirazlı",
   duzeltme: "Düzeltme bekleniyor",
   gonderildi: "Büroya gönderildi ve sonrası",
+  defter: "Defter incelemede",
+  sicil: "Sicil fişi bekleniyor",
+  aktarilacak: "Onaylı staj, danışmana aktarılacak",
+  aktarildi: "Danışmana aktarıldı",
   hepsi: "Hepsi",
 } as const;
 export type ReviewFilter = keyof typeof REVIEW_FILTERS;
@@ -60,6 +64,14 @@ export function filterCondition(filter: ReviewFilter) {
       return { status: { in: ["NEEDS_FIX", "AI_CHECK"] as InternshipStatus[] } };
     case "gonderildi":
       return { status: { in: AFTER_OFFICE } };
+    case "defter":
+      return { status: "LOGBOOK_REVIEW" as const };
+    case "sicil":
+      return { status: "RECORD_PENDING" as const };
+    case "aktarilacak":
+      return { status: "APPROVED" as const };
+    case "aktarildi":
+      return { status: { in: ["TRANSFERRED", "GRADE_PENDING"] as InternshipStatus[] } };
     case "hepsi":
       return { status: { not: "DRAFT" as const } };
   }
