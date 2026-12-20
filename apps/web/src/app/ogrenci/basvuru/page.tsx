@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Card, formatDate, Loading, Notice, PageTitle, STATUS_NAMES } from "@/components/ui";
 import { LogbookResult, toLogbookView } from "@/components/defter-sonucu";
+import { StatusChart } from "@/components/durum-cizelgesi";
 import { Timeline } from "@/components/zaman-cizelgesi";
 import type { DocumentKind } from "@/generated/prisma/enums";
 import {
@@ -138,10 +139,16 @@ async function Application() {
   if (!internship) return newApplication();
   const completed = DONE_STATUSES.includes(internship.status);
 
+  // Durum çizelgesi (bütün yol) ve geçmiş (GR-71); geniş ekranda yan yana.
   const timeline = (
-    <Section title="Zaman çizelgesi">
-      <Timeline entries={internship.statusHistory} viewerId={user.id} />
-    </Section>
+    <div className="grid gap-6 md:grid-cols-2">
+      <Section title="Durum çizelgesi">
+        <StatusChart internship={internship} />
+      </Section>
+      <Section title="Geçmiş">
+        <Timeline entries={internship.statusHistory} viewerId={user.id} />
+      </Section>
+    </div>
   );
   const demoReset = demo && (
     <Section title="Demo: yeniden dene">

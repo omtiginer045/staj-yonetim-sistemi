@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approveProblem, dispatchFileName, dispatchProblem, filterCondition, officeSheet, OFFICE_COLUMNS, parseListQuery, rejectProblem, type OfficeRow } from "./komisyon";
+import { approveProblem, dispatchFileName, dispatchProblem, filterCondition, officeSheet, OFFICE_COLUMNS, parseListQuery, rejectProblem, statusDistribution, type OfficeRow } from "./komisyon";
 
 describe("liste sorgusu (GR-20)", () => {
   it("varsayılan: onay bekleyen", () => {
@@ -14,6 +14,51 @@ describe("liste sorgusu (GR-20)", () => {
     expect(filterCondition("onayli")).toEqual({ status: "COMMISSION_REVIEW", approvedAt: { not: null } });
     expect(filterCondition("bekleyen")).toEqual({ status: "COMMISSION_REVIEW", approvedAt: null });
     expect(filterCondition("hepsi")).toEqual({ status: { not: "DRAFT" } });
+  });
+  it("aşama süzgeçleri (durum dağılımı)", () => {
+    expect(filterCondition("duzeltme")).toEqual({ status: "NEEDS_FIX" });
+    expect(filterCondition("denetimde")).toEqual({ status: "AI_CHECK" });
+    expect(filterCondition("komisyonda")).toEqual({ status: "COMMISSION_REVIEW" });
+    expect(filterCondition("buro")).toEqual({ status: "SENT_TO_OFFICE" });
+    expect(filterCondition("sgk")).toEqual({ status: "SGK_CHECK" });
+    expect(filterCondition("stajda")).toEqual({ status: "IN_INTERNSHIP" });
+    expect(filterCondition("defter-bekleniyor")).toEqual({ status: "LOGBOOK_PENDING" });
+    expect(parseListQuery({ durum: "defter-bekleniyor" }).filter).toBe("defter-bekleniyor");
+  });
+});
+
+describe("durum dağılımı (14. adım)", () => {
+  it("aşamalar yol sırasıyla, taslak yok; aktarılanlara not bekleyenler de sayılır", () => {
+    const rows = statusDistribution({ DRAFT: 4, COMMISSION_REVIEW: 5, TRANSFERRED: 2, GRADE_PENDING: 1, IN_INTERNSHIP: 10 }, { approved: 3, graded: 1 });
+    expect(rows.map((r) => r.status)).toEqual([
+      "AI_CHECK", "NEEDS_FIX", "COMMISSION_REVIEW", "SENT_TO_OFFICE", "SGK_CHECK", "IN_INTERNSHIP",
+      "LOGBOOK_PENDING", "LOGBOOK_REVIEW", "RECORD_PENDING", "APPROVED", "TRANSFERRED",
+    ]);
+    const by = Object.fromEntries(rows.map((r) => [r.status, r]));
+    expect(by.TRANSFERRED).toMatchObject({ count: 3, detail: "1 not girildi", name: "Danışmana aktarıldı" });
+    expect(by.COMMISSION_REVIEW).toMatchObject({ count: 5, detail: "3 onaylı", percent: 50 });
+    expect(by.IN_INTERNSHIP.percent).toBe(100);
+    expect(by.AI_CHECK).toMatchObject({ count: 0, detail: null, percent: 0 });
+  });
+  it("bağlantılar süzülmüş listeye gider", () => {
+    const hrefs = Object.fromEntries(statusDistribution({}, { approved: 0, graded: 0 }).map((r) => [r.status, r.href]));
+    expect(hrefs).toEqual({
+      AI_CHECK: "/komisyon/basvurular?durum=denetimde",
+      NEEDS_FIX: "/komisyon/basvurular?durum=duzeltme",
+      COMMISSION_REVIEW: "/komisyon/basvurular?durum=komisyonda",
+      SENT_TO_OFFICE: "/komisyon/basvurular?durum=buro",
+      SGK_CHECK: "/komisyon/basvurular?durum=sgk",
+      IN_INTERNSHIP: "/komisyon/basvurular?durum=stajda",
+      LOGBOOK_PENDING: "/komisyon/basvurular?durum=defter-bekleniyor",
+      LOGBOOK_REVIEW: "/komisyon/basvurular?durum=defter",
+      RECORD_PENDING: "/komisyon/basvurular?durum=sicil",
+      APPROVED: "/komisyon/basvurular?durum=aktarilacak",
+      TRANSFERRED: "/komisyon/basvurular?durum=aktarildi",
+    });
+  });
+  it("hiç staj yokken bütün satırlar 0 ve çubuk 0", () => {
+    const rows = statusDistribution({}, { approved: 0, graded: 0 });
+    expect(rows.every((r) => r.count === 0 && r.percent === 0 && r.detail === null)).toBe(true);
   });
 });
 

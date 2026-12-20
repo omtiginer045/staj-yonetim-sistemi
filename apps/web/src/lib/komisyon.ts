@@ -1,6 +1,7 @@
 // Komisyonun saf karar mantığı (GR-20…GR-25). Veritabanına dokunmaz; birim testli.
 import type { InternshipStatus } from "../generated/prisma/enums.ts";
 import type { DocumentKind } from "./basvuru.ts";
+import { STATUS_NAMES } from "./durumlar.ts";
 import { formatDay } from "./bildirim/sablonlar.ts";
 import type { Cell } from "./xlsx.ts";
 
@@ -10,8 +11,14 @@ export const REVIEW_FILTERS = {
   bekleyen: "Onay bekleyen",
   onayli: "Onaylı, büroya gönderilmedi",
   itirazli: "İtirazlı",
+  komisyonda: "Komisyon incelemesinde",
+  denetimde: "Yapay zekâ kontrolünde",
   duzeltme: "Düzeltme bekleniyor",
   gonderildi: "Büroya gönderildi ve sonrası",
+  buro: "Staj bürosuna gönderildi",
+  sgk: "SGK kontrolü",
+  stajda: "Stajda",
+  "defter-bekleniyor": "Defter ve video bekleniyor",
   defter: "Defter incelemede",
   sicil: "Sicil fişi bekleniyor",
   aktarilacak: "Onaylı staj, danışmana aktarılacak",
@@ -60,8 +67,20 @@ export function filterCondition(filter: ReviewFilter) {
       return { status: "COMMISSION_REVIEW" as const, approvedAt: { not: null } };
     case "itirazli":
       return { status: "COMMISSION_REVIEW" as const, hasObjection: true };
+    case "komisyonda":
+      return { status: "COMMISSION_REVIEW" as const };
+    case "denetimde":
+      return { status: "AI_CHECK" as const };
     case "duzeltme":
-      return { status: { in: ["NEEDS_FIX", "AI_CHECK"] as InternshipStatus[] } };
+      return { status: "NEEDS_FIX" as const };
+    case "buro":
+      return { status: "SENT_TO_OFFICE" as const };
+    case "sgk":
+      return { status: "SGK_CHECK" as const };
+    case "stajda":
+      return { status: "IN_INTERNSHIP" as const };
+    case "defter-bekleniyor":
+      return { status: "LOGBOOK_PENDING" as const };
     case "gonderildi":
       return { status: { in: AFTER_OFFICE } };
     case "defter":
@@ -75,6 +94,35 @@ export function filterCondition(filter: ReviewFilter) {
     case "hepsi":
       return { status: { not: "DRAFT" as const } };
   }
+}
+
+// ── Durum dağılımı (14. adım) ────────────────────────────────────────────────
+
+export type DistributionRow = { status: InternshipStatus; name: string; count: number; detail: string | null; href: string; percent: number };
+
+/** Komisyon ana sayfasındaki dağılımın satırları ve her satırın süzgeci (yol sırasıyla; taslaklar gösterilmez). */
+const DISTRIBUTION: [InternshipStatus, ReviewFilter][] = [
+  ["AI_CHECK", "denetimde"], ["NEEDS_FIX", "duzeltme"], ["COMMISSION_REVIEW", "komisyonda"], ["SENT_TO_OFFICE", "buro"],
+  ["SGK_CHECK", "sgk"], ["IN_INTERNSHIP", "stajda"], ["LOGBOOK_PENDING", "defter-bekleniyor"], ["LOGBOOK_REVIEW", "defter"],
+  ["RECORD_PENDING", "sicil"], ["APPROVED", "aktarilacak"], ["TRANSFERRED", "aktarildi"],
+];
+
+/** Durum başına sayılardan dağılım satırları. GRADE_PENDING kullanılmaz ama eski kayıtlar aktarılmışlara sayılır. */
+export function statusDistribution(counts: Partial<Record<InternshipStatus, number>>, extra: { approved: number; graded: number }): DistributionRow[] {
+  const countOf = (status: InternshipStatus) =>
+    (counts[status] ?? 0) + (status === "TRANSFERRED" ? (counts.GRADE_PENDING ?? 0) : 0);
+  const max = Math.max(0, ...DISTRIBUTION.map(([status]) => countOf(status)));
+  return DISTRIBUTION.map(([status, filter]) => {
+    const count = countOf(status);
+    let detail: string | null = null;
+    if (status === "COMMISSION_REVIEW" && extra.approved > 0) detail = `${extra.approved} onaylı`;
+    if (status === "TRANSFERRED" && extra.graded > 0) detail = `${extra.graded} not girildi`;
+    return {
+      status, name: STATUS_NAMES[status], count, detail,
+      href: `/komisyon/basvurular?durum=${filter}`,
+      percent: max === 0 ? 0 : Math.round((count / max) * 100),
+    };
+  });
 }
 
 // ── Onay ve ret (GR-22) ──────────────────────────────────────────────────────
