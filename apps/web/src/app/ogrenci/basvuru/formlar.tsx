@@ -6,6 +6,7 @@ import {
   basvuruGonder,
   basvuruKaydet,
   belgeYukle,
+  demoBasvurusunuSifirla,
   duzeltmeyeBasla,
   itirazlaGonder,
   ornekSec,
@@ -235,6 +236,20 @@ export function ObjectionForm({ internshipId, items }: { internshipId: string; i
         </Labeled>
       ))}
       <SubmitButton variant="secondary">İtirazla komisyona gönder</SubmitButton>
+      <ResultMessage state={state} />
+    </form>
+  );
+}
+
+/** Yalnızca demo: ortak demo öğrenci hesabının başvurusunu silip baştan başlatır. */
+export function DemoReset() {
+  const [state, action, key] = useFormAction(demoBasvurusunuSifirla);
+  return (
+    <form key={key} action={action} className="space-y-3">
+      <p className="text-sm text-slate-600">
+        Demo öğrenci hesabı ortak kullanılır. Başka bir örnek belgeyi denemek için bu demo başvurusunu silip baştan başlayabilirsiniz.
+      </p>
+      <SubmitButton variant="secondary">Demo başvurusunu sil ve baştan başla</SubmitButton>
       <ResultMessage state={state} />
     </form>
   );

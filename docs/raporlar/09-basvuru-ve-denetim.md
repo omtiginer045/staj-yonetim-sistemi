@@ -74,6 +74,10 @@ Uygulamada verilen kararlar:
 3. **Vercel:** `DENETIM_API_URL` (servisin adresi) ve `DENETIM_API_KEY` (aynı anahtar), Production ve Preview.
 4. Servis kurulmadan yayındaki demoda başvuru gönderilirse "Denetim servisi ayarlanmamış" hatası görünür; başvuru `AI_CHECK`'te kalır.
 
+## Ek (20.12.2026): demo öğrencide yeniden deneme
+
+Yayındaki demo öğrenci hesabı herkesin ortak hesabı. Önizlemede görüldü: bir ziyaretçi başvuru gönderince hesap o başvuruda ("Komisyon onayı") kalıyor, sonraki ziyaretçi başka bir örneği deneyemiyordu. Başvuru sayfasına yalnızca demo biriminde görünen **"Demo başvurusunu sil ve baştan başla"** düğmesi eklendi (`demoBasvurusunuSifirla`). Düğme öğrencinin demo stajlarını (belgeler, denetim sonuçları, itirazlar, durum geçmişi; cascade), belge dosyalarını ve rıza kaydını siler; KVKK adımı yeniden görünür. Örnek belgelere ve diğer demo hesaplarına dokunmaz; işlem `audit_logs`'a yazılır (`demo.basvuru_sifirlandi`). Gerçek birimlerde eylem çalışmaz. Yerelde denendi: "Komisyon onayı"ndaki demo başvurusu silindi, sayfa örnek seçimine döndü.
+
 ## Bilinen sınırlar ve kalanlar
 
 - **Komisyon tarafı** (liste, itirazlı filtre, madde madde sonuç, onay/red; GR-20…GR-22) 11. adımda. Şimdilik komisyon belgeyi yalnızca `/api/belgeler/[id]` ile açabilir.

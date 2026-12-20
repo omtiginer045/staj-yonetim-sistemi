@@ -25,6 +25,7 @@ import { requireUser } from "@/lib/yetki";
 import {
   ApplicationForm,
   CheckWaiting,
+  DemoReset,
   ObjectionForm,
   SamplePicker,
   StartFix,
@@ -124,6 +125,11 @@ async function Application() {
     );
   }
 
+  const demoReset = demo && (
+    <Section title="Demo: yeniden dene">
+      <DemoReset />
+    </Section>
+  );
   const kind = internship.kind as InternshipKind;
   const main = mainFormKind(kind);
   const latest = new Map<DocumentKind, (typeof internship.documents)[number]>();
@@ -247,6 +253,7 @@ async function Application() {
             <SubmitApplication internshipId={internship.id} />
           )}
         </Section>
+        {demoReset}
       </div>
     );
   }
@@ -269,6 +276,7 @@ async function Application() {
           </div>
         </Section>
         <Section title="Evraklar">{documentList}</Section>
+        {demoReset}
       </div>
     );
   }
@@ -300,6 +308,7 @@ async function Application() {
           </div>
         </Section>
         <Section title="Evraklar">{documentList}</Section>
+        {demoReset}
       </div>
     );
   }
@@ -322,6 +331,7 @@ async function Application() {
         </Section>
       )}
       <Section title="Evraklar">{documentList}</Section>
+      {demoReset}
     </div>
   );
 }
