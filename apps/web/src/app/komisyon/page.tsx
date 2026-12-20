@@ -1,17 +1,45 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Card, Loading, PageTitle, ROLE_NAMES, STATUS_NAMES } from "@/components/ui";
+import { Card, Loading, PageTitle, ROLE_NAMES } from "@/components/ui";
 import { prisma } from "@/lib/db";
+import { todayIsoInTurkey } from "@/lib/tarih";
 import { requireUser } from "@/lib/yetki";
+
+function Counter({ label, count, href, tone = "slate" }: { label: string; count: number; href: string; tone?: "slate" | "amber" | "teal" | "red" }) {
+  const colors = { slate: "text-slate-900", amber: "text-amber-800", teal: "text-teal-800", red: "text-red-800" };
+  return (
+    <Link href={href} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-300">
+      <p className={`text-3xl font-bold ${colors[tone]}`}>{count}</p>
+      <p className="mt-1 text-sm text-slate-600">{label}</p>
+    </Link>
+  );
+}
 
 async function CommissionHome() {
   const user = await requireUser(["COMMISSION"]);
-  const [roles, statuses] = await Promise.all([
-    prisma.user.groupBy({ by: ["role"], where: { unitId: user.unitId, isActive: true }, _count: true }),
-    prisma.internship.groupBy({ by: ["status"], where: { unitId: user.unitId }, _count: true }),
+  const unitId = user.unitId;
+  const today = new Date(`${todayIsoInTurkey()}T00:00:00Z`);
+  const [waiting, objections, approved, fixing, sgkLate, roles] = await Promise.all([
+    prisma.internship.count({ where: { unitId, status: "COMMISSION_REVIEW", approvedAt: null } }),
+    prisma.internship.count({ where: { unitId, status: "COMMISSION_REVIEW", hasObjection: true } }),
+    prisma.internship.count({ where: { unitId, status: "COMMISSION_REVIEW", approvedAt: { not: null } } }),
+    prisma.internship.count({ where: { unitId, status: { in: ["NEEDS_FIX", "AI_CHECK"] } } }),
+    prisma.internship.count({ where: { unitId, status: "SGK_CHECK", sgkConfirmedAt: null, startDate: { lte: today } } }),
+    prisma.user.groupBy({ by: ["role"], where: { unitId, isActive: true }, _count: true }),
   ]);
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Counter label="Onay bekleyen" count={waiting} href="/komisyon/basvurular?durum=bekleyen" tone="teal" />
+        <Counter label="İtirazlı" count={objections} href="/komisyon/basvurular?durum=itirazli" tone="amber" />
+        <Counter label="Onaylı, büroya gönderilecek" count={approved} href="/komisyon/basvurular?durum=onayli" />
+        <Counter label="Düzeltmede / denetimde" count={fixing} href="/komisyon/basvurular?durum=duzeltme" />
+      </div>
+      {sgkLate > 0 && (
+        <Link href="/komisyon/basvurular?durum=gonderildi" className="block rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+          {sgkLate} öğrencinin stajı başladığı hâlde SGK girişi işaretlenmedi.
+        </Link>
+      )}
       <Card title="Kullanıcılar">
         <ul className="space-y-1">
           {roles.map((r) => (
@@ -25,20 +53,6 @@ async function CommissionHome() {
           Kullanıcıları yönet
         </Link>
       </Card>
-      <Card title="Stajlar (duruma göre)">
-        {statuses.length === 0 ? (
-          <p className="text-slate-600">Henüz staj kaydı yok.</p>
-        ) : (
-          <ul className="space-y-1">
-            {statuses.map((s) => (
-              <li key={s.status} className="flex justify-between">
-                <span>{STATUS_NAMES[s.status]}</span>
-                <span className="font-semibold">{s._count}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
     </div>
   );
 }
@@ -46,7 +60,7 @@ async function CommissionHome() {
 export default function CommissionPage() {
   return (
     <>
-      <PageTitle subtitle="Başvuru listesi ve onay işlemleri 11. adımda eklenecek.">Komisyon paneli</PageTitle>
+      <PageTitle subtitle="Başvuruları inceleyin, onaylayın ve staj bürosuna gönderin.">Komisyon paneli</PageTitle>
       <Suspense fallback={<Loading />}>
         <CommissionHome />
       </Suspense>

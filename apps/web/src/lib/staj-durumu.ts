@@ -6,7 +6,7 @@ import type { InternshipStatus, Prisma } from "../generated/prisma/client.ts";
 import { emitEvent } from "./bildirim/olay.ts";
 
 /** Olayın ek verisi: ör. denetim sonucundan çıkışta hangi sonucun bildirileceği. */
-export type StatusEventData = { checkResultId?: string };
+export type StatusEventData = { checkResultId?: string; fixDocuments?: string[] };
 
 export async function changeStatus(
   tx: Prisma.TransactionClient,

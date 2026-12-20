@@ -9,6 +9,7 @@ export function defaultSettings(): Record<string, unknown> {
     "staj.yaz_is_gunu": 20,
     "basvuru.teslim_en_az_gun": 20,
     "staj_burosu.eposta": null, // komisyon ayarlardan girer (GR-24)
+    "staj_burosu.yontem": "eposta", // "eposta" (Excel eki) | "indir" (yalnızca Excel indir); GR-24
     "kvkk.metin_surumu": "1",
     ...infoCenterSettings(), // yönerge ve el kitabı adresleri (GR-06)
   };

@@ -14,8 +14,10 @@ const NAV: Record<string, { href: string; label: string }[]> = {
   ],
   COMMISSION: [
     { href: "/komisyon", label: "Panel" },
+    { href: "/komisyon/basvurular", label: "Başvurular" },
     { href: "/komisyon/kullanicilar", label: "Kullanıcılar" },
     { href: "/komisyon/bilgi-merkezi", label: "İçerik" },
+    { href: "/komisyon/ayarlar", label: "Ayarlar" },
   ],
   ADVISOR: [{ href: "/danisman", label: "Öğrencilerim" }],
 };

@@ -6,6 +6,7 @@ import { seedInfoCenter } from "./bilgi-merkezi-verisi.ts";
 import { seedDemoSamples } from "./demo-ornekleri.ts";
 import { deleteFiles } from "../src/lib/depolama.ts";
 import { formatDay, LINKS } from "../src/lib/bildirim/sablonlar.ts";
+import { clearDemoApplications, seedDemoApplications } from "./demo-basvurulari.ts";
 
 export const DEMO_UNIT = { shortName: "DEMO", name: "Demo (sahte veri)" };
 
@@ -18,6 +19,8 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
     create: { ...DEMO_UNIT, isDemo: true },
   });
   await seedSettings(prisma, unit.id, { reset: true });
+  // Demo staj bürosu adresi: uydurma. Gerçek büro adresi hiçbir zaman seed'e yazılmaz (rapor 11, karar 5).
+  await prisma.setting.update({ where: { unitId_key: { unitId: unit.id, key: "staj_burosu.eposta" } }, data: { value: "staj-burosu@example.com" } });
   await seedInfoCenter(prisma, unit.id);
   await seedDemoSamples(prisma, unit.id);
   const verified = new Date();
@@ -69,6 +72,7 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
   for (const user of [student]) {
     await prisma.advisorChange.create({ data: { studentId: user.id, newAdvisorId: advisor.id, changedById: user.id } });
   }
+  await seedDemoApplications(prisma, unit.id); // komisyon paneli (11. adım)
 }
 
 /** Demo biriminin bütün verisini siler (kullanıcılar, onlara bağlı kayıtlar, belgeler ve dosyaları, Bilgi Merkezi içeriği, demo örnekleri). Ayarlar seedDemo'da sıfırlanır. */
@@ -77,6 +81,7 @@ export async function clearDemo(prisma: PrismaClient): Promise<void> {
   if (!unit) return;
   const users = await prisma.user.findMany({ where: { unitId: unit.id }, select: { id: true } });
   const ids = users.map((u) => u.id);
+  await clearDemoApplications(prisma, unit.id); // büro gönderimleri ve Excel dosyaları da
   const [documents, samples] = await Promise.all([
     prisma.document.findMany({ where: { internship: { unitId: unit.id } }, select: { storageKey: true } }),
     prisma.demoSample.findMany({ where: { unitId: unit.id }, select: { storageKey: true } }),

@@ -39,6 +39,15 @@ export type StatusChangeContext = {
   check: { rulesetDefined: boolean; formType: string | null; wrong: ItemNote[] } | null;
   /** NEEDS_FIX → COMMISSION_REVIEW: öğrencinin itiraz ettiği maddeler ve gerekçeleri. */
   objections: ItemNote[];
+  /** Komisyon reddi: öğrencinin yeniden yükleyeceği evrakların adları. */
+  fixDocuments: string[];
+};
+
+/** Durum değiştirmeyen komisyon olayları: onay (11. adım) ve onay belgesi (GR-25). */
+export type CommissionActionContext = {
+  type: "COMMISSION_APPROVED" | "APPROVAL_LETTER";
+  internship: InternshipSummary;
+  student: Recipient;
 };
 
 export type SgkReminderContext = {
@@ -50,11 +59,14 @@ export type SgkReminderContext = {
 export type ChatAnsweredContext = { type: "CHAT_ANSWERED"; question: string; student: Recipient };
 export type ChatUnansweredContext = { type: "CHAT_UNANSWERED"; question: string; commission: Recipient[] };
 
-export type EventContext = StatusChangeContext | SgkReminderContext | ChatAnsweredContext | ChatUnansweredContext;
+export type EventContext = StatusChangeContext | SgkReminderContext | CommissionActionContext | ChatAnsweredContext | ChatUnansweredContext;
 
 export type BuiltNotification = { recipient: Recipient; title: string; body: string; link: string | null };
 
 export const LINKS = { STUDENT: "/ogrenci/basvuru", COMMISSION: "/komisyon", ADVISOR: "/danisman" } as const;
+
+/** Komisyon bildirimi ilgili başvurunun inceleme sayfasına gider. */
+export const commissionLink = (internshipId: string) => `/komisyon/basvurular/${internshipId}`;
 
 /** YYYY-MM-DD → GG.AA.YYYY */
 export function formatDay(iso: string | null): string {
@@ -120,13 +132,18 @@ export function studentMessage(ctx: StatusChangeContext): Message {
       };
     case "COMMISSION_REVIEW>NEEDS_FIX":
       return {
-        title: "Komisyon başvurunuzu reddetti",
-        body: `${note ? `Gerekçe: ${note}\n\n` : ""}Hatalı evrakı düzeltip yeniden yükleyin ve başvuruyu tekrar gönderin.`,
+        title: "Komisyon başvurunuzu düzeltmeye gönderdi",
+        body:
+          `${note ? `Gerekçe: ${note}\n\n` : ""}` +
+          `${ctx.fixDocuments.length ? `Yeniden yüklemeniz gereken evraklar: ${ctx.fixDocuments.join(", ")}.\n` : ""}` +
+          "Evrakı düzeltip yeniden yükleyin ve başvuruyu tekrar gönderin.",
       };
+    case "DRAFT>COMMISSION_REVIEW":
+      return { title: "Düzeltilen başvurunuz komisyona iletildi", body: "İstenen evrakları yeniden yüklediniz; başvurunuz komisyonun incelemesine döndü." };
     case "COMMISSION_REVIEW>SENT_TO_OFFICE":
       return {
-        title: "Başvurunuz onaylandı ve staj bürosuna gönderildi",
-        body: "Staj komisyonu başvurunuzu onayladı. Bilgileriniz sigorta işlemleri için fakülte staj bürosuna iletildi.",
+        title: "Bilgileriniz staj bürosuna gönderildi",
+        body: "Onaylı başvurunuz sigorta (SGK 4A işe giriş) işlemleri için fakülte staj bürosuna iletildi. Stajınızdan birkaç gün önce SGK kontrolü için hatırlatma alacaksınız.",
       };
     case "LOGBOOK_REVIEW>LOGBOOK_PENDING":
       return {
@@ -136,7 +153,10 @@ export function studentMessage(ctx: StatusChangeContext): Message {
   }
   switch (to) {
     case "SGK_CHECK":
-      return { title: "SGK işe giriş kontrolü", body: "Stajınız başlamadan önce e-Devlet'ten 4A SGK işe giriş kaydınızın yapıldığını kontrol edin ve başvuru sayfanızda işaretleyin." };
+      return {
+        title: "SGK işe giriş kontrolü",
+        body: `Stajınız ${formatDay(ctx.internship.startDate)} tarihinde başlıyor. e-Devlet'ten 4A SGK işe giriş kaydınızın yapıldığını kontrol edin ve başvuru sayfanızda işaretleyin. SGK girişi olmadan staja başlanmaz.`,
+      };
     case "IN_INTERNSHIP":
       return { title: "Stajınız başladı", body: "İyi stajlar! Staj defterinizi her gün doldurmayı ve firmaya imzalatmayı unutmayın." };
     case "LOGBOOK_PENDING":
@@ -159,14 +179,19 @@ function statusChangeNotifications(ctx: StatusChangeContext): BuiltNotification[
   const who = `${ctx.student.name}${ctx.student.studentNumber ? ` (${ctx.student.studentNumber})` : ""}`;
   const key = `${ctx.from ?? ""}>${ctx.to}`;
 
+  const link = commissionLink(ctx.internship.id);
   if (key === "AI_CHECK>COMMISSION_REVIEW") {
     const manual = ctx.check && !ctx.check.rulesetDefined;
     const body = `${period(ctx.internship)}\n${manual ? `Belge ${ctx.check?.formType ?? "bilinmeyen form"} olarak tanındı; kural seti tanımlı değil, elle incelenmeli.` : "Yapay zekâ denetimi hata bulmadı."}`;
-    for (const r of ctx.commission) out.push({ recipient: r, title: `Yeni başvuru: ${who}`, body, link: LINKS.COMMISSION });
+    for (const r of ctx.commission) out.push({ recipient: r, title: `Yeni başvuru: ${who}`, body, link });
   }
   if (key === "NEEDS_FIX>COMMISSION_REVIEW") {
     const body = `${period(ctx.internship)}\nÖğrenci yapay zekânın yanlış bulduğu maddelere itiraz etti:\n${ctx.objections.length ? bullets(ctx.objections) : "(itiraz gerekçesi bulunamadı)"}`;
-    for (const r of ctx.commission) out.push({ recipient: r, title: `İtirazlı başvuru: ${who}`, body, link: LINKS.COMMISSION });
+    for (const r of ctx.commission) out.push({ recipient: r, title: `İtirazlı başvuru: ${who}`, body, link });
+  }
+  if (key === "DRAFT>COMMISSION_REVIEW") {
+    const body = `${period(ctx.internship)}\nÖğrenci düzeltme istediğiniz evrakları yeniden yükledi.`;
+    for (const r of ctx.commission) out.push({ recipient: r, title: `Düzeltilen başvuru: ${who}`, body, link });
   }
   if (ctx.to === "TRANSFERRED" && ctx.advisor) {
     out.push({ recipient: ctx.advisor, title: `Yeni staj aktarıldı: ${who}`, body: `${period(ctx.internship)}\nStaj komisyonu tamamladı; not girişinizi bekliyor.`, link: LINKS.ADVISOR });
@@ -180,6 +205,22 @@ export function buildNotifications(ctx: EventContext): BuiltNotification[] {
   switch (ctx.type) {
     case "STATUS_CHANGED":
       list = statusChangeNotifications(ctx);
+      break;
+    case "COMMISSION_APPROVED":
+      list = [{
+        recipient: ctx.student,
+        title: "Başvurunuz komisyon tarafından onaylandı",
+        body: "Staj komisyonu başvurunuzu onayladı. Bilgileriniz sigorta işlemleri için kısa süre içinde staj bürosuna gönderilecek.",
+        link: LINKS.STUDENT,
+      }];
+      break;
+    case "APPROVAL_LETTER":
+      list = [{
+        recipient: ctx.student,
+        title: "Onay belgeniz hazır",
+        body: "Staj komisyonunun imzalı onay belgesi başvuru sayfanıza eklendi; oradan indirebilirsiniz.",
+        link: LINKS.STUDENT,
+      }];
       break;
     case "SGK_REMINDER":
       list = [{

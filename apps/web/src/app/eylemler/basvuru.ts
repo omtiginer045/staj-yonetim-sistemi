@@ -14,7 +14,8 @@ import {
   objectionProblem,
   prefillFromSample,
   requiredDocuments,
-  resubmissionProblem,
+  resubmitRoute,
+  reuploadableDocuments,
   type InternshipKind,
 } from "@/lib/basvuru";
 import { loadInfoSettings } from "@/lib/bilgi-merkezi-veri";
@@ -25,7 +26,9 @@ import { applicationSchema, fieldErrors } from "@/lib/dogrulama";
 import { countWorkdays } from "@/lib/is-gunu";
 import { audit } from "@/lib/kayit-defteri";
 import { KVKK_TEXT_VERSION } from "@/lib/kvkk";
+import { applyDailySteps } from "@/lib/gunluk";
 import { changeStatus } from "@/lib/staj-durumu";
+import { SGK_MARK_STATUSES } from "@/lib/takip";
 import { loadCalendar } from "@/lib/takvim";
 import { todayIsoInTurkey } from "@/lib/tarih";
 import { requireActionUser, type CurrentUser } from "@/lib/yetki";
@@ -128,11 +131,19 @@ async function replaceUnchecked(internshipId: string, kind: DocumentKind) {
   await deleteFiles(old.map((d) => d.storageKey));
 }
 
-/** GR-17: gönderilmiş (düzeltmeye dönmüş) başvuruda yalnızca ana form yeniden yüklenir. */
-function uploadProblem(internship: { status: InternshipStatus; submittedAt: Date | null; kind: InternshipKind; paid: boolean }, kind: DocumentKind) {
+/** GR-17: düzeltmede yalnızca hatalı evrak yeniden yüklenir: yapay zekâ reddinde ana form, komisyon reddinde
+ * komisyonun seçtikleri (rapor 11, karar 2). */
+function uploadProblem(
+  internship: { status: InternshipStatus; submittedAt: Date | null; rejectedAt: Date | null; fixDocuments: string[]; kind: InternshipKind; paid: boolean },
+  kind: DocumentKind,
+) {
   if (internship.status !== "DRAFT") return "Evrak yalnızca taslak başvuruya yüklenebilir.";
   if (!(requiredDocuments(internship.kind, internship.paid) as string[]).includes(kind)) return "Bu evrak bu staj türü için istenmiyor.";
-  if (internship.submittedAt && kind !== mainFormKind(internship.kind)) return "Düzeltmede yalnızca hatalı bulunan staj kabul formu yeniden yüklenebilir.";
+  if (!(reuploadableDocuments(internship) as string[]).includes(kind)) {
+    return internship.rejectedAt
+      ? "Düzeltmede yalnızca komisyonun istediği evraklar yeniden yüklenebilir."
+      : "Düzeltmede yalnızca hatalı bulunan staj kabul formu yeniden yüklenebilir.";
+  }
   return null;
 }
 
@@ -242,13 +253,35 @@ export async function basvuruGonder(_: ActionState, formData: FormData): Promise
     if (closed) return { message: closed };
   }
   const main = latest.get(mainFormKind(kind))!;
-  const checked = (await prisma.checkResult.count({ where: { documentId: main.id } })) > 0;
-  const resubmit = resubmissionProblem(internship.submittedAt, { checked });
-  if (resubmit) return { message: resubmit };
+  const checkedIds = new Set(
+    (await prisma.checkResult.findMany({ where: { documentId: { in: [...latest.values()].map((d) => d.id) } }, select: { documentId: true } })).map((r) => r.documentId),
+  );
+  const decision = resubmitRoute(
+    internship,
+    [...latest.values()].map((d) => ({ kind: d.kind, createdAt: d.createdAt, checked: checkedIds.has(d.id) })),
+  );
+  if ("problem" in decision) return { message: decision.problem };
+
+  // Komisyon reddinden sonra ana form yeniden yüklenmediyse başvuru doğrudan komisyona döner (rapor 11, karar 2).
+  if (decision.route === "COMMISSION_REVIEW") {
+    const back = await prisma.$transaction(async (tx) => {
+      const ok = await changeStatus(tx, internship.id, ["DRAFT"], "COMMISSION_REVIEW", user.id, "Komisyonun istediği evraklar yeniden yüklendi.");
+      if (ok) await tx.internship.update({ where: { id: internship.id }, data: { rejectedAt: null, fixDocuments: [] } });
+      return ok;
+    });
+    if (!back) return { message: "Başvuru zaten gönderilmiş." };
+    await audit(user.id, "basvuru.yeniden_gonderildi", { type: "internship", id: internship.id });
+    refresh();
+    return { ok: true, message: "Düzeltilen başvurunuz komisyona iletildi." };
+  }
+
   const moved = await prisma.$transaction(async (tx) => {
     const ok = await changeStatus(tx, internship.id, ["DRAFT"], "AI_CHECK", user.id, "Başvuru denetime gönderildi.");
     if (ok) {
-      await tx.internship.update({ where: { id: internship.id }, data: { submittedAt: internship.submittedAt ?? new Date(), hasObjection: false } });
+      await tx.internship.update({
+        where: { id: internship.id },
+        data: { submittedAt: internship.submittedAt ?? new Date(), hasObjection: false, rejectedAt: null, fixDocuments: [] },
+      });
       // Denetim başlamış sayılır: "yeniden denet" düğmesi hemen görünmesin, ikinci istek gitmesin.
       await tx.document.update({ where: { id: main.id }, data: { checkStartedAt: new Date(), checkError: null } });
     }
@@ -289,6 +322,7 @@ export async function itirazlaGonder(_: ActionState, formData: FormData): Promis
   const user = await requireActionUser(["STUDENT"]);
   const internship = await ownInternship(user, formData.get("internshipId"));
   if (!internship || internship.status !== "NEEDS_FIX") return { message: "Başvuru düzeltme beklemiyor." };
+  if (internship.rejectedAt) return { message: "Komisyonun düzeltme isteğine itiraz edilmez; istenen evrakları yeniden yükleyin." };
   const main = (await latestDocuments(internship.id)).get(mainFormKind(internship.kind as InternshipKind));
   const result = main
     ? await prisma.checkResult.findFirst({ where: { documentId: main.id }, orderBy: { createdAt: "desc" }, include: { items: true } })
@@ -335,4 +369,27 @@ export async function demoBasvurusunuSifirla(): Promise<ActionState> {
   await audit(user.id, "demo.basvuru_sifirlandi", { type: "user", id: user.id }, { internships: ids.length });
   refresh();
   return { ok: true, message: "Demo başvurusu silindi; baştan başlayabilirsiniz." };
+}
+
+/** GR-31: öğrenci SGK işe girişini kontrol ettiğini ve OBS'ye girdiğini işaretler. Staj başlangıcı geldiyse ve SGK
+ * işaretlendiyse başvuru hemen "Stajda"ya geçer (günlük cronu beklemez). */
+export async function sgkObsIsaretle(_: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireActionUser(["STUDENT"]);
+  const internship = await ownInternship(user, formData.get("internshipId"));
+  if (!internship || !SGK_MARK_STATUSES.includes(internship.status)) return { message: "Bu aşamada SGK ve OBS işaretlenmez." };
+  const sgk = formData.get("sgk") === "on";
+  const obs = formData.get("obs") === "on";
+  const now = new Date();
+  const updated = await prisma.internship.update({
+    where: { id: internship.id },
+    data: {
+      sgkConfirmedAt: sgk ? (internship.sgkConfirmedAt ?? now) : null,
+      obsConfirmedAt: obs ? (internship.obsConfirmedAt ?? now) : null,
+    },
+    select: { id: true, status: true, abroad: true, startDate: true, sgkConfirmedAt: true },
+  });
+  await audit(user.id, "basvuru.sgk_obs", { type: "internship", id: internship.id }, { sgk, obs });
+  const moved = await applyDailySteps(updated, todayIsoInTurkey(), user.id);
+  refresh();
+  return { ok: true, message: moved ? "İşaretleriniz kaydedildi; stajınız başladı olarak işaretlendi." : "İşaretleriniz kaydedildi." };
 }

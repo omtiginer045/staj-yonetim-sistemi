@@ -13,7 +13,7 @@ function ctx(from: StatusChangeContext["from"], to: StatusChangeContext["to"], e
     student: { ...person("ogrenci", "STUDENT"), studentNumber: "202213709001" },
     advisor: person("danisman", "ADVISOR"),
     commission: [person("komisyon1", "COMMISSION"), person("komisyon2", "COMMISSION")],
-    check: null, objections: [], ...extra,
+    check: null, objections: [], fixDocuments: [], ...extra,
   };
 }
 
@@ -92,7 +92,7 @@ describe("alıcılar", () => {
     const list = buildNotifications(ctx("AI_CHECK", "COMMISSION_REVIEW"));
     expect(list.map((n) => n.recipient.id)).toEqual(["ogrenci", "komisyon1", "komisyon2"]);
     expect(list[1].title).toBe("Yeni başvuru: ogrenci (202213709001)");
-    expect(list[1].link).toBe("/komisyon");
+    expect(list[1].link).toBe("/komisyon/basvurular/i1");
   });
   it("itirazlı başvuru komisyona itiraz gerekçeleriyle düşer", () => {
     const list = buildNotifications(ctx("NEEDS_FIX", "COMMISSION_REVIEW", {
@@ -122,5 +122,25 @@ describe("alıcılar", () => {
     expect(buildNotifications({ type: "CHAT_UNANSWERED", question: "Defter elle mi yazılır?", commission: [person("k", "COMMISSION")] })[0].title)
       .toBe("Chatbot bir soruyu cevaplayamadı");
     expect(buildNotifications({ type: "CHAT_ANSWERED", question: "Defter?", student: s })[0].title).toBe("Sorunuz cevaplandı");
+  });
+});
+
+describe("komisyon olayları (11. adım)", () => {
+  it("komisyon reddi yeniden yüklenecek evrakları söyler", () => {
+    const m = studentMessage(ctx("COMMISSION_REVIEW", "NEEDS_FIX", { note: "EK-2'de imza yok.", fixDocuments: ["EK-2 İşsizlik Fonu Katkısı Bilgi Formu"] }));
+    expect(m.body).toContain("Gerekçe: EK-2'de imza yok.");
+    expect(m.body).toContain("Yeniden yüklemeniz gereken evraklar: EK-2 İşsizlik Fonu Katkısı Bilgi Formu.");
+  });
+  it("düzeltilen başvuru doğrudan komisyona döner: öğrenci ve komisyon bildirim alır", () => {
+    const list = buildNotifications(ctx("DRAFT", "COMMISSION_REVIEW"));
+    expect(list.map((n) => n.title)).toEqual(["Düzeltilen başvurunuz komisyona iletildi", "Düzeltilen başvuru: ogrenci (202213709001)", "Düzeltilen başvuru: ogrenci (202213709001)"]);
+  });
+  it("SGK kontrolü başlangıç tarihini söyler", () => {
+    expect(studentMessage(ctx("SENT_TO_OFFICE", "SGK_CHECK")).body).toContain("20.07.2026 tarihinde başlıyor");
+  });
+  it("onay ve onay belgesi öğrenciye gider", () => {
+    const base = { internship: ctx("DRAFT", "AI_CHECK").internship, student: person("ogrenci", "STUDENT") };
+    expect(buildNotifications({ type: "COMMISSION_APPROVED", ...base })[0].title).toBe("Başvurunuz komisyon tarafından onaylandı");
+    expect(buildNotifications({ type: "APPROVAL_LETTER", ...base })[0]).toMatchObject({ title: "Onay belgeniz hazır", link: "/ogrenci/basvuru" });
   });
 });

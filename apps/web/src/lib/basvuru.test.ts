@@ -12,6 +12,7 @@ import {
   resubmissionProblem,
   statusAfterCheck,
 } from "./basvuru";
+import { resubmitRoute, reuploadableDocuments } from "./basvuru";
 
 describe("requiredDocuments (GR-13)", () => {
   it("yaz stajı EK-1, dönem içi EK-1A; ücretli stajda EK-2 ve EK-3 de", () => {
@@ -138,5 +139,36 @@ describe("gözden geçirme bulguları", () => {
     expect(hasActiveApplication(["TRANSFERRED", "GRADE_PENDING"])).toBe(false);
     expect(hasActiveApplication(["APPROVED", "COMMISSION_REVIEW"])).toBe(true);
     expect(hasActiveApplication(["DRAFT"])).toBe(true);
+  });
+});
+
+describe("düzeltme sonrası yeniden gönderim (GR-17, rapor 11)", () => {
+  const t0 = new Date("2027-06-10T10:00:00Z");
+  const before = new Date("2027-06-09T10:00:00Z");
+  const after = new Date("2027-06-11T10:00:00Z");
+  const base = { submittedAt: before, rejectedAt: null as Date | null, fixDocuments: [] as string[], kind: "SUMMER" as const, paid: true };
+
+  it("yeniden yüklenebilecek evraklar", () => {
+    expect(reuploadableDocuments({ ...base, submittedAt: null })).toEqual(["EK1", "EK2", "EK3"]);
+    expect(reuploadableDocuments(base)).toEqual(["EK1"]);
+    expect(reuploadableDocuments({ ...base, rejectedAt: t0, fixDocuments: ["EK2", "EK3"] })).toEqual(["EK2", "EK3"]);
+  });
+  it("yapay zekâ reddi: yeni ana form → denetim; aynı belge → engel", () => {
+    expect(resubmitRoute(base, [{ kind: "EK1", createdAt: after, checked: false }])).toEqual({ route: "AI_CHECK" });
+    expect(resubmitRoute(base, [{ kind: "EK1", createdAt: before, checked: true }])).toHaveProperty("problem");
+  });
+  it("komisyon reddi: ana form dışındaki evrak yüklendiyse doğrudan komisyona", () => {
+    const rejected = { ...base, rejectedAt: t0, fixDocuments: ["EK2"] };
+    expect(resubmitRoute(rejected, [{ kind: "EK1", createdAt: before, checked: true }, { kind: "EK2", createdAt: after, checked: false }]))
+      .toEqual({ route: "COMMISSION_REVIEW" });
+  });
+  it("komisyon reddi: istenen evrak retten sonra yüklenmediyse engel", () => {
+    const rejected = { ...base, rejectedAt: t0, fixDocuments: ["EK2"] };
+    const r = resubmitRoute(rejected, [{ kind: "EK1", createdAt: before, checked: true }, { kind: "EK2", createdAt: before, checked: false }]);
+    expect(r).toEqual({ problem: "Komisyonun istediği evrakları yeniden yükleyin: EK-2 İşsizlik Fonu Katkısı Bilgi Formu." });
+  });
+  it("komisyon reddi ana formu da istediyse denetim tekrar çalışır", () => {
+    const rejected = { ...base, rejectedAt: t0, fixDocuments: ["EK1"] };
+    expect(resubmitRoute(rejected, [{ kind: "EK1", createdAt: after, checked: false }])).toEqual({ route: "AI_CHECK" });
   });
 });

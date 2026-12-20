@@ -15,6 +15,7 @@
     "db:seed": "prisma db seed",
     "demo:reset": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings=ExperimentalWarning prisma/demo-sifirla.ts",
     "telegram:webhook": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings=ExperimentalWarning --dns-result-order=ipv4first scripts/telegram-webhook.ts",
+    "cron:gunluk": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings=ExperimentalWarning scripts/cron-gunluk.ts",
     "telegram:dinle": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings=ExperimentalWarning --dns-result-order=ipv4first scripts/telegram-dinle.ts"
   },
   "dependencies": {
