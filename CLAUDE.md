@@ -48,8 +48,10 @@ Denetim kurallarında yazmayan bir şeyi kural gibi uygulama. Emin değilsen sor
 ```
 apps/web/                     Next.js uygulaması (TypeScript)
   prisma/                     şema, migration'lar, seed.ts, ayarlar.ts, bilgi-merkezi-verisi.ts, demo-verisi.ts, demo-ornekleri.ts
-  src/lib/                    db, yetki (veri erişim katmanı), doğrulama, token, e-posta, denetim kaydı, depolama, denetim istemcisi, başvuru kararları
-  src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci)
+  src/lib/                    db, yetki (veri erişim katmanı), doğrulama, token, e-posta, denetim kaydı, depolama, denetim istemcisi, başvuru kararları, telegram
+  src/lib/bildirim/           olay (giden kutusu), bildirim servisi, şablonlar (saf), kanallar (site içi, e-posta, Telegram)
+  src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci, başvuru, bildirim)
+  scripts/                    Telegram webhook kurulumu ve yerel dinleyici (npm run telegram:webhook / telegram:dinle)
 docker-compose.yml            yerel PostgreSQL + Mailpit
 services/denetim/             FastAPI denetim servisi (Python); POST /denetim: denetim/api.py
   denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
@@ -251,6 +253,11 @@ Kanallar: **site içi** (her zaman açık), **e-posta**, **Telegram**. WhatsApp 
 - Öğrenci profilinden e-posta ve Telegram'ı açıp kapatabilir.
 - Danışman ve komisyon da bildirim alır (site içi + e-posta): danışmana "yeni staj aktarıldı", komisyona "yeni başvuru / itirazlı başvuru / chatbot cevaplayamadı".
 - Öğrenci bildirim olayları: başvuru alındı, denetim sonucu (yanlış maddeler ve gerekçeleriyle), komisyon onayı/reddi, staj bürosuna gönderildi, SGK hatırlatması (stajdan 3 gün önce), defter bekleniyor, sayfa reddi, staj onaylandı, danışmana aktarıldı, chatbot sorusu cevaplandı.
+- **Uygulama (10. adım, rapor 10):** `changeStatus` aynı transaction'da `notification_events`'e (giden kutusu) bir olay yazar (`src/lib/bildirim/olay.ts`); `processEvents()` (`servis.ts`) olayı `after()` ile yanıttan sonra işler. Yarıda kalan olay giriş yapmış birinin bir sonraki sayfa açılışında toplanır. Durum dışı olaylar (`SGK_REMINDER`, `CHAT_ANSWERED`, `CHAT_UNANSWERED`) aynı yoldan üretilir: `emitEvent(tx, …)`. Yeni bir olay ya da geçiş için metin `sablonlar.ts`'e yazılır (saf fonksiyon, birim testli); yazılmazsa genel metin gider.
+- `changeStatus` ile yapılan **her** geçiş öğrenciye site içi bildirim ve e-posta üretir (GR-70). Komisyon "yeni / itirazlı başvuru"yu, danışman aktarımı alır. Bildirim metni saklanır; gönderimler `notification_deliveries`'te (gönderildi / gönderilemedi / atlandı ve nedeni).
+- Demo biriminde e-posta gönderilmez; gönderim "atlandı" kaydedilir ve `/bildirimler`'de e-postanın metni önizlenir. Demoda Telegram açıktır (ortak hesap: "başvurumu sıfırla" bağlantıyı kaldırır).
+- Telegram: yayın botu webhook'la (`/api/telegram`, `TELEGRAM_WEBHOOK_SECRET`), geliştirme botu yerelde `npm run telegram:dinle` ile. Geliştirme makinesinin ağında Telegram'a IPv6 ile ulaşılamıyor: Telegram'a istek atan yerel süreçler `--dns-result-order=ipv4first` ile çalışır (betiklerde var; web sunucusu için `.claude/launch.json`'daki `web-ipv4`). PR önizlemeleri Vercel girişi istediği için Telegram'a açık değildir. Yalnızca öğrenci bağlar; bot engellenirse bağlantı kaldırılır.
+- `olay.ts` `next/server`'ı içe aktarır: `changeStatus` düz Node betiklerinden (seed) çağrılamaz.
 
 ## KVKK ve güvenlik
 
@@ -296,7 +303,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 7. ✅ Veritabanı şeması, roller, giriş, demo hesapları
 8. ✅ Staj Bilgi Merkezi
 9. ✅ Başvuru ve denetim entegrasyonu
-10. Bildirimler: site içi + e-posta, ardından Telegram
+10. ✅ Bildirimler: site içi + e-posta, ardından Telegram (yayın botunun webhook'u yayından sonra kurulur)
 11. Komisyon paneli ve toplu e-posta
 12. Defter, sicil fişi, danışmana aktarım
 13. Chatbot

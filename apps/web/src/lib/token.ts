@@ -1,8 +1,8 @@
-// Tek kullanımlık bağlantı token'ları (e-posta doğrulama, şifre belirleme).
+// Tek kullanımlık bağlantı token'ları (e-posta doğrulama, şifre belirleme, Telegram bağlama).
 // Token'ın kendisi yalnızca e-postadaki bağlantıda bulunur; veritabanında SHA-256 özeti tutulur.
 import { createHash, randomBytes } from "node:crypto";
 
-export const TOKEN_LIFETIME_HOURS = { EMAIL_VERIFY: 24, SET_PASSWORD: 48 } as const;
+export const TOKEN_LIFETIME_HOURS = { EMAIL_VERIFY: 24, SET_PASSWORD: 48, TELEGRAM_LINK: 0.25 } as const; // Telegram: 15 dakika
 export type TokenPurposeName = keyof typeof TOKEN_LIFETIME_HOURS;
 
 export function newToken(): string {
