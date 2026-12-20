@@ -8,6 +8,8 @@ import { seedDemoSamples } from "./demo-ornekleri.ts";
 import { deleteFiles } from "../src/lib/depolama.ts";
 import { formatDay, LINKS } from "../src/lib/bildirim/sablonlar.ts";
 import { clearDemoApplications, seedDemoApplications } from "./demo-basvurulari.ts";
+import { seedDemoChat } from "./demo-sohbet.ts";
+import { seedKnowledge } from "./kaynak-verisi.ts";
 
 export const DEMO_UNIT = { shortName: "DEMO", name: "Demo (sahte veri)" };
 
@@ -22,7 +24,10 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
   await seedSettings(prisma, unit.id, { reset: true });
   // Demo staj bürosu adresi: uydurma. Gerçek büro adresi hiçbir zaman seed'e yazılmaz (rapor 11, karar 5).
   await prisma.setting.update({ where: { unitId_key: { unitId: unit.id, key: "staj_burosu.eposta" } }, data: { value: "staj-burosu@example.com" } });
+  // Chatbot: demo biriminin günlük toplamı daha düşük (ortak hesaplar ücretsiz katmanı bitirmesin; 13. adım).
+  await prisma.setting.update({ where: { unitId_key: { unitId: unit.id, key: "sohbet.birim_gunluk" } }, data: { value: 200 } });
   await seedInfoCenter(prisma, unit.id);
+  await seedKnowledge(prisma, unit.id);
   await seedDemoSamples(prisma, unit.id);
   await seedDemoLogbooks(prisma, unit.id); // 12. adım: sahte defterler
   const verified = new Date();
@@ -77,6 +82,7 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
     await prisma.advisorChange.create({ data: { studentId: user.id, newAdvisorId: advisor.id, changedById: user.id } });
   }
   await seedDemoApplications(prisma, unit.id); // komisyon paneli (11. adım)
+  await seedDemoChat(prisma, unit.id, { studentId: student.id, commissionId: commission.id }); // chatbot (13. adım)
 }
 
 /** Demo biriminin bütün verisini siler (kullanıcılar, onlara bağlı kayıtlar, belgeler ve dosyaları, Bilgi Merkezi içeriği, demo örnekleri). Ayarlar seedDemo'da sıfırlanır. */
@@ -100,6 +106,7 @@ export async function clearDemo(prisma: PrismaClient): Promise<void> {
     prisma.infoDocument.deleteMany({ where: { unitId: unit.id } }),
     prisma.announcement.deleteMany({ where: { unitId: unit.id } }),
     prisma.demoSample.deleteMany({ where: { unitId: unit.id } }),
+    prisma.knowledgeChunk.deleteMany({ where: { unitId: unit.id } }), // chatbot soruları kullanıcılarla birlikte silinir
   ]);
   await deleteFiles([...documents, ...samples].map((d) => d.storageKey), prisma);
 }

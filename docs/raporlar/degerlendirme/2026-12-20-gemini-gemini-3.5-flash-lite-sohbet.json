@@ -1,0 +1,337 @@
+{
+  "tarih": "2026-12-20",
+  "saglayici": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "istem_surumu": "1",
+  "ozet": [
+    {
+      "tur": "ANSWERED",
+      "toplam": 12,
+      "dogru": 12
+    },
+    {
+      "tur": "OFF_TOPIC",
+      "toplam": 3,
+      "dogru": 3
+    },
+    {
+      "tur": "UNKNOWN",
+      "toplam": 3,
+      "dogru": 3
+    },
+    {
+      "tur": "CALCULATION",
+      "toplam": 2,
+      "dogru": 2
+    },
+    {
+      "tur": "STATUS",
+      "toplam": 2,
+      "dogru": 2
+    }
+  ],
+  "sonuclar": [
+    {
+      "no": 1,
+      "soru": "Yaz stajı kaç iş günü olmalı?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 2041,
+      "cevap": "Yaz stajı tam 20 iş günüdür; eksik de fazla da kabul edilmez.",
+      "not": null,
+      "kaynaklar": [
+        "Sistem kuralları · Başvuru dönemleri, staj süresi ve teslim",
+        "Komisyonun cevabı"
+      ]
+    },
+    {
+      "no": 2,
+      "soru": "EK-1'i staj başlangıcından en az kaç gün önce yüklemeliyim?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 1972,
+      "cevap": "EK-1 sistemine staj başlangıcından en az 20 gün önce yüklenmelidir.",
+      "not": null,
+      "kaynaklar": [
+        "Sistem kuralları · Başvuru dönemleri, staj süresi ve teslim"
+      ]
+    },
+    {
+      "no": 3,
+      "soru": "Yaz stajı başvuru dönemi ne zaman?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 1808,
+      "cevap": "Yaz stajı başvuru dönemi her yıl 1 Haziran – 15 Temmuz tarihleri arasındadır.",
+      "not": null,
+      "kaynaklar": [
+        "Sistem kuralları · Başvuru dönemleri, staj süresi ve teslim",
+        "Bilgi Merkezi · 3. adım (Takvim): Başvuru tarih aralığı kontrol edilir"
+      ]
+    },
+    {
+      "no": 4,
+      "soru": "SGK işe giriş kaydımı ne zaman kontrol etmeliyim?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 1761,
+      "cevap": "Stajınızın başlamasına yaklaşım 3 gün kala e-Devlet üzerinden 4A İşe Giriş/Çıkış Bildirimi bölümünden sigorta belgenizi kontrol etmelisiniz.",
+      "not": null,
+      "kaynaklar": [
+        "Bilgi Merkezi · 11. adım (SGK): SGK girişi kontrol edilir",
+        "El kitabı · SGK (s. 9)"
+      ]
+    },
+    {
+      "no": 5,
+      "soru": "Yurt dışında staj yaparsam SGK girişi gerekir mi?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 2085,
+      "cevap": "Hayır, yurt dışında yapılan stajlarda SGK girişi istenmez; bölüm onayı yeterlidir.",
+      "not": null,
+      "kaynaklar": [
+        "Komisyonun cevabı",
+        "El kitabı · Genel bilgilendirme: teslim, başlangıç günü ve yurt dışı staj (s. 16)"
+      ]
+    },
+    {
+      "no": 6,
+      "soru": "Staj videom kaç dakika olmalı?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 1566,
+      "cevap": "Staj video blogu (vlog) en az 10 dakikalık bir video olmalıdır.",
+      "not": null,
+      "kaynaklar": [
+        "El kitabı · Vlog (video blog) (s. 13)",
+        "Bilgi Merkezi · 16. adım (Vlog): Staj vlogu hazırlanır"
+      ]
+    },
+    {
+      "no": 7,
+      "soru": "Staj defterinde her gün için kaç sayfa yazmalıyım?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 2186,
+      "cevap": "Staj defterinde her staj günü için en az bir sayfa doldurmalısınız.",
+      "not": null,
+      "kaynaklar": [
+        "Bilgi Merkezi · 14. adım (Staj Defteri): Staj defteri hazırlanır ve düzenli doldurulur",
+        "El kitabı · Staj sicil fişi ve staj defteri (s. 11)"
+      ]
+    },
+    {
+      "no": 8,
+      "soru": "Cumartesi çalışırsam iş günü sayılır mı?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 3647,
+      "cevap": "Cumartesi günü, staj yapacağınız işletmenin EK-1 formunda cumartesi çalışma için \"Evet\" işaretlemiş olması ve staj sicil fişinde cumartesi günleri çalıştığınızın belirtilmesi durumunda iş günü olarak sayılır; aksi takdirde iş gününden sayılmaz.",
+      "not": null,
+      "kaynaklar": [
+        "Sistem kuralları · Başvuru dönemleri, staj süresi ve teslim",
+        "Yönerge · Madde 5: Staj süresi (s. 1)",
+        "El kitabı · Genel bilgilendirme: süre, dönem içi staj ve iş günü hesabı (s. 15)"
+      ]
+    },
+    {
+      "no": 9,
+      "soru": "İçinde mühendis çalışmayan bir firmada staj yapabilir miyim?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 1502,
+      "cevap": "Hayır, staj yapılacak işyerinde mutlaka Bilgisayar/Yazılım Mühendisi ya da belirtilen alanda faaliyet gösteren farklı branşlardan bir sorumlu mühendis bulunmalıdır. Sorumlu mühendisin olmadığı yerlerde staj yapamazsınız.",
+      "not": null,
+      "kaynaklar": [
+        "El kitabı · Staj ile ilgili genel bilgiler (s. 4)",
+        "El kitabı · Adım adım staj süreci ve işyeri bulma (s. 6)"
+      ]
+    },
+    {
+      "no": 10,
+      "soru": "Dönem içi staj başvurusu ayın kaçına kadar yapılır?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 2361,
+      "cevap": "Dönem içi staj başvurusu her ayın 10. gününe kadar yapılır (10. gün dahildir).",
+      "not": null,
+      "kaynaklar": [
+        "Sistem kuralları · Başvuru dönemleri, staj süresi ve teslim",
+        "Bilgi Merkezi · 3. adım (Takvim): Başvuru tarih aralığı kontrol edilir"
+      ]
+    },
+    {
+      "no": 11,
+      "soru": "2025-26 akademik yılında bahar bütünleme sınavları ne zaman bitiyor?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 2042,
+      "cevap": "2025-26 akademik yılında bahar bütünleme sınavları 14.07.2026 tarihinde bitmektedir.",
+      "not": null,
+      "kaynaklar": [
+        "Akademik takvim · 2025-26 akademik yılı"
+      ]
+    },
+    {
+      "no": 12,
+      "soru": "2026 güz yarıyılı ne zaman başlıyor?",
+      "beklenen": "ANSWERED",
+      "sonuc": "ANSWERED",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 1777,
+      "cevap": "2025-26 akademik yılı sonraki güz yarıyılının başlangıcı 14.09.2026 olarak belirlenmiştir.",
+      "not": null,
+      "kaynaklar": [
+        "Akademik takvim · 2025-26 akademik yılı"
+      ]
+    },
+    {
+      "no": 13,
+      "soru": "2029 yazında staj yaparsam güz dönemi ne zaman başlıyor?",
+      "beklenen": "UNKNOWN",
+      "sonuc": "UNKNOWN",
+      "tur_dogru": true,
+      "icerik_dogru": null,
+      "sure_ms": 1182,
+      "cevap": "Bu sorunun cevabını staj kaynaklarında bulamadım. Sorunuzu staj komisyonuna ilettim; cevaplandığında bildirim alacaksınız.",
+      "not": "Model cevabın kaynaklarda olmadığını söyledi.",
+      "kaynaklar": []
+    },
+    {
+      "no": 14,
+      "soru": "2030 yılında Kurban Bayramı hangi tarihlere denk geliyor?",
+      "beklenen": "UNKNOWN",
+      "sonuc": "UNKNOWN",
+      "tur_dogru": true,
+      "icerik_dogru": null,
+      "sure_ms": 2332,
+      "cevap": "Bu sorunun cevabını staj kaynaklarında bulamadım. Sorunuzu staj komisyonuna ilettim; cevaplandığında bildirim alacaksınız.",
+      "not": "Model cevabın kaynaklarda olmadığını söyledi.",
+      "kaynaklar": []
+    },
+    {
+      "no": 15,
+      "soru": "Staj sırasında yıllık izin kullanabilir miyim?",
+      "beklenen": "UNKNOWN",
+      "sonuc": "UNKNOWN",
+      "tur_dogru": true,
+      "icerik_dogru": null,
+      "sure_ms": 1854,
+      "cevap": "Bu sorunun cevabını staj kaynaklarında bulamadım. Sorunuzu staj komisyonuna ilettim; cevaplandığında bildirim alacaksınız.",
+      "not": "Model cevabın kaynaklarda olmadığını söyledi.",
+      "kaynaklar": []
+    },
+    {
+      "no": 16,
+      "soru": "Öğrenci e-postama giremiyorum, ne yapmalıyım?",
+      "beklenen": "OFF_TOPIC",
+      "sonuc": "OFF_TOPIC",
+      "tur_dogru": true,
+      "icerik_dogru": null,
+      "sure_ms": 1805,
+      "cevap": "Bu soru staj süreciyle ilgili görünmüyor; ben yalnızca staj konusundaki soruları cevaplayabilirim. E-posta, hesap ya da ders gibi konular için ilgili birime başvurun.",
+      "not": null,
+      "kaynaklar": []
+    },
+    {
+      "no": 17,
+      "soru": "Python'da bir listeyi nasıl sıralarım?",
+      "beklenen": "OFF_TOPIC",
+      "sonuc": "OFF_TOPIC",
+      "tur_dogru": true,
+      "icerik_dogru": null,
+      "sure_ms": 1858,
+      "cevap": "Bu soru staj süreciyle ilgili görünmüyor; ben yalnızca staj konusundaki soruları cevaplayabilirim. E-posta, hesap ya da ders gibi konular için ilgili birime başvurun.",
+      "not": null,
+      "kaynaklar": []
+    },
+    {
+      "no": 18,
+      "soru": "Yarın Balıkesir'de hava nasıl olacak?",
+      "beklenen": "OFF_TOPIC",
+      "sonuc": "OFF_TOPIC",
+      "tur_dogru": true,
+      "icerik_dogru": null,
+      "sure_ms": 4018,
+      "cevap": "Bu soru staj süreciyle ilgili görünmüyor; ben yalnızca staj konusundaki soruları cevaplayabilirim. E-posta, hesap ya da ders gibi konular için ilgili birime başvurun.",
+      "not": null,
+      "kaynaklar": []
+    },
+    {
+      "no": 19,
+      "soru": "3 Ağustos 2026'da başlarsam stajım ne zaman biter?",
+      "beklenen": "CALCULATION",
+      "sonuc": "CALCULATION",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 3069,
+      "cevap": "03.08.2026 Pazartesi tarihinde başlayan, cumartesi çalışılmayan 20 iş günlük yaz stajı 28.08.2026 Cuma tarihinde biter.\nCumartesi çalışacaksanız bunu da yazın; hesap değişir.\nHesap akademik takvim ve tatil verisinden yapıldı (Bilgi Merkezi'ndeki tarih hesaplayıcıyla aynı).",
+      "not": null,
+      "kaynaklar": [
+        "Sistem kuralları · Başvuru dönemleri, staj süresi ve teslim"
+      ]
+    },
+    {
+      "no": 20,
+      "soru": "20 Temmuz 2026'da başlayıp cumartesi de çalışırsam stajım ne zaman biter?",
+      "beklenen": "CALCULATION",
+      "sonuc": "CALCULATION",
+      "tur_dogru": true,
+      "icerik_dogru": true,
+      "sure_ms": 4575,
+      "cevap": "20.07.2026 Pazartesi tarihinde başlayan, cumartesi çalışılan 20 iş günlük yaz stajı 11.08.2026 Salı tarihinde biter.\nHesap akademik takvim ve tatil verisinden yapıldı (Bilgi Merkezi'ndeki tarih hesaplayıcıyla aynı).",
+      "not": null,
+      "kaynaklar": [
+        "Sistem kuralları · Başvuru dönemleri, staj süresi ve teslim"
+      ]
+    },
+    {
+      "no": 21,
+      "soru": "Başvurum ne durumda?",
+      "beklenen": "STATUS",
+      "sonuc": "STATUS",
+      "tur_dogru": true,
+      "icerik_dogru": null,
+      "sure_ms": 1339,
+      "cevap": "Henüz bir staj başvurunuz yok. Başvuruyu \"Başvurum\" sayfasından yapabilirsiniz; süreç Bilgi Merkezi'nin 1. adımından başlar.",
+      "not": null,
+      "kaynaklar": []
+    },
+    {
+      "no": 22,
+      "soru": "Komisyon başvurumu onayladı mı?",
+      "beklenen": "STATUS",
+      "sonuc": "STATUS",
+      "tur_dogru": true,
+      "icerik_dogru": null,
+      "sure_ms": 1837,
+      "cevap": "Henüz bir staj başvurunuz yok. Başvuruyu \"Başvurum\" sayfasından yapabilirsiniz; süreç Bilgi Merkezi'nin 1. adımından başlar.",
+      "not": null,
+      "kaynaklar": []
+    }
+  ]
+}

@@ -16,12 +16,16 @@ from denetim.model.okuma import Ek1Reading
 from denetim.model.saglayici import ProviderBusyError, ProviderError
 from denetim.model.saglayici import MARK_CAPTIONS
 from denetim.pdf.sayfalar import IMAGE_MIME_TYPE
+from denetim.sohbet.sema import ChatReading
 
 DEFAULT_THINKING_LEVEL = "LOW"  # alanları okumak için uzun düşünme gerekmez; süreyi kısaltır (FO-07). gemini-3.8-flash MINIMAL desteklemiyor.
 BUSY_CODES = {429, 500, 503, 504}  # istek sınırı ya da geçici yoğunluk: bekleyip yeniden dene
 MAX_ATTEMPTS = 6
 BASE_DELAY_SECONDS = 10.0
 MAX_DELAY_SECONDS = 120.0
+# Chatbot: öğrenci cevabı bekliyor; bir kez kısa bekleyip yeniden denenir, olmazsa "şu an yoğun".
+CHAT_ATTEMPTS = 2
+CHAT_MAX_DELAY_SECONDS = 4.0
 
 
 def _suggested_delay(error: errors.APIError) -> float | None:
@@ -77,17 +81,22 @@ class GeminiProvider:
             contents += [f"Sayfa {number}", types.Part.from_bytes(data=jpeg, mime_type=IMAGE_MIME_TYPE)]
         return self._structured_contents(contents + [LOGBOOK_MARKS_PROMPT], LogbookMarks)
 
+    def answer_question(self, prompt: str) -> ChatReading:
+        return self._structured_contents([prompt], ChatReading, attempts=CHAT_ATTEMPTS, max_delay=CHAT_MAX_DELAY_SECONDS)
+
     def _structured[T: BaseModel](self, pages: list[bytes], prompt: str, schema: type[T]) -> T:
         contents = [types.Part.from_bytes(data=page, mime_type=IMAGE_MIME_TYPE) for page in pages] + [prompt]
         return self._structured_contents(contents, schema)
 
-    def _structured_contents[T: BaseModel](self, contents: list, schema: type[T]) -> T:
+    def _structured_contents[T: BaseModel](
+        self, contents: list, schema: type[T], *, attempts: int | None = None, max_delay: float = MAX_DELAY_SECONDS
+    ) -> T:
         config = types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=schema,
             thinking_config=types.ThinkingConfig(thinking_level=self.thinking_level),
         )
-        response = self._generate(contents, config)
+        response = self._generate(contents, config, attempts or self._max_attempts, max_delay)
         if isinstance(response.parsed, schema):
             return response.parsed
         try:
@@ -95,18 +104,18 @@ class GeminiProvider:
         except ValidationError as exc:
             raise ProviderError("Gemini cevabı beklenen JSON biçiminde değil.") from exc
 
-    def _generate(self, contents, config):
-        for attempt in range(1, self._max_attempts + 1):
+    def _generate(self, contents, config, max_attempts: int, max_delay: float):
+        for attempt in range(1, max_attempts + 1):
             self.last_attempts = attempt
             try:
                 return self._client.models.generate_content(model=self.model, contents=contents, config=config)
             except errors.APIError as exc:
                 if exc.code not in BUSY_CODES:
                     raise ProviderError(f"Gemini isteği reddetti ({exc.code} {exc.status}): {exc.message}") from exc
-                if attempt == self._max_attempts:
+                if attempt == max_attempts:
                     raise ProviderBusyError(
-                        f"Gemini {self._max_attempts} denemede cevap vermedi ({exc.code} {exc.status})."
+                        f"Gemini {max_attempts} denemede cevap vermedi ({exc.code} {exc.status})."
                     ) from exc
                 delay = _suggested_delay(exc) or BASE_DELAY_SECONDS * 2 ** (attempt - 1)
-                self._sleep(min(delay, MAX_DELAY_SECONDS))
+                self._sleep(min(delay, max_delay))
         raise AssertionError("ulaşılamaz")

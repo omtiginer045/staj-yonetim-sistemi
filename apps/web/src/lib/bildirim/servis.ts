@@ -6,7 +6,7 @@ import type { InternshipStatus } from "../../generated/prisma/enums.ts";
 import { DOCUMENT_NAMES, type DocumentKind } from "../basvuru.ts";
 import { prisma } from "../db.ts";
 import { defaultChannels, deliverAll, InAppChannel, type ChannelName, type ExternalChannel } from "./kanallar.ts";
-import { buildNotifications, type EventContext, type ItemNote, type Recipient } from "./sablonlar.ts";
+import { buildNotifications, type ChatReviewResult, type EventContext, type ItemNote, type Recipient } from "./sablonlar.ts";
 
 const STALE_AFTER_MS = 2 * 60_000;
 const BATCH = 25;
@@ -52,7 +52,9 @@ async function loadContext(event: EventRow): Promise<EventContext | null> {
     const question = String(payload.question ?? "");
     if (event.type === "CHAT_ANSWERED") {
       const student = await prisma.user.findUnique({ where: { id: String(payload.studentId ?? "") }, select: recipientSelect });
-      return student?.isActive ? { type: "CHAT_ANSWERED", question, student: toRecipient(student) } : null;
+      const result = ["cevaplandi", "dogrulandi", "duzeltildi"].includes(String(payload.sonuc)) ? (payload.sonuc as ChatReviewResult) : undefined;
+      const answer = typeof payload.cevap === "string" ? payload.cevap : null;
+      return student?.isActive ? { type: "CHAT_ANSWERED", question, student: toRecipient(student), result, answer } : null;
     }
     return { type: "CHAT_UNANSWERED", question, commission: await commissionOf(String(payload.unitId ?? "")) };
   }

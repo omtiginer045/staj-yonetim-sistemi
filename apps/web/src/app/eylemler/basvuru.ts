@@ -351,7 +351,7 @@ export async function itirazlaGonder(_: ActionState, formData: FormData): Promis
 /**
  * Yalnızca demo: yayındaki demo öğrenci hesabı herkesin ortak hesabıdır. Bir ziyaretçi başvuru gönderdiğinde
  * hesap o başvuruda kalmasın diye öğrenci kendi demo başvurularını (belgeler, denetim sonuçları, itirazlar,
- * bildirimler, dosyalar), rıza kaydını ve Telegram bağlantısını silip baştan başlayabilir. Gerçek birimlerde bu eylem çalışmaz.
+ * bildirimler, dosyalar), chatbot sorularını, rıza kaydını ve Telegram bağlantısını silip baştan başlayabilir. Gerçek birimlerde bu eylem çalışmaz.
  */
 export async function demoBasvurusunuSifirla(): Promise<ActionState> {
   const user = await requireActionUser(["STUDENT"]);
@@ -362,6 +362,8 @@ export async function demoBasvurusunuSifirla(): Promise<ActionState> {
   await prisma.$transaction([
     prisma.internship.deleteMany({ where: { id: { in: ids } } }), // belgeler, sonuçlar, itirazlar, geçmiş: cascade
     prisma.consentRecord.deleteMany({ where: { userId: user.id } }), // KVKK adımı da yeniden görünsün
+    // Ziyaretçinin chatbot soruları (13. adım); seed örnekleri (provider "demo") komisyon ekranı için kalır.
+    prisma.chatQuestion.deleteMany({ where: { userId: user.id, OR: [{ provider: null }, { provider: { not: "demo" } }] } }),
     // Ortak demo hesabına bağlanmış Telegram sohbeti kalmasın (rapor 10, karar 4). Bildirimler stajla silinir.
     prisma.user.update({ where: { id: user.id }, data: { telegramChatId: null, telegramNotifications: false } }),
   ]);

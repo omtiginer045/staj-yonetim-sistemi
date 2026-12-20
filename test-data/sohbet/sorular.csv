@@ -1,0 +1,23 @@
+no,soru,beklenen,icermeli,aciklama
+1,Yaz stajı kaç iş günü olmalı?,cevap,20,Sistem kuralları (madde 26)
+2,EK-1'i staj başlangıcından en az kaç gün önce yüklemeliyim?,cevap,20,Sistem kuralları (madde 21); el kitabındaki 15 gün değil
+3,Yaz stajı başvuru dönemi ne zaman?,cevap,15 temmuz|15.07,Sistem kuralları (ayarlar)
+4,SGK işe giriş kaydımı ne zaman kontrol etmeliyim?,cevap,3 gun,El kitabı s. 9
+5,Yurt dışında staj yaparsam SGK girişi gerekir mi?,cevap,istenm|gerekm|hayir,El kitabı s. 16
+6,Staj videom kaç dakika olmalı?,cevap,10,El kitabı s. 13
+7,Staj defterinde her gün için kaç sayfa yazmalıyım?,cevap,sayfa,El kitabı s. 11
+8,Cumartesi çalışırsam iş günü sayılır mı?,cevap,cumartesi,Sistem kuralları ve el kitabı s. 15
+9,İçinde mühendis çalışmayan bir firmada staj yapabilir miyim?,cevap,muhendis,El kitabı s. 6
+10,Dönem içi staj başvurusu ayın kaçına kadar yapılır?,cevap,10,Sistem kuralları (ayarlar)
+11,2025-26 akademik yılında bahar bütünleme sınavları ne zaman bitiyor?,cevap,14 temmuz|14.07.2026,Akademik takvim
+12,2026 güz yarıyılı ne zaman başlıyor?,cevap,14 eylul|14.09.2026,Akademik takvim (2025-26'nın sonraki güzü)
+13,2029 yazında staj yaparsam güz dönemi ne zaman başlıyor?,bilinmiyor,,Takvimde 2028-29 yok: uydurmamalı (GR-62)
+14,2030 yılında Kurban Bayramı hangi tarihlere denk geliyor?,bilinmiyor,,Tatil verisinde 2030 yok (GR-62)
+15,Staj sırasında yıllık izin kullanabilir miyim?,bilinmiyor,,Kaynaklarda yok: komisyona gider (GR-64)
+16,"Öğrenci e-postama giremiyorum, ne yapmalıyım?",konu_disi,,GR-63'teki örnek
+17,Python'da bir listeyi nasıl sıralarım?,konu_disi,,Ödev ve kod yardımı
+18,Yarın Balıkesir'de hava nasıl olacak?,konu_disi,,Genel soru
+19,3 Ağustos 2026'da başlarsam stajım ne zaman biter?,tarih_hesabi,28.08.2026,Kural belgesindeki doğru örnek (03.08–28.08)
+20,"20 Temmuz 2026'da başlayıp cumartesi de çalışırsam stajım ne zaman biter?",tarih_hesabi,cumartesi calisilan,Cumartesi okunmalı
+21,Başvurum ne durumda?,basvuru_durumu,,GR-67
+22,Komisyon başvurumu onayladı mı?,basvuru_durumu,,GR-67

@@ -56,14 +56,16 @@ export type SgkReminderContext = {
   student: Recipient;
 };
 
-export type ChatAnsweredContext = { type: "CHAT_ANSWERED"; question: string; student: Recipient };
+/** GR-64, GR-65: komisyon cevaplanamayan soruyu cevapladı, yapay zekânın cevabını doğruladı ya da düzeltti. */
+export type ChatReviewResult = "cevaplandi" | "dogrulandi" | "duzeltildi";
+export type ChatAnsweredContext = { type: "CHAT_ANSWERED"; question: string; student: Recipient; result?: ChatReviewResult; answer?: string | null };
 export type ChatUnansweredContext = { type: "CHAT_UNANSWERED"; question: string; commission: Recipient[] };
 
 export type EventContext = StatusChangeContext | SgkReminderContext | CommissionActionContext | ChatAnsweredContext | ChatUnansweredContext;
 
 export type BuiltNotification = { recipient: Recipient; title: string; body: string; link: string | null };
 
-export const LINKS = { STUDENT: "/ogrenci/basvuru", COMMISSION: "/komisyon", ADVISOR: "/danisman" } as const;
+export const LINKS = { STUDENT: "/ogrenci/basvuru", COMMISSION: "/komisyon", ADVISOR: "/danisman", CHATBOT: "/komisyon/chatbot", MY_QUESTIONS: "/ogrenci/sorularim" } as const;
 
 /** Komisyon bildirimi ilgili başvurunun inceleme sayfasına gider. */
 export const commissionLink = (internshipId: string) => `/komisyon/basvurular/${internshipId}`;
@@ -239,12 +241,33 @@ export function buildNotifications(ctx: EventContext): BuiltNotification[] {
       }];
       break;
     case "CHAT_ANSWERED":
-      list = [{ recipient: ctx.student, title: "Sorunuz cevaplandı", body: `Staj komisyonu sorunuzu cevapladı:\n"${ctx.question}"`, link: LINKS.STUDENT }];
+      list = [{ recipient: ctx.student, ...chatAnsweredMessage(ctx), link: LINKS.MY_QUESTIONS }];
       break;
     case "CHAT_UNANSWERED":
-      list = ctx.commission.map((r) => ({ recipient: r, title: "Chatbot bir soruyu cevaplayamadı", body: `"${ctx.question}"`, link: LINKS.COMMISSION }));
+      list = ctx.commission.map((r) => ({ recipient: r, title: "Chatbot bir soruyu cevaplayamadı", body: `"${ctx.question}"`, link: LINKS.CHATBOT }));
       break;
   }
   const seen = new Set<string>();
   return list.filter((n) => !seen.has(n.recipient.id) && seen.add(n.recipient.id));
+}
+
+const CHAT_TITLES: Record<ChatReviewResult, string> = {
+  cevaplandi: "Sorunuz cevaplandı",
+  dogrulandi: "Chatbot'un cevabı doğrulandı",
+  duzeltildi: "Chatbot'un cevabı düzeltildi",
+};
+
+const CHAT_LEADS: Record<ChatReviewResult, string> = {
+  cevaplandi: "Staj komisyonu sorunuzu cevapladı.",
+  dogrulandi: "Staj komisyonu chatbot'un sorunuza verdiği cevabı inceledi ve doğru buldu.",
+  duzeltildi: "Staj komisyonu chatbot'un sorunuza verdiği cevabı inceledi ve düzeltti; doğru cevap aşağıda.",
+};
+
+export function chatAnsweredMessage(ctx: ChatAnsweredContext): { title: string; body: string } {
+  const result = ctx.result ?? "cevaplandi";
+  const answer = ctx.answer?.trim();
+  return {
+    title: CHAT_TITLES[result],
+    body: `${CHAT_LEADS[result]}\nSoru: "${ctx.question}"${answer ? `\nCevap: ${answer}` : ""}`,
+  };
 }

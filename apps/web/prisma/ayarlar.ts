@@ -11,6 +11,8 @@ export function defaultSettings(): Record<string, unknown> {
     "staj_burosu.eposta": null, // komisyon ayarlardan girer (GR-24)
     "staj_burosu.yontem": "eposta", // "eposta" (Excel eki) | "indir" (yalnızca Excel indir); GR-24
     "kvkk.metin_surumu": "1",
+    "sohbet.kisi_gunluk": 30, // chatbot: kişi başına günlük soru (13. adım; Gemini ücretsiz katmanı)
+    "sohbet.birim_gunluk": 500, // chatbot: birimin günlük toplamı (demo biriminde 200)
     ...infoCenterSettings(), // yönerge ve el kitabı adresleri (GR-06)
   };
 }
