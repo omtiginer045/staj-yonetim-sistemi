@@ -345,7 +345,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 11. ✅ Komisyon paneli ve toplu e-posta
 12. ✅ Defter, sicil fişi, danışmana aktarım
 13. ✅ Chatbot
-14. ✅ Durum çizelgesi, PWA ve yayın kontrolü (canlıda uçtan uca deneme merge ve yayından sonra; rapor 14)
+14. ✅ Durum çizelgesi, PWA ve yayın kontrolü (canlıda uçtan uca deneme 21.12.2026; PWA kurulumu gerçek tarayıcıda denetlenecek; rapor 14)
 15. Zorunlu eksikler: GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı), GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25), GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme)
 16. Ollama sağlayıcısı (FO-06, kabul kriteri 8)
 17. Zaman kalırsa: GitHub Actions CI; chatbot cevabına geri bildirim
