@@ -4,21 +4,31 @@ Balıkesir Üniversitesi Bilgisayar Mühendisliği, İleri İnternet Programlama
 
 **Teknoloji yığını:** Next.js (App Router) + TypeScript web uygulaması, Python FastAPI denetim servisi, PostgreSQL (Prisma), görsel dil modeli olarak Gemini Flash (ikinci sağlayıcı: Ollama ile yerel model).
 
+## Canlı sürüm
+
+- Web: https://staj-yonetim-sistemi-web.vercel.app (Vercel, `main`'den)
+- Denetim servisi: https://staj-yonetim-sistemi-grru.onrender.com/health (Render, ücretsiz plan; uykudan uyanması 20–50 sn sürebilir)
+
+Giriş sayfasındaki **"Öğrenci / Komisyon / Danışman olarak dene"** düğmeleri şifresiz demo hesaplarıyla açar. Demo ortamındaki bütün kişiler, firmalar ve belgeler sahtedir; demoda e-posta gönderilmez, öğrenci dosya yüklemez, sahte test setinden örnek seçer. Yayında öğrenci kaydı kapalıdır: gerçek öğrenci verisi toplanmaz. Site telefona uygulama olarak eklenebilir (PWA).
+
 ## Klasör yapısı
 
 ```
 apps/web/                     Next.js uygulaması (TypeScript)
   prisma/                     veritabanı şeması, migration'lar, seed ve demo verisi
+  src/app/                    sayfalar ve sunucu eylemleri; src/lib/ saf kurallar (birim testli)
 services/denetim/             FastAPI denetim servisi (Python)
   denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
   denetim/takvim/             iş günü hesabı
-  denetim/model/              VisionProvider ve sağlayıcılar (gemini, ollama)
+  denetim/model/              VisionProvider ve sağlayıcılar (gemini; ollama sunumdan önce)
+  denetim/defter/, sohbet/    defter denetimi (POST /defter) ve chatbot (POST /sohbet)
   denetim/pdf/                PDF yapı incelemesi
   tests/
-data/                         akademik takvim ve tatiller (ilk veri; veritabanı buradan doldurulur)
+data/                         akademik takvim, tatiller, Bilgi Merkezi ve chatbot kaynakları (ilk veri; veritabanı buradan doldurulur)
 docs/                         kurallar, gereksinimler, kararlar, raporlar
 test-data/ek1/                SAHTE EK-1 belgeleri (PDF)
 test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanlış
+test-data/defter/, sohbet/    SAHTE staj defterleri ve chatbot değerlendirme soruları
 ```
 
 ## Kurulum ve çalıştırma
@@ -73,5 +83,5 @@ docker run --rm -p 8000:8000 --env-file services/denetim/.env staj-denetim
 
 - [EK-1 denetim kuralları](docs/denetim_kurallari.md) ([HTML sürümü](docs/denetim_kurallari.html))
 - [Gereksinim dokümanı](docs/GEREKSINIMLER.md)
-- [Raporlar](docs/raporlar/)
+- [Raporlar](docs/raporlar/) (her geliştirme adımı için; değerlendirme sonuçları `docs/raporlar/degerlendirme/`)
 - [Claude Code çalışma kuralları](CLAUDE.md)

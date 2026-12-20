@@ -52,6 +52,9 @@ apps/web/                     Next.js uygulaması (TypeScript)
   src/lib/bildirim/           olay (giden kutusu), bildirim servisi, şablonlar (saf), kanallar (site içi, e-posta, Telegram)
   src/lib/                    komisyon (saf kurallar), takip (günlük geçişler), gunluk (cron), xlsx, sahte-pdf, defter-kurallari (saf), defter-denetimi (POST /defter istemcisi)
   src/lib/sohbet/             chatbot: parçalar, seçim, tarih denetimi, kararlar (saf); POST /sohbet istemcisi, veri, sor (13. adım)
+  src/lib/                    durum-cizelgesi (saf; 14. adım), simge (PWA simgesinin çizimi)
+  src/app/                    manifest.ts, icon.tsx, apple-icon.tsx, simge/[boyut] (PWA simgeleri), cevrimdisi (çevrimdışı sayfası)
+  public/sw.js                service worker (yalnızca statik dosyalar ve çevrimdışı sayfası önbellekte)
   src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci, başvuru, bildirim, komisyon, defter, sohbet)
   scripts/                    Telegram webhook ve yerel dinleyici, günlük cronu elle çalıştırma (npm run cron:gunluk), chatbot değerlendirmesi (npm run sohbet:degerlendir)
   vercel.json                 günlük cron (/api/cron/gunluk, 06:00 TR)
@@ -284,6 +287,7 @@ Kanallar: **site içi** (her zaman açık), **e-posta**, **Telegram**. WhatsApp 
 - Demo biriminde e-posta gönderilmez; gönderim "atlandı" kaydedilir ve `/bildirimler`'de e-postanın metni önizlenir. Demoda Telegram açıktır (ortak hesap: "başvurumu sıfırla" bağlantıyı kaldırır).
 - Telegram: yayın botu webhook'la (`/api/telegram`, `TELEGRAM_WEBHOOK_SECRET`), geliştirme botu yerelde `npm run telegram:dinle` ile. Geliştirme makinesinin ağında Telegram'a IPv6 ile ulaşılamıyor: Telegram'a istek atan yerel süreçler `--dns-result-order=ipv4first` ile çalışır (betiklerde var; web sunucusu için `.claude/launch.json`'daki `web-ipv4`). PR önizlemeleri Vercel girişi istediği için Telegram'a açık değildir. Yalnızca öğrenci bağlar; bot engellenirse bağlantı kaldırılır.
 - `olay.ts` `next/server`'ı içe aktarır: `changeStatus` düz Node betiklerinden (seed) çağrılamaz.
+- **Durum çizelgesi (14. adım, rapor 14):** öğrencinin başvuru sayfasında ve komisyonun inceleme sayfasında bütün yol (`statusChart`, `src/lib/durum-cizelgesi.ts`): tamamlanan aşamalar o duruma son giriş tarihiyle, şu anki aşama "sıradaki iş" ipucuyla (`STATUS_HINTS`, `src/lib/durumlar.ts`; chatbot da kullanır), gelecek aşamalar yalnızca `takip.ts` kurallarıyla hesaplanabiliyorsa tahmini tarihli (SGK, başlangıç, defter). NEEDS_FIX yolda yoktur, döndüğü aşama işaretlenir; yurt dışında SGK yoktur; son aşama `gradedAt` ("Not girildi"). Yanında GR-71'in geçmişi ("Geçmiş") durur. Komisyon ana sayfasında durum dağılımı (`statusDistribution`), her satır süzülmüş listeye gider.
 
 ## KVKK ve güvenlik
 
@@ -311,6 +315,7 @@ Kurallar ayarlar tablosundan okunur, kodda sabit yazılmaz.
 
 - Arayüz dili Türkçe. Kod, değişken ve tablo adları İngilizce; madde numaraları kuralların numaralarıyla aynı.
 - Mobil uyumlu.
+- **PWA (GR-73, 14. adım):** manifest ve simgeler Next'in metadata dosyalarıyla (`next/og` ile kodda çizilir, bağımlılıksız). `public/sw.js` yalnızca `/_next/static/`, `/simge/` ve çerezsiz alınmış `/cevrimdisi`'yi önbelleğe alır; sayfa gezintisi her zaman ağdan, ağ yoksa `/cevrimdisi`. **Oturumlu sayfa, API, sunucu eylemi, RSC ve belge önbelleğe alınmaz** (KVKK, ortak demo hesabı). Service worker yalnızca üretimde kaydolur; geliştirmede kayıtlı olanı ve önbelleği siler. Yerelde denemek için `.claude/launch.json`'da `web-prod` (`npm run start`, önce `next build`). Web push yok (Telegram var).
 - Hata mesajı öğrenciye maddeyi ve gerekçeyi söyler: "Madde 7, firma telefonu: 612 1400 kısa numara; 10 haneli numara yazılmalı."
 
 ## Çalışma şekli
@@ -340,4 +345,8 @@ Her adımın raporu `docs/raporlar/` altındadır.
 11. ✅ Komisyon paneli ve toplu e-posta
 12. ✅ Defter, sicil fişi, danışmana aktarım
 13. ✅ Chatbot
-14. Durum çizelgesi ve son yayın
+14. ✅ Durum çizelgesi, PWA ve yayın kontrolü (canlıda uçtan uca deneme merge ve yayından sonra; rapor 14)
+15. Zorunlu eksikler: GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı), GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25), GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme)
+16. Ollama sağlayıcısı (FO-06, kabul kriteri 8)
+17. Zaman kalırsa: GitHub Actions CI; chatbot cevabına geri bildirim
+18. Sunumdan önce son kısa yayın kontrolü

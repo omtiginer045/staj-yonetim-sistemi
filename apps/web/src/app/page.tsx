@@ -19,7 +19,6 @@ export default function Home() {
           Giriş yap
         </Link>
       </div>
-      <p className="mt-10 inline-block rounded-full border border-slate-300 px-4 py-1 text-sm text-slate-600">Yapım aşamasında</p>
     </div>
   );
 }

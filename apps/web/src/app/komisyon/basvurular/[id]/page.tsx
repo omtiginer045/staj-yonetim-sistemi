@@ -1,10 +1,11 @@
 // Komisyonun başvuru inceleme sayfası (GR-21, GR-22, GR-25): form bilgileri, evraklar, yapay zekâ sonucu
-// madde madde (itirazlar gerekçeleriyle), GR-18 farkları, zaman çizelgesi, onay / ret ve onay belgesi.
+// madde madde (itirazlar gerekçeleriyle), GR-18 farkları, durum çizelgesi ve geçmiş, onay / ret ve onay belgesi.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { Card, formatDate, Loading, Notice, PageTitle, STATUS_NAMES } from "@/components/ui";
 import { LogbookResult, toLogbookView } from "@/components/defter-sonucu";
+import { StatusChart } from "@/components/durum-cizelgesi";
 import { Timeline } from "@/components/zaman-cizelgesi";
 import { DOCUMENT_NAMES, formMismatches, mainFormKind, requiredDocuments, type InternshipKind, type ReadFields } from "@/lib/basvuru";
 import { prisma } from "@/lib/db";
@@ -314,9 +315,14 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
         </Card>
       )}
 
-      <Card title="Zaman çizelgesi">
-        <Timeline entries={internship.statusHistory} viewerId={user.id} />
-      </Card>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card title="Durum çizelgesi">
+          <StatusChart internship={internship} />
+        </Card>
+        <Card title="Geçmiş">
+          <Timeline entries={internship.statusHistory} viewerId={user.id} />
+        </Card>
+      </div>
     </div>
   );
 }
