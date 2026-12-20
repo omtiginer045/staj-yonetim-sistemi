@@ -3,6 +3,8 @@
 import type { PrismaClient } from "../src/generated/prisma/client.ts";
 import { seedSettings } from "./ayarlar.ts";
 import { seedInfoCenter } from "./bilgi-merkezi-verisi.ts";
+import { seedDemoSamples } from "./demo-ornekleri.ts";
+import { deleteFiles } from "../src/lib/depolama.ts";
 
 export const DEMO_UNIT = { shortName: "DEMO", name: "Demo (sahte veri)" };
 
@@ -16,6 +18,7 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
   });
   await seedSettings(prisma, unit.id, { reset: true });
   await seedInfoCenter(prisma, unit.id);
+  await seedDemoSamples(prisma, unit.id);
   const verified = new Date();
   const base = { unitId: unit.id, emailVerifiedAt: verified, passwordHash: null, isActive: true };
 
@@ -58,12 +61,16 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
   }
 }
 
-/** Demo biriminin bütün verisini siler (kullanıcılar, onlara bağlı kayıtlar ve Bilgi Merkezi içeriği). Ayarlar seedDemo'da sıfırlanır. */
+/** Demo biriminin bütün verisini siler (kullanıcılar, onlara bağlı kayıtlar, belgeler ve dosyaları, Bilgi Merkezi içeriği, demo örnekleri). Ayarlar seedDemo'da sıfırlanır. */
 export async function clearDemo(prisma: PrismaClient): Promise<void> {
   const unit = await prisma.unit.findUnique({ where: { shortName: DEMO_UNIT.shortName } });
   if (!unit) return;
   const users = await prisma.user.findMany({ where: { unitId: unit.id }, select: { id: true } });
   const ids = users.map((u) => u.id);
+  const [documents, samples] = await Promise.all([
+    prisma.document.findMany({ where: { internship: { unitId: unit.id } }, select: { storageKey: true } }),
+    prisma.demoSample.findMany({ where: { unitId: unit.id }, select: { storageKey: true } }),
+  ]);
   await prisma.$transaction([
     prisma.internship.deleteMany({ where: { unitId: unit.id } }),
     prisma.advisorChange.deleteMany({ where: { OR: [{ studentId: { in: ids } }, { changedById: { in: ids } }] } }),
@@ -73,5 +80,7 @@ export async function clearDemo(prisma: PrismaClient): Promise<void> {
     prisma.infoStep.deleteMany({ where: { unitId: unit.id } }),
     prisma.infoDocument.deleteMany({ where: { unitId: unit.id } }),
     prisma.announcement.deleteMany({ where: { unitId: unit.id } }),
+    prisma.demoSample.deleteMany({ where: { unitId: unit.id } }),
   ]);
+  await deleteFiles([...documents, ...samples].map((d) => d.storageKey), prisma);
 }

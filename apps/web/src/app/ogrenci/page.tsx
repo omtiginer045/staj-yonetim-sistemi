@@ -25,7 +25,7 @@ async function StudentHome() {
         )}
         <Card title="Stajlarım">
           {me.internships.length === 0 ? (
-            <p className="text-slate-600">Henüz staj başvurunuz yok. Başvuru formu geliştirme sırasının 9. adımında eklenecek.</p>
+            <p className="text-slate-600">Henüz staj başvurunuz yok.</p>
           ) : (
             <ul className="divide-y divide-slate-100">
               {me.internships.map((i) => (
@@ -39,6 +39,12 @@ async function StudentHome() {
             </ul>
           )}
         </Card>
+        <Link
+          href="/ogrenci/basvuru"
+          className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-5 font-semibold text-white hover:bg-teal-800"
+        >
+          {me.internships.length ? "Başvurumu gör" : "Başvuru yap"}
+        </Link>
         <Card title="Danışmanım">
           <p>{me.advisor?.name ?? "Seçilmedi"}</p>
         </Card>

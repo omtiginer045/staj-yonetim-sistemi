@@ -20,6 +20,8 @@ from dataclasses import dataclass
 
 import pymupdf
 
+from denetim.pdf.sayfalar import UnreadablePdfError
+
 PAGE_SCAN_COVERAGE = 0.9  # sayfa alanının bu kadarını kaplayan resim tarama sayılır
 HASH_WIDTH, HASH_HEIGHT = 16, 16  # 256 bitlik dHash
 HASH_BITS = HASH_WIDTH * HASH_HEIGHT
@@ -144,7 +146,7 @@ def inspect_pdf(pdf: bytes) -> PdfStructure:
     try:
         doc = pymupdf.open(stream=pdf, filetype="pdf")
     except Exception as exc:  # PyMuPDF bozuk dosyada farklı hata türleri fırlatır
-        raise ValueError("Dosya okunabilir bir PDF değil.") from exc
+        raise UnreadablePdfError("Dosya okunabilir bir PDF değil.") from exc
     sizes, images = [], []
     for number, page in enumerate(doc):
         sizes.append((page.rect.width, page.rect.height))
