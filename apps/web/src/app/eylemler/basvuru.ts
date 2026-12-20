@@ -313,3 +313,24 @@ export async function itirazlaGonder(_: ActionState, formData: FormData): Promis
   refresh();
   return { ok: true, message: "Başvurunuz itirazınızla birlikte komisyona gönderildi." };
 }
+
+/**
+ * Yalnızca demo: yayındaki demo öğrenci hesabı herkesin ortak hesabıdır. Bir ziyaretçi başvuru gönderdiğinde
+ * hesap o başvuruda kalmasın diye öğrenci kendi demo başvurularını (belgeler, denetim sonuçları, itirazlar,
+ * dosyalar) ve rıza kaydını silip baştan başlayabilir. Gerçek birimlerde bu eylem çalışmaz.
+ */
+export async function demoBasvurusunuSifirla(): Promise<ActionState> {
+  const user = await requireActionUser(["STUDENT"]);
+  if (!user.unitIsDemo) return { message: "Bu işlem yalnızca demo ortamında yapılabilir." };
+  const internships = await prisma.internship.findMany({ where: { studentId: user.id, unitId: user.unitId }, select: { id: true } });
+  const ids = internships.map((i) => i.id);
+  const documents = await prisma.document.findMany({ where: { internshipId: { in: ids } }, select: { storageKey: true } });
+  await prisma.$transaction([
+    prisma.internship.deleteMany({ where: { id: { in: ids } } }), // belgeler, sonuçlar, itirazlar, geçmiş: cascade
+    prisma.consentRecord.deleteMany({ where: { userId: user.id } }), // KVKK adımı da yeniden görünsün
+  ]);
+  await deleteFiles(documents.map((d) => d.storageKey));
+  await audit(user.id, "demo.basvuru_sifirlandi", { type: "user", id: user.id }, { internships: ids.length });
+  refresh();
+  return { ok: true, message: "Demo başvurusu silindi; baştan başlayabilirsiniz." };
+}
