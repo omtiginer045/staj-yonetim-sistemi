@@ -3,6 +3,7 @@
 // Olay sahiplenilerek işlenir: aynı olay iki istekte birden işlenmez. Yarıda kalan olay (after() kesildi,
 // sunucu durdu) bayatlayınca bir sonraki işlemede yeniden alınır; tamamlanmış gönderimler tekrarlanmaz.
 import type { InternshipStatus } from "../../generated/prisma/enums.ts";
+import { DOCUMENT_NAMES, type DocumentKind } from "../basvuru.ts";
 import { prisma } from "../db.ts";
 import { defaultChannels, deliverAll, InAppChannel, type ChannelName, type ExternalChannel } from "./kanallar.ts";
 import { buildNotifications, type EventContext, type ItemNote, type Recipient } from "./sablonlar.ts";
@@ -41,7 +42,7 @@ async function itemTitles(rulesetVersion: string): Promise<Map<number, string>> 
 }
 
 type EventRow = { id: string; type: string; internshipId: string | null; payload: unknown };
-type StatusPayload = { from?: InternshipStatus | null; to: InternshipStatus; note?: string | null; checkResultId?: string };
+type StatusPayload = { from?: InternshipStatus | null; to: InternshipStatus; note?: string | null; checkResultId?: string; fixDocuments?: string[] };
 
 /** Olayın bağlamı. null: olay artık işlenemez (staj silindi, öğrenci devre dışı); olay yine işlendi sayılır. */
 async function loadContext(event: EventRow): Promise<EventContext | null> {
@@ -69,12 +70,13 @@ async function loadContext(event: EventRow): Promise<EventContext | null> {
   const student = { ...toRecipient(internship.student), studentNumber: internship.student.studentNumber };
 
   if (event.type === "SGK_REMINDER") return { type: "SGK_REMINDER", internship: summary, student };
+  if (event.type === "COMMISSION_APPROVED" || event.type === "APPROVAL_LETTER") return { type: event.type, internship: summary, student };
 
   const p = payload as unknown as StatusPayload;
   const from = p.from ?? null;
   const to = p.to;
   const key = `${from ?? ""}>${to}`;
-  const needsCommission = key === "AI_CHECK>COMMISSION_REVIEW" || key === "NEEDS_FIX>COMMISSION_REVIEW";
+  const needsCommission = key === "AI_CHECK>COMMISSION_REVIEW" || key === "NEEDS_FIX>COMMISSION_REVIEW" || key === "DRAFT>COMMISSION_REVIEW";
   const advisor = to === "TRANSFERRED" && internship.student.advisor?.isActive ? toRecipient(internship.student.advisor) : null;
 
   let check: Extract<EventContext, { type: "STATUS_CHANGED" }>["check"] = null;
@@ -109,6 +111,7 @@ async function loadContext(event: EventRow): Promise<EventContext | null> {
   return {
     type: "STATUS_CHANGED", from, to, note: p.note ?? null, internship: summary, student, advisor,
     commission: needsCommission ? await commissionOf(internship.unitId) : [], check, objections,
+    fixDocuments: (p.fixDocuments ?? []).map((k) => DOCUMENT_NAMES[k as DocumentKind] ?? k),
   };
 }
 

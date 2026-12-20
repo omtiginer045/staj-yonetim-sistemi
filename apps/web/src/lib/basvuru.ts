@@ -70,6 +70,46 @@ export function resubmissionProblem(submittedAt: Date | null, mainDoc: { checked
   return null;
 }
 
+/**
+ * GR-17: düzeltmede hangi evrak yeniden yüklenebilir. Yapay zekâ reddinde yalnızca ana form; komisyon reddinde
+ * komisyonun seçtiği evraklar (rapor 11, karar 2). İlk gönderimden önce bütün istenen evraklar.
+ */
+export function reuploadableDocuments(
+  internship: { submittedAt: Date | null; rejectedAt: Date | null; fixDocuments: string[]; kind: InternshipKind; paid: boolean },
+): DocumentKind[] {
+  const required = requiredDocuments(internship.kind, internship.paid);
+  if (!internship.submittedAt) return required;
+  if (internship.rejectedAt) return required.filter((k) => internship.fixDocuments.includes(k));
+  return [mainFormKind(internship.kind)];
+}
+
+/**
+ * Taslak yeniden gönderilince nereye gider:
+ * - ilk gönderim ya da yapay zekâ reddi: yapay zekâ denetimi (ana form denetlenmemiş olmalı);
+ * - komisyon reddi: seçilen evrakların hepsi retten sonra yeniden yüklenmiş olmalı. Ana form yeniden yüklendiyse
+ *   denetim tekrar çalışır; yüklenmediyse başvuru doğrudan komisyona döner (gereksiz model isteği gitmez).
+ */
+export function resubmitRoute(
+  internship: { submittedAt: Date | null; rejectedAt: Date | null; fixDocuments: string[]; kind: InternshipKind },
+  latest: { kind: string; createdAt: Date; checked: boolean }[],
+): { route: "AI_CHECK" | "COMMISSION_REVIEW" } | { problem: string } {
+  const main = mainFormKind(internship.kind);
+  const mainDoc = latest.find((d) => d.kind === main);
+  if (internship.rejectedAt) {
+    const rejectedAt = internship.rejectedAt;
+    const missing = internship.fixDocuments.filter((k) => {
+      const doc = latest.find((d) => d.kind === k);
+      return !doc || doc.createdAt <= rejectedAt;
+    });
+    if (missing.length) {
+      return { problem: `Komisyonun istediği evrakları yeniden yükleyin: ${missing.map((k) => DOCUMENT_NAMES[k as DocumentKind] ?? k).join(", ")}.` };
+    }
+    return { route: internship.fixDocuments.includes(main) ? "AI_CHECK" : "COMMISSION_REVIEW" };
+  }
+  const problem = resubmissionProblem(internship.submittedAt, { checked: Boolean(mainDoc?.checked) });
+  return problem ? { problem } : { route: "AI_CHECK" };
+}
+
 /** GR-15: tek bir yanlış madde başvuruyu düzeltmeye döndürür. EK-1A için kural seti yok: komisyon elle inceler. */
 export function statusAfterCheck(result: { rulesetDefined: boolean; items: { passed: boolean }[] }): "COMMISSION_REVIEW" | "NEEDS_FIX" {
   if (!result.rulesetDefined) return "COMMISSION_REVIEW";

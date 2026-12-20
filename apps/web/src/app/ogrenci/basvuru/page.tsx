@@ -14,6 +14,7 @@ import {
   mainFormKind,
   missingDocuments,
   requiredDocuments,
+  reuploadableDocuments,
   type InternshipKind,
   type ReadFields,
 } from "@/lib/basvuru";
@@ -22,6 +23,7 @@ import { prisma } from "@/lib/db";
 import { canRetryCheck } from "@/lib/denetim";
 import { KVKK_TEXT, KVKK_TEXT_VERSION } from "@/lib/kvkk";
 import { formatInstant, todayIsoInTurkey } from "@/lib/tarih";
+import { SGK_MARK_STATUSES } from "@/lib/takip";
 import { requireUser } from "@/lib/yetki";
 import {
   ApplicationForm,
@@ -29,6 +31,7 @@ import {
   DemoReset,
   ObjectionForm,
   SamplePicker,
+  SgkObsForm,
   StartFix,
   SubmitApplication,
   UploadForm,
@@ -142,10 +145,17 @@ async function Application() {
   const latest = new Map<DocumentKind, (typeof internship.documents)[number]>();
   for (const doc of internship.documents) if (!latest.has(doc.kind)) latest.set(doc.kind, doc);
   const mainDoc = latest.get(main);
+  const letters = internship.documents.filter((d) => d.kind === "APPROVAL_LETTER");
   const result = mainDoc?.checkResults[0];
   const required = requiredDocuments(kind, internship.paid);
   const missing = missingDocuments(required, [...latest.keys()]);
   const resubmission = Boolean(internship.submittedAt);
+  const reuploadable = reuploadableDocuments(internship);
+  // Komisyon reddinin gerekçesi: düzeltmeye dönüşün notu (rapor 11, karar 2).
+  const rejection = internship.rejectedAt
+    ? [...internship.statusHistory].reverse().find((h) => h.fromStatus === "COMMISSION_REVIEW" && h.toStatus === "NEEDS_FIX")
+    : undefined;
+  const fixNames = internship.fixDocuments.map((k) => DOCUMENT_NAMES[k as keyof typeof DOCUMENT_NAMES] ?? k).join(", ");
   const values: ApplicationValues = {
     id: internship.id, kind, abroad: internship.abroad, paid: internship.paid, saturdayWork: internship.saturdayWork,
     companyName: internship.companyName ?? "", companyCity: internship.companyCity ?? "", companyPhone: internship.companyPhone ?? "",
@@ -230,7 +240,12 @@ async function Application() {
         {header}
         {demoNote}
         {resubmission && (
-          <Notice tone="info">Düzeltme: yalnızca {DOCUMENT_NAMES[main]} yeniden yüklenebilir (GR-17). Yeni belgeyi yükleyip başvuruyu yeniden gönderin.</Notice>
+          <Notice tone="info">
+            {internship.rejectedAt
+              ? `Komisyonun düzeltme isteği: yalnızca ${fixNames} yeniden yüklenebilir. Yükleyip başvuruyu yeniden gönderin.`
+              : `Düzeltme: yalnızca ${DOCUMENT_NAMES[main]} yeniden yüklenebilir (GR-17). Yeni belgeyi yükleyip başvuruyu yeniden gönderin.`}
+            {rejection?.note && <span className="mt-1 block">Komisyonun gerekçesi: {rejection.note}</span>}
+          </Notice>
         )}
         <Section title="Başvuru formu">
           <ApplicationForm initial={values} demo={demo} kindLocked={resubmission} />
@@ -243,7 +258,7 @@ async function Application() {
               <SamplePicker samples={samples} needsConsent={needsConsent} label={mainDoc ? "Seçili örneği değiştir" : "Örneği seç"} />
             ) : (
               required
-                .filter((k) => !resubmission || k === main)
+                .filter((k) => reuploadable.includes(k))
                 .map((k) => (
                   <div key={k} className="rounded-lg border border-slate-200 p-4">
                     <p className="mb-2 text-sm font-semibold text-slate-900">{DOCUMENT_NAMES[k]} (PDF, en çok 4 MB)</p>
@@ -290,6 +305,25 @@ async function Application() {
     );
   }
 
+  if (internship.status === "NEEDS_FIX" && internship.rejectedAt) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <Section title="Komisyon düzeltme istedi">
+          <div className="space-y-4">
+            {rejection?.note && <Notice tone="warning">Gerekçe: {rejection.note}</Notice>}
+            <p className="text-sm text-slate-700">Yeniden yüklemeniz gereken evraklar: {fixNames}.</p>
+            <StartFix internshipId={internship.id} label="Düzeltmeye başla" />
+          </div>
+        </Section>
+        {resultView}
+        <Section title="Evraklar">{documentList}</Section>
+        {timeline}
+        {demoReset}
+      </div>
+    );
+  }
+
   if (internship.status === "NEEDS_FIX") {
     const wrong = result?.items.filter((i) => !i.passed) ?? [];
     return (
@@ -327,7 +361,36 @@ async function Application() {
   return (
     <div className="space-y-6">
       {header}
-      {internship.status === "COMMISSION_REVIEW" && <Notice tone="success">Başvurunuz komisyon onayı bekliyor.</Notice>}
+      {internship.status === "COMMISSION_REVIEW" &&
+        (internship.approvedAt ? (
+          <Notice tone="success">Komisyon başvurunuzu onayladı. Bilgileriniz sigorta işlemleri için staj bürosuna gönderilecek.</Notice>
+        ) : (
+          <Notice tone="success">Başvurunuz komisyon onayı bekliyor.</Notice>
+        ))}
+      {letters.length > 0 && (
+        <Section title="Onay belgesi">
+          <ul className="space-y-1 text-sm">
+            {letters.map((d) => (
+              <li key={d.id}>
+                <a href={`/api/belgeler/${d.id}`} target="_blank" rel="noopener" className="font-medium text-teal-800 underline-offset-2 hover:underline">
+                  {d.fileName}
+                </a>{" "}
+                <span className="text-slate-500">· {formatInstant(d.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {SGK_MARK_STATUSES.includes(internship.status) && (
+        <Section title="SGK ve OBS (GR-31)">
+          <p className="mb-3 text-sm text-slate-600">
+            {internship.abroad
+              ? "Yurt dışı stajda SGK işe girişi yapılmaz; stajınız başlangıç günü kendiliğinden başlar."
+              : "Stajınız başlamadan önce SGK işe giriş kaydınızı kontrol edin. Başlangıç günü geldiğinde SGK işaretliyse stajınız başlamış sayılır."}
+          </p>
+          <SgkObsForm internshipId={internship.id} sgk={Boolean(internship.sgkConfirmedAt)} obs={Boolean(internship.obsConfirmedAt)} />
+        </Section>
+      )}
       {resultView}
       {internship.objections.length > 0 && (
         <Section title="İtirazlarınız">

@@ -28,6 +28,7 @@ model Unit {
   infoDocuments InfoDocument[]
   announcements Announcement[]
   demoSamples   DemoSample[]
+  dispatches    OfficeDispatch[]
 
   @@map("units")
 }
@@ -69,6 +70,8 @@ model User {
   statusChanges      StatusHistory[]
   uploads            Document[]
   notifications      Notification[]
+  approvals          Internship[]        @relation("InternshipApprover")
+  dispatchesSent     OfficeDispatch[]
 
   @@index([unitId, role])
   @@map("users")
@@ -185,11 +188,22 @@ model Internship {
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
+  // Komisyon kararı (11. adım). Onay durumu değiştirmez: başvuru COMMISSION_REVIEW'da kalır, büroya gönderilince
+  // SENT_TO_OFFICE olur (rapor 11, karar 1).
+  approvedAt     DateTime?
+  approvedById   String?
+  approvedBy     User?          @relation("InternshipApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  rejectedAt     DateTime? // komisyon reddi: öğrenci yeniden gönderene kadar dolu
+  fixDocuments   DocumentKind[] // ret sonrası yeniden yüklenecek evraklar (GR-17)
+  sgkConfirmedAt DateTime? // GR-31: öğrenci SGK işe girişini kontrol ettiğini işaretledi
+  obsConfirmedAt DateTime? // GR-31: öğrenci OBS'ye staj bilgilerini girdiğini işaretledi
+
   statusHistory      StatusHistory[]
   documents          Document[]
   objections         Objection[]
   notificationEvents NotificationEvent[]
   notifications      Notification[]
+  dispatches         OfficeDispatch[]
 
   @@index([unitId, status])
   @@map("internships")
@@ -461,6 +475,8 @@ model DemoSample {
 
 enum NotificationEventType {
   STATUS_CHANGED // changeStatus üretir (her durum değişikliği)
+  COMMISSION_APPROVED // komisyon onayladı; durum değişmez (11. adım)
+  APPROVAL_LETTER // komisyon imzalı onay belgesini yükledi (GR-25)
   SGK_REMINDER // GR-30: stajdan 3 gün önce (11. adımda zamanlanır)
   CHAT_ANSWERED // GR-64: komisyon chatbot sorusunu cevapladı (13. adım)
   CHAT_UNANSWERED // GR-64: chatbot cevaplayamadı, komisyona düşer (13. adım)
@@ -530,4 +546,32 @@ model NotificationDelivery {
 
   @@unique([notificationId, channel])
   @@map("notification_deliveries")
+}
+
+// ── Staj bürosuna gönderim (11. adım) ───────────────────────────────────────
+
+enum DispatchStatus {
+  SENT // e-posta gönderildi
+  NOT_SENT // demo birimi ya da "yalnızca Excel indir" yöntemi: e-posta gitmedi, gönderim yine geçerli
+  FAILED // e-posta gönderilemedi: stajların durumu değişmedi
+}
+
+/// GR-23: onaylı başvuruların staj bürosuna tek Excel ekiyle gönderimi (GEREKSINIMLER Bölüm 7, "Gönderim").
+model OfficeDispatch {
+  id          String         @id @default(cuid())
+  unitId      String
+  unit        Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  sentById    String?
+  sentBy      User?          @relation(fields: [sentById], references: [id], onDelete: SetNull)
+  recipient   String?
+  method      String // "eposta" | "indir" (ayar: staj_burosu.yontem)
+  status      DispatchStatus
+  detail      String?
+  fileName    String
+  storageKey  String         @unique // Excel dosyası (stored_files)
+  createdAt   DateTime       @default(now())
+  internships Internship[]
+
+  @@index([unitId, createdAt])
+  @@map("office_dispatches")
 }

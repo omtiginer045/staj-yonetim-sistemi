@@ -10,6 +10,7 @@ import {
   duzeltmeyeBasla,
   itirazlaGonder,
   ornekSec,
+  sgkObsIsaretle,
   yenidenDenet,
 } from "@/app/eylemler/basvuru";
 import { ResultMessage, SubmitButton, useFormAction } from "@/components/form";
@@ -210,8 +211,22 @@ export function SubmitApplication({ internshipId }: { internshipId: string }) {
   return <SimpleAction action={basvuruGonder} internshipId={internshipId} label="Başvuruyu denetime gönder" />;
 }
 
-export function StartFix({ internshipId }: { internshipId: string }) {
-  return <SimpleAction action={duzeltmeyeBasla} internshipId={internshipId} label="Belgeyi düzeltip yeniden yükle" />;
+export function StartFix({ internshipId, label = "Belgeyi düzeltip yeniden yükle" }: { internshipId: string; label?: string }) {
+  return <SimpleAction action={duzeltmeyeBasla} internshipId={internshipId} label={label} />;
+}
+
+/** GR-31: SGK işe giriş ve OBS kaydı işaretleri. */
+export function SgkObsForm({ internshipId, sgk, obs }: { internshipId: string; sgk: boolean; obs: boolean }) {
+  const [state, action, key] = useFormAction(sgkObsIsaretle);
+  return (
+    <form key={key} action={action} className="space-y-3">
+      <input type="hidden" name="internshipId" value={internshipId} />
+      <Check name="sgk" label="e-Devlet'ten 4A SGK işe giriş kaydımın yapıldığını kontrol ettim." defaultChecked={sgk} />
+      <Check name="obs" label="Staj bilgilerimi OBS'ye girdim." defaultChecked={obs} hint="Sigorta belgesi oluştuktan sonra yapılır." />
+      <SubmitButton variant="secondary">Kaydet</SubmitButton>
+      <ResultMessage state={state} />
+    </form>
+  );
 }
 
 /** AI_CHECK: sayfa birkaç saniyede bir yenilenir; hata ya da takılma varsa yeniden denet. */

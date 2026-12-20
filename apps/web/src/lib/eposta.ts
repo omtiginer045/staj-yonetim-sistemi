@@ -2,7 +2,12 @@
 // Hesap e-postaları ve bildirim e-postaları (EmailChannel, src/lib/bildirim/kanallar.ts) buradan gider.
 import nodemailer from "nodemailer";
 
-export type Mail = { to: string; subject: string; text: string };
+export type Mail = {
+  to: string;
+  subject: string;
+  text: string;
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
+};
 
 let transport: nodemailer.Transporter | null = null;
 

@@ -47,11 +47,13 @@ Denetim kurallarında yazmayan bir şeyi kural gibi uygulama. Emin değilsen sor
 
 ```
 apps/web/                     Next.js uygulaması (TypeScript)
-  prisma/                     şema, migration'lar, seed.ts, ayarlar.ts, bilgi-merkezi-verisi.ts, demo-verisi.ts, demo-ornekleri.ts
+  prisma/                     şema, migration'lar, seed.ts, ayarlar.ts, bilgi-merkezi-verisi.ts, demo-verisi.ts, demo-ornekleri.ts, demo-basvurulari.ts
   src/lib/                    db, yetki (veri erişim katmanı), doğrulama, token, e-posta, denetim kaydı, depolama, denetim istemcisi, başvuru kararları, telegram
   src/lib/bildirim/           olay (giden kutusu), bildirim servisi, şablonlar (saf), kanallar (site içi, e-posta, Telegram)
-  src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci, başvuru, bildirim)
-  scripts/                    Telegram webhook kurulumu ve yerel dinleyici (npm run telegram:webhook / telegram:dinle)
+  src/lib/                    komisyon (saf kurallar), takip (günlük geçişler), gunluk (cron), xlsx, sahte-pdf
+  src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci, başvuru, bildirim, komisyon)
+  scripts/                    Telegram webhook ve yerel dinleyici, günlük cronu elle çalıştırma (npm run cron:gunluk)
+  vercel.json                 günlük cron (/api/cron/gunluk, 06:00 TR)
 docker-compose.yml            yerel PostgreSQL + Mailpit
 services/denetim/             FastAPI denetim servisi (Python); POST /denetim: denetim/api.py
   denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
@@ -116,6 +118,8 @@ LOGBOOK_REVIEW (sayfa reddi) → LOGBOOK_PENDING
 
 - Her durum değişikliği `status_history` tablosuna yazılır ve bildirim üretir.
 - Yurt dışı stajda `SGK_CHECK` atlanır.
+- **Komisyon onayı durum değildir** (11. adım, rapor 11): onay `approvedAt` alanını doldurur, başvuru COMMISSION_REVIEW'da kalır; büroya toplu gönderimle SENT_TO_OFFICE olur. Komisyon reddi (COMMISSION_REVIEW → NEEDS_FIX) gerekçe ve yeniden yüklenecek evrakları (`fixDocuments`) ister; ana form istenmediyse düzeltilen başvuru yapay zekâya gitmeden komisyona döner (DRAFT → COMMISSION_REVIEW).
+- Günlük cron (`/api/cron/gunluk`, `CRON_SECRET`): başlangıca 3 gün kala SENT_TO_OFFICE → SGK_CHECK; başlangıç günü öğrenci SGK'yı işaretlediyse SGK_CHECK → IN_INTERNSHIP (yurt dışında doğrudan). Kurallar `src/lib/takip.ts`'de (saf, testli).
 
 ## Belge denetimi (EK-1)
 
@@ -251,7 +255,7 @@ Kanallar: **site içi** (her zaman açık), **e-posta**, **Telegram**. WhatsApp 
 - Gönderim arka planda yapılır; bir kanal hata verirse diğerleri etkilenmez ve hata loglanır.
 - Telegram bağlama: öğrenci profilinde "Telegram'ı bağla" → bota tek kullanımlık kodlu bağlantı (`t.me/<bot>?start=<kod>`) → bot gelen `chat_id`'yi hesaba bağlar. Kod 15 dakikada geçersiz olur.
 - Öğrenci profilinden e-posta ve Telegram'ı açıp kapatabilir.
-- Danışman ve komisyon da bildirim alır (site içi + e-posta): danışmana "yeni staj aktarıldı", komisyona "yeni başvuru / itirazlı başvuru / chatbot cevaplayamadı".
+- Danışman ve komisyon da bildirim alır (site içi + e-posta): danışmana "yeni staj aktarıldı", komisyona "yeni başvuru / itirazlı başvuru / düzeltilen başvuru / chatbot cevaplayamadı".
 - Öğrenci bildirim olayları: başvuru alındı, denetim sonucu (yanlış maddeler ve gerekçeleriyle), komisyon onayı/reddi, staj bürosuna gönderildi, SGK hatırlatması (stajdan 3 gün önce), defter bekleniyor, sayfa reddi, staj onaylandı, danışmana aktarıldı, chatbot sorusu cevaplandı.
 - **Uygulama (10. adım, rapor 10):** `changeStatus` aynı transaction'da `notification_events`'e (giden kutusu) bir olay yazar (`src/lib/bildirim/olay.ts`); `processEvents()` (`servis.ts`) olayı `after()` ile yanıttan sonra işler. Yarıda kalan olay giriş yapmış birinin bir sonraki sayfa açılışında toplanır. Durum dışı olaylar (`SGK_REMINDER`, `CHAT_ANSWERED`, `CHAT_UNANSWERED`) aynı yoldan üretilir: `emitEvent(tx, …)`. Yeni bir olay ya da geçiş için metin `sablonlar.ts`'e yazılır (saf fonksiyon, birim testli); yazılmazsa genel metin gider.
 - `changeStatus` ile yapılan **her** geçiş öğrenciye site içi bildirim ve e-posta üretir (GR-70). Komisyon "yeni / itirazlı başvuru"yu, danışman aktarımı alır. Bildirim metni saklanır; gönderimler `notification_deliveries`'te (gönderildi / gönderilemedi / atlandı ve nedeni).
@@ -266,6 +270,13 @@ Kanallar: **site içi** (her zaman açık), **e-posta**, **Telegram**. WhatsApp 
 - API anahtarları ve şifreler yalnızca `.env` içinde; `.env` commit edilmez, `.env.example` güncel tutulur.
 - Öğrenci yalnızca kendi dosyalarına erişir; dosya URL'leri tahmin edilemez olmalı.
 - Belge görüntüleme ve onay/red işlemleri loglanır.
+
+## Staj bürosuna gönderim (11. adım)
+
+- Onaylı başvurular seçilip tek Excel ekiyle gönderilir (GR-23). Excel bağımlılıksız yazılır (`src/lib/xlsx.ts`); sütunlar `src/lib/komisyon.ts` `OFFICE_COLUMNS`. **TC kimlik numarası toplanmaz.**
+- Büro adresi ve yöntemi ayarlarda (`staj_burosu.eposta`, `staj_burosu.yontem`: `eposta` | `indir`). **Gerçek büro adresi seed'e, varsayılana ya da test verisine yazılmaz**; demoda `staj-burosu@example.com`.
+- Her gönderim `office_dispatches`'e yazılır. Demoda ve "indir" yönteminde e-posta gitmez, gönderim geçerlidir; gerçek birimde e-posta gönderilemezse durumlar değişmez.
+- Demoda dosya yüklenmez: onay belgesi için sahte PDF üretilir (`src/lib/sahte-pdf.ts`). Demo komisyon 12 sahte başvuruyu "Demo başvurularını yeniden kur" ile baştan kurar (`prisma/demo-basvurulari.ts`).
 
 ## Diğer kurallar
 
@@ -304,7 +315,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 8. ✅ Staj Bilgi Merkezi
 9. ✅ Başvuru ve denetim entegrasyonu
 10. ✅ Bildirimler: site içi + e-posta, ardından Telegram (yayın botunun webhook'u yayından sonra kurulur)
-11. Komisyon paneli ve toplu e-posta
+11. ✅ Komisyon paneli ve toplu e-posta
 12. Defter, sicil fişi, danışmana aktarım
 13. Chatbot
 14. Durum çizelgesi ve son yayın

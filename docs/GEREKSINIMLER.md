@@ -244,6 +244,7 @@ Ayrıca el kitabı mühürün zorunlu olmadığını söylerken bölüm sayfası
 - [ ] Teknoloji seçimi serbest mi?
 - [ ] Firma online onayı kapsamda mı, yoksa yalnızca gelecek vizyonu olarak mı anlatılacak?
 - [ ] Danışmana aktarımda hangi bilgiler yeterli (bugünkü online Excel'deki sütunlar)?
+- [ ] Staj bürosuna giden Excel'de hangi sütunlar olmalı? SGK 4A işe giriş için TC kimlik numarası gerekiyor mu? Sistem şimdilik TC toplamıyor (KVKK, veri en aza indirme); sütunlar `docs/raporlar/11-komisyon-paneli.md`'de.
 
 ## 9. Kabul kriterleri
 
