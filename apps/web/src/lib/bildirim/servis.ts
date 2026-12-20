@@ -70,7 +70,9 @@ async function loadContext(event: EventRow): Promise<EventContext | null> {
   const student = { ...toRecipient(internship.student), studentNumber: internship.student.studentNumber };
 
   if (event.type === "SGK_REMINDER") return { type: "SGK_REMINDER", internship: summary, student };
-  if (event.type === "COMMISSION_APPROVED" || event.type === "APPROVAL_LETTER") return { type: event.type, internship: summary, student };
+  if (event.type === "COMMISSION_APPROVED" || event.type === "APPROVAL_LETTER" || event.type === "GRADE_ENTERED") {
+    return { type: event.type, internship: summary, student };
+  }
 
   const p = payload as unknown as StatusPayload;
   const from = p.from ?? null;

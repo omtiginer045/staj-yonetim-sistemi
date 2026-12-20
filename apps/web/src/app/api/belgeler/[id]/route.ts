@@ -1,4 +1,5 @@
-// Belge görüntüleme (FO-03, FO-04). Öğrenci yalnızca kendi belgesini, komisyon kendi biriminin belgelerini görür;
+// Belge görüntüleme (FO-03, FO-04). Öğrenci yalnızca kendi belgesini (sicil fişi hariç: rapor 12, karar 5),
+// komisyon kendi biriminin belgelerini görür;
 // her görüntüleme denetim kaydına yazılır. Dosya adresi tahmin edilemez kimlikle ve yalnızca bu uçtan sunulur.
 import { prisma } from "@/lib/db";
 import { getFile } from "@/lib/depolama";
@@ -11,11 +12,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const { id } = await params;
   const doc = await prisma.document.findUnique({
     where: { id },
-    select: { id: true, storageKey: true, fileName: true, internship: { select: { studentId: true, unitId: true } } },
+    select: { id: true, kind: true, storageKey: true, fileName: true, internship: { select: { studentId: true, unitId: true } } },
   });
   const allowed =
     doc &&
-    ((user.role === "STUDENT" && doc.internship.studentId === user.id) || (user.role === "COMMISSION" && doc.internship.unitId === user.unitId));
+    ((user.role === "STUDENT" && doc.internship.studentId === user.id && doc.kind !== "RECORD_SHEET") ||
+      (user.role === "COMMISSION" && doc.internship.unitId === user.unitId));
   if (!doc || !allowed) return new Response("Belge bulunamadı.", { status: 404 });
   const file = await getFile(doc.storageKey);
   if (!file) return new Response("Belge bulunamadı.", { status: 404 });

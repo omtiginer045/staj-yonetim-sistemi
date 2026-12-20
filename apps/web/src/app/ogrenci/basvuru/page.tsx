@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Card, formatDate, Loading, Notice, PageTitle, STATUS_NAMES } from "@/components/ui";
+import { LogbookResult, toLogbookView } from "@/components/defter-sonucu";
 import { Timeline } from "@/components/zaman-cizelgesi";
 import type { DocumentKind } from "@/generated/prisma/enums";
 import {
@@ -23,6 +24,7 @@ import { prisma } from "@/lib/db";
 import { canRetryCheck } from "@/lib/denetim";
 import { KVKK_TEXT, KVKK_TEXT_VERSION } from "@/lib/kvkk";
 import { formatInstant, todayIsoInTurkey } from "@/lib/tarih";
+import { LOGBOOK_STATUSES, LOGBOOK_UPLOAD_STATUSES } from "@/lib/defter-kurallari";
 import { SGK_MARK_STATUSES } from "@/lib/takip";
 import { requireUser } from "@/lib/yetki";
 import {
@@ -37,6 +39,7 @@ import {
   UploadForm,
   type ApplicationValues,
 } from "./formlar";
+import { LogbookSamplePicker, LogbookUpload, LogbookWaiting } from "./defter-formlari";
 
 // Denetim sunucu eylemi bittikten sonra arka planda (after) çalışır; süre sınırı bu sayfanın sınırıdır.
 export const maxDuration = 300;
@@ -66,7 +69,10 @@ async function Application() {
       include: {
         documents: {
           orderBy: { createdAt: "desc" },
-          include: { checkResults: { orderBy: { createdAt: "desc" }, take: 1, include: { items: { orderBy: { item: "asc" } } } } },
+          include: {
+            checkResults: { orderBy: { createdAt: "desc" }, take: 1, include: { items: { orderBy: { item: "asc" } } } },
+            logbookChecks: { orderBy: { createdAt: "desc" }, take: 1 },
+          },
         },
         objections: { orderBy: { item: "asc" } },
         statusHistory: { orderBy: { createdAt: "asc" }, include: { changedBy: { select: { id: true, role: true } } } },
@@ -78,7 +84,7 @@ async function Application() {
   const demo = user.unitIsDemo;
   const needsConsent = !consent;
   const samples = demo
-    ? await prisma.demoSample.findMany({ where: { unitId: user.unitId }, orderBy: { sortOrder: "asc" }, select: { id: true, fileName: true, description: true, knownErrors: true } })
+    ? await prisma.demoSample.findMany({ where: { unitId: user.unitId, kind: "EK1" }, orderBy: { sortOrder: "asc" }, select: { id: true, fileName: true, description: true, knownErrors: true } })
     : [];
 
   if (!me.advisorId) {
@@ -96,8 +102,8 @@ async function Application() {
     </Notice>
   );
 
-  // Başvuru yok ya da önceki staj tamamlandı: yeni başvuru.
-  if (!internship || DONE_STATUSES.includes(internship.status)) {
+  // Yeni başvuru: hiç başvuru yoksa tek başına; önceki staj tamamlandıysa onun özetinin altında.
+  const newApplication = () => {
     const today = todayIsoInTurkey();
     const summer = applicationWindow(settings, "SUMMER", today);
     const term = applicationWindow(settings, "TERM", today);
@@ -128,7 +134,9 @@ async function Application() {
         )}
       </div>
     );
-  }
+  };
+  if (!internship) return newApplication();
+  const completed = DONE_STATUSES.includes(internship.status);
 
   const timeline = (
     <Section title="Zaman çizelgesi">
@@ -146,6 +154,69 @@ async function Application() {
   for (const doc of internship.documents) if (!latest.has(doc.kind)) latest.set(doc.kind, doc);
   const mainDoc = latest.get(main);
   const letters = internship.documents.filter((d) => d.kind === "APPROVAL_LETTER");
+  const logbook = internship.documents.find((d) => d.kind === "LOGBOOK");
+  const logbookCheck = logbook?.logbookChecks[0];
+  const logbookPending = Boolean(logbook && !logbookCheck && !logbook.checkError);
+  const canUploadLogbook = LOGBOOK_UPLOAD_STATUSES.includes(internship.status);
+  const logbookSamples = demo && canUploadLogbook
+    ? await prisma.demoSample.findMany({ where: { unitId: user.unitId, kind: "LOGBOOK" }, orderBy: { sortOrder: "asc" }, select: { id: true, fileName: true, description: true } })
+    : [];
+  const hasRecordSheet = internship.documents.some((d) => d.kind === "RECORD_SHEET");
+  const logbookSection = LOGBOOK_STATUSES.includes(internship.status) && (
+    <Section title="Staj defteri ve video">
+      <div className="space-y-5">
+        {internship.status === "LOGBOOK_PENDING" && internship.rejectedPages.length > 0 && (
+          <Notice tone="warning">
+            Komisyon şu sayfaları kabul etmedi: {internship.rejectedPages.join(", ")}. Düzeltip defterin tamamını yeniden yükleyin.
+            {(() => {
+              const note = [...internship.statusHistory].reverse().find((h) => h.fromStatus === "LOGBOOK_REVIEW" && h.toStatus === "LOGBOOK_PENDING")?.note;
+              return note ? <span className="mt-1 block">{note}</span> : null;
+            })()}
+          </Notice>
+        )}
+        {internship.status === "LOGBOOK_REVIEW" && <Notice tone="info">Defteriniz komisyonun incelemesinde. Eksik gördüğünüz bir şey varsa düzeltilmiş defteri yeniden yükleyebilirsiniz.</Notice>}
+        {internship.videoUrl && (
+          <p className="text-sm text-slate-700">
+            Video: <a href={internship.videoUrl} target="_blank" rel="noopener noreferrer" className="break-all text-teal-800 underline-offset-2 hover:underline">{internship.videoUrl}</a>
+          </p>
+        )}
+        {logbook && (
+          <p className="text-sm text-slate-700">
+            Defter:{" "}
+            <a href={`/api/belgeler/${logbook.id}`} target="_blank" rel="noopener" className="text-teal-800 underline-offset-2 hover:underline">
+              {logbook.fileName}
+            </a>{" "}
+            · yükleme {formatInstant(logbook.uploadedAt)}
+          </p>
+        )}
+        {logbook?.checkError && <Notice tone="warning">{logbook.checkError}</Notice>}
+        {logbookPending && <p className="text-sm text-slate-700" role="status">Yapay zekâ defterinizi özetliyor ve kontrol ediyor; bu genellikle bir dakikadan kısa sürer, sayfa kendini yeniler.</p>}
+        {logbook && <LogbookWaiting internshipId={internship.id} canRetry={canRetryCheck(logbook)} poll={logbookPending} />}
+        {logbookCheck && <LogbookResult check={toLogbookView(logbookCheck)} highlight={internship.rejectedPages} />}
+        {canUploadLogbook && (
+          <div className="rounded-lg border border-slate-200 p-4">
+            <p className="mb-3 text-sm font-semibold text-slate-900">{logbook ? "Düzeltilmiş defteri yükleyin" : "Defterinizi yükleyin (GR-40)"}</p>
+            {demo ? (
+              <LogbookSamplePicker internshipId={internship.id} samples={logbookSamples} videoUrl={internship.videoUrl ?? ""} needsConsent={needsConsent} />
+            ) : (
+              <>
+                <KvkkNotice />
+                <div className="mt-3">
+                  <LogbookUpload internshipId={internship.id} videoUrl={internship.videoUrl ?? ""} needsConsent={needsConsent} />
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        {!canUploadLogbook && (
+          <p className="text-sm text-slate-600">
+            {hasRecordSheet ? "Sicil fişiniz komisyona ulaştı." : "Sicil fişinizin komisyona elden teslim edilmesi bekleniyor."}
+            {internship.gradedAt && " Danışmanınız notunuzu girdi."}
+          </p>
+        )}
+      </div>
+    </Section>
+  );
   const result = mainDoc?.checkResults[0];
   const required = requiredDocuments(kind, internship.paid);
   const missing = missingDocuments(required, [...latest.keys()]);
@@ -367,6 +438,7 @@ async function Application() {
         ) : (
           <Notice tone="success">Başvurunuz komisyon onayı bekliyor.</Notice>
         ))}
+      {logbookSection}
       {letters.length > 0 && (
         <Section title="Onay belgesi">
           <ul className="space-y-1 text-sm">
@@ -391,7 +463,7 @@ async function Application() {
           <SgkObsForm internshipId={internship.id} sgk={Boolean(internship.sgkConfirmedAt)} obs={Boolean(internship.obsConfirmedAt)} />
         </Section>
       )}
-      {resultView}
+      {internship.status === "COMMISSION_REVIEW" && resultView /* büroya gönderildikten sonra EK-1 sonucu gösterilmez */}
       {internship.objections.length > 0 && (
         <Section title="İtirazlarınız">
           <ul className="space-y-2 text-sm text-slate-700">
@@ -406,6 +478,12 @@ async function Application() {
       <Section title="Evraklar">{documentList}</Section>
       {timeline}
       {demoReset}
+      {completed && (
+        <div className="space-y-4 border-t border-slate-200 pt-6">
+          <h2 className="text-lg font-semibold text-slate-900">Yeni staj başvurusu</h2>
+          {newApplication()}
+        </div>
+      )}
     </div>
   );
 }

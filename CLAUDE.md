@@ -47,10 +47,10 @@ Denetim kurallarında yazmayan bir şeyi kural gibi uygulama. Emin değilsen sor
 
 ```
 apps/web/                     Next.js uygulaması (TypeScript)
-  prisma/                     şema, migration'lar, seed.ts, ayarlar.ts, bilgi-merkezi-verisi.ts, demo-verisi.ts, demo-ornekleri.ts, demo-basvurulari.ts
+  prisma/                     şema, migration'lar, seed.ts, ayarlar.ts, bilgi-merkezi-verisi.ts, demo-verisi.ts, demo-ornekleri.ts, demo-basvurulari.ts, demo-defter.ts (yalnızca seed), demo-defter-sonuclari.ts (çalışma anında da)
   src/lib/                    db, yetki (veri erişim katmanı), doğrulama, token, e-posta, denetim kaydı, depolama, denetim istemcisi, başvuru kararları, telegram
   src/lib/bildirim/           olay (giden kutusu), bildirim servisi, şablonlar (saf), kanallar (site içi, e-posta, Telegram)
-  src/lib/                    komisyon (saf kurallar), takip (günlük geçişler), gunluk (cron), xlsx, sahte-pdf
+  src/lib/                    komisyon (saf kurallar), takip (günlük geçişler), gunluk (cron), xlsx, sahte-pdf, defter-kurallari (saf), defter-denetimi (POST /defter istemcisi)
   src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci, başvuru, bildirim, komisyon)
   scripts/                    Telegram webhook ve yerel dinleyici, günlük cronu elle çalıştırma (npm run cron:gunluk)
   vercel.json                 günlük cron (/api/cron/gunluk, 06:00 TR)
@@ -59,10 +59,11 @@ services/denetim/             FastAPI denetim servisi (Python); POST /denetim: d
   denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
   denetim/takvim/             iş günü hesabı
   denetim/model/              VisionProvider ve sağlayıcılar (gemini; ollama sunumdan önce)
+  denetim/defter/             POST /defter: defter özeti ve kontrolleri (şema, istem, kod kararları, sayfa kesitleri)
   denetim/pdf/                PDF sayfalarını resme çevirme, PDF yapı incelemesi
   denetim/degerlendirme/      değerlendirme komutu (python -m denetim.degerlendirme)
   tests/
-  test_seti/                  sentetik EK-1 test setinin üreticisi (python -m test_seti; Docker imajına girmez)
+  test_seti/                  sentetik EK-1 test setinin üreticisi (python -m test_seti; Docker imajına girmez); defter.py: sahte defterler (python -m test_seti.defter)
 data/akademik_takvim.json     akademik takvim ve tatiller (ilk veri; veritabanı buradan doldurulur)
 data/bilgi_merkezi.json       Staj Bilgi Merkezi ilk verisi: 17 adım, evraklar, duyuru, kaynak adresleri
 docs/                         kurallar, gereksinimler, kararlar, raporlar
@@ -72,6 +73,7 @@ test-data/ek1/belgeler.csv    her belgenin şablonu, yükleme zamanı, kaynağı
 test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanlış
 test-data/ek1/alanlar.json    her belgede modelin okuması gereken değerler (alan okuma doğruluğu için)
 test-data/ek1/sinama/         sınama kümesi: elle doldurulup taranmış SAHTE formlar; CSV'ler elle yazılır (README.md)
+test-data/defter/             SAHTE staj defterleri (3 PDF), belgeler.csv, etiketler.csv (test_seti.defter üretir)
 ```
 
 ## Yayın (deploy)
@@ -119,7 +121,8 @@ LOGBOOK_REVIEW (sayfa reddi) → LOGBOOK_PENDING
 - Her durum değişikliği `status_history` tablosuna yazılır ve bildirim üretir.
 - Yurt dışı stajda `SGK_CHECK` atlanır.
 - **Komisyon onayı durum değildir** (11. adım, rapor 11): onay `approvedAt` alanını doldurur, başvuru COMMISSION_REVIEW'da kalır; büroya toplu gönderimle SENT_TO_OFFICE olur. Komisyon reddi (COMMISSION_REVIEW → NEEDS_FIX) gerekçe ve yeniden yüklenecek evrakları (`fixDocuments`) ister; ana form istenmediyse düzeltilen başvuru yapay zekâya gitmeden komisyona döner (DRAFT → COMMISSION_REVIEW).
-- Günlük cron (`/api/cron/gunluk`, `CRON_SECRET`): başlangıca 3 gün kala SENT_TO_OFFICE → SGK_CHECK; başlangıç günü öğrenci SGK'yı işaretlediyse SGK_CHECK → IN_INTERNSHIP (yurt dışında doğrudan). Kurallar `src/lib/takip.ts`'de (saf, testli).
+- Günlük cron (`/api/cron/gunluk`, `CRON_SECRET`): başlangıca 3 gün kala SENT_TO_OFFICE → SGK_CHECK; başlangıç günü öğrenci SGK'yı işaretlediyse SGK_CHECK → IN_INTERNSHIP (yurt dışında doğrudan); bitişin ertesi günü IN_INTERNSHIP → LOGBOOK_PENDING. Kurallar `src/lib/takip.ts`'de (saf, testli).
+- **Defter ve aktarım (12. adım, rapor 12):** öğrenci defteri ve video linkini yükler → LOGBOOK_REVIEW (yapay zekâ sonucu uyarıdır, durum değiştirmez). Komisyon sayfa reddeder (→ LOGBOOK_PENDING, `rejectedPages`; öğrenci defterin tamamını yeniden yükler) ya da kabul eder (→ RECORD_PENDING). Sicil fişi yüklenir, "Stajı onayla" (→ APPROVED), toplu "Danışmana aktar" (→ TRANSFERRED). Danışmanın "not girildi" işareti `gradedAt` alanıdır, durum değildir; **GRADE_PENDING kullanılmaz.** Sicil fişini yalnızca komisyon görür.
 
 ## Belge denetimi (EK-1)
 
@@ -246,6 +249,13 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 - Komut: `python -m denetim.degerlendirme` (services/denetim içinde). Raporu `docs/raporlar/degerlendirme/<tarih>-<sağlayıcı>-<model>.md` ve `.json` olarak yazar: kabul kriteri 2, madde bazında yakalanan hata / yanlış red / kaçan hata, alan okuma doğruluğu (`alanlar.json`'a göre), belge başına süre (FO-07) ve farklar.
 - Modelin okumaları `services/denetim/.cache/` altında önbelleğe alınır (commit edilmez); aynı belge, model ve talimat sürümü için ikinci kez istek gitmez. `--sadece-onbellek` hiç istek göndermeden raporu yeniden üretir; `--belge ek1_07.pdf` tek belgeyi çalıştırır; `--karsilastir onceki.json` madde sonuçlarını önceki raporla yan yana koyar; `--ad-eki` aynı gün yazılmış başka bir raporun üstüne yazmayı önler.
 
+## Defter denetimi (12. adım)
+
+- `POST /defter` (denetim servisi): iki model çağrısı. `review_logbook`: bütün sayfalar, sayfa türü, tarih, günlük özet, son sayfadaki video linki ve karekod, genel özet, teknolojiler. `judge_logbook_marks`: günlük sayfaların alt %30'unun 200 dpi kesitlerinde imza ve kaşe var mı (tek çağrıda 20+ sayfanın imzası güvenilir gözlenemedi; rapor 12).
+- **Model gözlemler, kod karar verir** (`denetim/defter/karar.py`): günlük sayfa sayısı ≥ iş günü (kapak ve son sayfa sayılmaz), her günlük sayfada imza ve kaşe, son sayfada video linki ve karekod, link girilenle aynı, kopya sayfa (algısal özet, modelsiz). Kurallar GR-42 ve Bilgi Merkezi 14., 16. adımdan; yorumlar rapor 12'de.
+- Talimatlar `denetim/defter/istem.py`; metin değişirse `LOGBOOK_PROMPT_VERSION` / `LOGBOOK_MARKS_PROMPT_VERSION` artar. Ollama sağlayıcısı bu iki yöntemi de uygulamalı.
+- Sahte defterler `python -m test_seti.defter` ile üretilir, elle düzenlenmez. Demo defter sonuçları `prisma/demo-defter-sonuclari.ts`'e gömülüdür (yayında test-data yoktur); `etiketler.csv` ile aynı olduğu testle denetlenir.
+
 ## Bildirimler
 
 Kanallar: **site içi** (her zaman açık), **e-posta**, **Telegram**. WhatsApp yapılmayacak.
@@ -316,6 +326,6 @@ Her adımın raporu `docs/raporlar/` altındadır.
 9. ✅ Başvuru ve denetim entegrasyonu
 10. ✅ Bildirimler: site içi + e-posta, ardından Telegram (yayın botunun webhook'u yayından sonra kurulur)
 11. ✅ Komisyon paneli ve toplu e-posta
-12. Defter, sicil fişi, danışmana aktarım
+12. ✅ Defter, sicil fişi, danışmana aktarım
 13. Chatbot
 14. Durum çizelgesi ve son yayın

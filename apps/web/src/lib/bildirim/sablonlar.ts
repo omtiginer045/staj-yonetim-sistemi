@@ -45,7 +45,7 @@ export type StatusChangeContext = {
 
 /** Durum değiştirmeyen komisyon olayları: onay (11. adım) ve onay belgesi (GR-25). */
 export type CommissionActionContext = {
-  type: "COMMISSION_APPROVED" | "APPROVAL_LETTER";
+  type: "COMMISSION_APPROVED" | "APPROVAL_LETTER" | "GRADE_ENTERED";
   internship: InternshipSummary;
   student: Recipient;
 };
@@ -148,7 +148,7 @@ export function studentMessage(ctx: StatusChangeContext): Message {
     case "LOGBOOK_REVIEW>LOGBOOK_PENDING":
       return {
         title: "Defterinizdeki bazı sayfalar kabul edilmedi",
-        body: `${note ? `Komisyonun notu: ${note}\n\n` : ""}Reddedilen sayfaları düzeltip defteri yeniden yükleyin.`,
+        body: `${note ? `Komisyonun notu: ${note}\n\n` : ""}Reddedilen sayfaları düzeltip defterin tamamını tek PDF olarak yeniden yükleyin.`,
       };
   }
   switch (to) {
@@ -219,6 +219,14 @@ export function buildNotifications(ctx: EventContext): BuiltNotification[] {
         recipient: ctx.student,
         title: "Onay belgeniz hazır",
         body: "Staj komisyonunun imzalı onay belgesi başvuru sayfanıza eklendi; oradan indirebilirsiniz.",
+        link: LINKS.STUDENT,
+      }];
+      break;
+    case "GRADE_ENTERED":
+      list = [{
+        recipient: ctx.student,
+        title: "Danışmanınız staj notunuzu girdi",
+        body: "Danışmanınız staj notunuzun OBS'ye girildiğini işaretledi. Notunuzu OBS'den görebilirsiniz; staj süreciniz tamamlandı.",
         link: LINKS.STUDENT,
       }];
       break;

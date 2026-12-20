@@ -3,6 +3,7 @@
 import type { PrismaClient } from "../src/generated/prisma/client.ts";
 import { seedSettings } from "./ayarlar.ts";
 import { seedInfoCenter } from "./bilgi-merkezi-verisi.ts";
+import { seedDemoLogbooks } from "./demo-defter.ts";
 import { seedDemoSamples } from "./demo-ornekleri.ts";
 import { deleteFiles } from "../src/lib/depolama.ts";
 import { formatDay, LINKS } from "../src/lib/bildirim/sablonlar.ts";
@@ -23,6 +24,7 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
   await prisma.setting.update({ where: { unitId_key: { unitId: unit.id, key: "staj_burosu.eposta" } }, data: { value: "staj-burosu@example.com" } });
   await seedInfoCenter(prisma, unit.id);
   await seedDemoSamples(prisma, unit.id);
+  await seedDemoLogbooks(prisma, unit.id); // 12. adım: sahte defterler
   const verified = new Date();
   const base = { unitId: unit.id, emailVerifiedAt: verified, passwordHash: null, isActive: true };
 
@@ -42,8 +44,8 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
     },
   });
   const transferred = [
-    { name: "Ayşe Örnek", number: "202113709002", company: "Kurgu Yazılım A.Ş.", start: "2026-07-20", end: "2026-08-14", status: "TRANSFERRED" as const },
-    { name: "Mehmet Deneme", number: "202113709003", company: "Hayal Elektronik Ltd. Şti.", start: "2026-08-03", end: "2026-08-28", status: "GRADE_PENDING" as const },
+    { name: "Ayşe Örnek", number: "202113709002", company: "Kurgu Yazılım A.Ş.", start: "2026-07-20", end: "2026-08-14", status: "TRANSFERRED" as const, graded: false },
+    { name: "Mehmet Deneme", number: "202113709003", company: "Hayal Elektronik Ltd. Şti.", start: "2026-08-03", end: "2026-08-28", status: "TRANSFERRED" as const, graded: true },
   ];
   for (const t of transferred) {
     const user = await prisma.user.create({
@@ -56,6 +58,8 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
       data: {
         studentId: user.id, unitId: unit.id, companyName: t.company, startDate: at(t.start), endDate: at(t.end),
         workdays: 20, status: t.status,
+        // Not girildi işareti durum değil, alandır (rapor 12, karar 7).
+        ...(t.graded ? { gradedAt: new Date("2026-10-20T09:00:00Z"), gradedById: advisor.id } : {}),
         statusHistory: { create: [{ fromStatus: "APPROVED", toStatus: "TRANSFERRED", changedById: commission.id, note: "Demo verisi" }] },
       },
     });
@@ -65,7 +69,7 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
         userId: advisor.id, internshipId: internship.id, link: LINKS.ADVISOR,
         title: `Yeni staj aktarıldı: ${t.name} (${t.number})`,
         body: `${t.company} · ${formatDay(t.start)} – ${formatDay(t.end)}\nStaj komisyonu tamamladı; not girişinizi bekliyor.`,
-        readAt: t.status === "GRADE_PENDING" ? new Date() : null,
+        readAt: t.graded ? new Date() : null,
       },
     });
   }

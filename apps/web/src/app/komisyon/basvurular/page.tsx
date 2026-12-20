@@ -74,11 +74,12 @@ async function Applications({ searchParams }: { searchParams: Promise<Record<str
       where,
       orderBy: [{ startDate: "asc" }, { createdAt: "asc" }],
       take: 300,
-      include: { student: { select: { name: true, studentNumber: true } } },
+      include: { student: { select: { name: true, studentNumber: true, advisorId: true } } },
     }),
     loadOfficeSettings(user.unitId),
   ]);
   const today = todayIsoInTurkey();
+  const transferMode = query.filter === "aktarilacak";
   const rows: ListRow[] = internships.map((i) => {
     const start = iso(i.startDate);
     const sgkLate = i.status === "SGK_CHECK" && !i.sgkConfirmedAt && start !== null && start <= today;
@@ -91,8 +92,8 @@ async function Applications({ searchParams }: { searchParams: Promise<Record<str
       statusName: STATUS_NAMES[i.status],
       approved: Boolean(i.approvedAt) && i.status === "COMMISSION_REVIEW",
       objection: i.hasObjection,
-      selectable: i.status === "COMMISSION_REVIEW" && Boolean(i.approvedAt),
-      warning: sgkLate ? "SGK girişi işaretlenmedi" : null,
+      selectable: transferMode ? i.status === "APPROVED" : i.status === "COMMISSION_REVIEW" && Boolean(i.approvedAt),
+      warning: sgkLate ? "SGK girişi işaretlenmedi" : transferMode && !i.student.advisorId ? "danışman seçilmemiş" : null,
     };
   });
   const recipient =
@@ -109,7 +110,11 @@ async function Applications({ searchParams }: { searchParams: Promise<Record<str
       </Card>
       <Card title={`${REVIEW_FILTERS[query.filter]} (${rows.length})`}>
         {/* Liste boş olsa da tablo bileşeni kalır: gönderimden sonra sonuç mesajı ve Excel bağlantısı kaybolmasın. */}
-        <DispatchTable rows={rows} recipient={recipient} />
+        <DispatchTable
+          rows={rows}
+          mode={transferMode ? "aktarim" : "buro"}
+          recipient={transferMode ? "Seçilen stajlar öğrencilerin danışmanlarına aktarılır; danışmana ve öğrenciye bildirim gider (GR-50, GR-52)." : recipient}
+        />
         {settings.method === "eposta" && !settings.email && (
           <div className="mt-4">
             <Notice tone="warning">

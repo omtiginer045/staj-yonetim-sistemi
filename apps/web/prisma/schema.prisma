@@ -71,6 +71,7 @@ model User {
   uploads            Document[]
   notifications      Notification[]
   approvals          Internship[]        @relation("InternshipApprover")
+  grades             Internship[]        @relation("InternshipGrader")
   dispatchesSent     OfficeDispatch[]
 
   @@index([unitId, role])
@@ -198,6 +199,13 @@ model Internship {
   sgkConfirmedAt DateTime? // GR-31: öğrenci SGK işe girişini kontrol ettiğini işaretledi
   obsConfirmedAt DateTime? // GR-31: öğrenci OBS'ye staj bilgilerini girdiğini işaretledi
 
+  // Defter, sicil fişi, aktarım (12. adım, rapor 12)
+  rejectedPages     Int[] // GR-43: komisyonun son sayfa reddi (öğrenci defterin tamamını yeniden yükler)
+  logbookAcceptedAt DateTime? // komisyon defteri kabul etti (LOGBOOK_REVIEW → RECORD_PENDING)
+  gradedAt          DateTime? // danışman "not girildi" dedi; durum değişmez (rapor 12, karar 7)
+  gradedById        String?
+  gradedBy          User?     @relation("InternshipGrader", fields: [gradedById], references: [id], onDelete: SetNull)
+
   statusHistory      StatusHistory[]
   documents          Document[]
   objections         Objection[]
@@ -255,6 +263,7 @@ model Document {
 
   checkResults     CheckResult[]
   markFingerprints MarkFingerprint[]
+  logbookChecks    LogbookCheck[]
 
   @@index([internshipId, kind])
   @@map("documents")
@@ -456,7 +465,8 @@ model Objection {
 /// Yayındaki demo: öğrenci dosya yüklemez, sahte test setinden örnek seçer (KVKK). uploadedAt madde 21 için
 /// belgeler.csv'deki yükleme zamanıdır; fields formu önceden doldurur (alanlar.json).
 model DemoSample {
-  id          String   @id @default(cuid())
+  id          String       @id @default(cuid())
+  kind        DocumentKind @default(EK1) // EK1: başvuru formu örneği; LOGBOOK: sahte defter (12. adım)
   unitId      String
   unit        Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
   sortOrder   Int
@@ -477,6 +487,7 @@ enum NotificationEventType {
   STATUS_CHANGED // changeStatus üretir (her durum değişikliği)
   COMMISSION_APPROVED // komisyon onayladı; durum değişmez (11. adım)
   APPROVAL_LETTER // komisyon imzalı onay belgesini yükledi (GR-25)
+  GRADE_ENTERED // danışman notu girdiğini işaretledi (12. adım)
   SGK_REMINDER // GR-30: stajdan 3 gün önce (11. adımda zamanlanır)
   CHAT_ANSWERED // GR-64: komisyon chatbot sorusunu cevapladı (13. adım)
   CHAT_UNANSWERED // GR-64: chatbot cevaplayamadı, komisyona düşer (13. adım)
@@ -574,4 +585,24 @@ model OfficeDispatch {
 
   @@index([unitId, createdAt])
   @@map("office_dispatches")
+}
+
+/// GR-41, GR-42: defterin yapay zekâ özeti ve kontrolleri (denetim servisi POST /defter). Sonuç uyarıdır;
+/// defteri komisyon kabul eder ya da sayfa reddeder (GR-43). Biçimler servis cevabındaki gibidir.
+model LogbookCheck {
+  id             String   @id @default(cuid())
+  documentId     String
+  document       Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  provider       String
+  model          String
+  promptVersions Json
+  pageCount      Int
+  summary        Json // { genel, teknolojiler[], gunler[{ sayfa, tarih, ozet }] }
+  pages          Json // [{ sayfa, tur, tarih, imza, kase, gozlem }]
+  lastPage       Json // { video_linki, karekod }
+  checks         Json // [{ kod, baslik, sonuc, gerekce, sayfalar[] }]
+  createdAt      DateTime @default(now())
+
+  @@index([documentId, createdAt])
+  @@map("logbook_checks")
 }

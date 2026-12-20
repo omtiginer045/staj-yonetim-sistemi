@@ -9,6 +9,7 @@ export type TrackedInternship = {
   status: InternshipStatus;
   abroad: boolean;
   startDate: string | null; // YYYY-MM-DD
+  endDate: string | null; // YYYY-MM-DD
   sgkConfirmed: boolean;
 };
 
@@ -24,6 +25,7 @@ function daysBetween(fromIso: string, toIso: string): number {
  * - SENT_TO_OFFICE, yurt dışı: SGK adımı atlanır; başlangıç günü geldiyse → IN_INTERNSHIP.
  * - SGK_CHECK: başlangıç günü geldiyse ve öğrenci SGK girişini işaretlediyse → IN_INTERNSHIP.
  *   İşaretlemediyse SGK_CHECK'te kalır (komisyon listesinde uyarı).
+ * - IN_INTERNSHIP: bitiş günü geçtiyse → LOGBOOK_PENDING (defter ve video bekleniyor; 12. adım).
  */
 export function dailySteps(internship: TrackedInternship, todayIso: string): Step[] {
   if (!internship.startDate) return [];
@@ -33,19 +35,26 @@ export function dailySteps(internship: TrackedInternship, todayIso: string): Ste
 
   if (status === "SENT_TO_OFFICE") {
     if (internship.abroad) {
-      if (left <= 0) steps.push({ from: status, to: "IN_INTERNSHIP", note: "Yurt dışı staj: SGK adımı atlandı, staj başladı." });
-      return steps;
-    }
-    if (left <= SGK_REMINDER_DAYS) {
+      if (left <= 0) {
+        steps.push({ from: status, to: "IN_INTERNSHIP", note: "Yurt dışı staj: SGK adımı atlandı, staj başladı." });
+        status = "IN_INTERNSHIP";
+      }
+    } else if (left <= SGK_REMINDER_DAYS) {
       steps.push({ from: status, to: "SGK_CHECK", note: `Staja ${Math.max(left, 0)} gün kaldı: SGK işe giriş kontrolü.` });
       status = "SGK_CHECK";
     }
   }
   if (status === "SGK_CHECK" && left <= 0 && internship.sgkConfirmed) {
     steps.push({ from: status, to: "IN_INTERNSHIP", note: "Staj başladı (öğrenci SGK girişini işaretledi)." });
+    status = "IN_INTERNSHIP";
+  }
+  if (status === "IN_INTERNSHIP" && internship.endDate && daysBetween(todayIso, internship.endDate) < 0) {
+    steps.push({ from: status, to: "LOGBOOK_PENDING", note: "Staj bitti: staj defteri ve video bekleniyor." });
   }
   return steps;
 }
 
 /** SGK ve OBS işaretleri hangi durumlarda yapılabilir (GR-31). */
 export const SGK_MARK_STATUSES: InternshipStatus[] = ["SENT_TO_OFFICE", "SGK_CHECK", "IN_INTERNSHIP"];
+/** Günlük cronun incelediği durumlar. */
+export const TRACKED_STATUSES: InternshipStatus[] = ["SENT_TO_OFFICE", "SGK_CHECK", "IN_INTERNSHIP"];

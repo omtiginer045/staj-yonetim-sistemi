@@ -10,6 +10,7 @@ import {
   demoOnayBelgesiEkle,
   onayBelgesiYukle,
 } from "@/app/eylemler/komisyon";
+import { danismanaAktar } from "@/app/eylemler/defter";
 import { ResultMessage, SubmitButton, useFormAction } from "@/components/form";
 
 export type ListRow = {
@@ -25,15 +26,20 @@ export type ListRow = {
   warning: string | null;
 };
 
-/** GR-20, GR-23: liste; onaylı ve gönderilmemiş satırlar seçilip tek Excel'le staj bürosuna gönderilir. */
+/**
+ * GR-20, GR-23, GR-50: liste. "buro": onaylı ve gönderilmemiş başvurular seçilip tek Excel'le staj bürosuna
+ * gönderilir. "aktarim": onaylı stajlar seçilip danışmana aktarılır.
+ */
 export function DispatchTable({
   rows,
   recipient,
+  mode = "buro",
 }: {
   rows: ListRow[];
   recipient: string;
+  mode?: "buro" | "aktarim";
 }) {
-  const [state, action, key] = useFormAction(buroyaGonder);
+  const [state, action, key] = useFormAction(mode === "aktarim" ? danismanaAktar : buroyaGonder);
   const selectable = rows.filter((r) => r.selectable).map((r) => r.id);
   const [picked, setSelected] = useState<string[]>([]);
   // Gönderilen satırlar seçilebilir olmaktan çıkar: seçim yalnızca hâlâ gönderilebilenleri sayar.
@@ -129,12 +135,14 @@ export function DispatchTable({
       )}
       {selectable.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
-          <SubmitButton>Staj bürosuna gönder ({selected.length})</SubmitButton>
+          <SubmitButton>
+            {mode === "aktarim" ? `Danışmana aktar (${selected.length})` : `Staj bürosuna gönder (${selected.length})`}
+          </SubmitButton>
           <p className="text-sm text-slate-600">{recipient}</p>
         </div>
       )}
       <ResultMessage state={state} />
-      {state.url && (
+      {mode === "buro" && state.url && (
         <a
           href={state.url}
           className="inline-block text-sm font-semibold text-teal-800 underline-offset-2 hover:underline"

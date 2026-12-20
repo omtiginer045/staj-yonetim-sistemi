@@ -5,6 +5,7 @@ Kodun başka hiçbir yerinde model SDK'sı doğrudan çağrılmaz (CLAUDE.md, "M
 
 from typing import Protocol
 
+from denetim.defter.sema import LogbookMarks, LogbookReading
 from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement
 from denetim.model.okuma import Ek1Reading
 
@@ -39,4 +40,13 @@ class VisionProvider(Protocol):
 
     def judge_marks(self, crops: dict[str, bytes]) -> Ek1MarksJudgement:
         """Kaşe ve imza kesitlerine (PNG; anahtarlar MARK_CAPTIONS'takiler) bakarak ıslaklık ve yapıştırma gözlemi yazar."""
+        ...
+
+    def review_logbook(self, pages: list[bytes]) -> LogbookReading:
+        """Staj defterinin sayfalarını (JPEG) okur: sayfa türü, tarih, günlük özet, imza ve kaşe gözlemi,
+        son sayfadaki video linki ve karekod, genel özet ve teknolojiler (GR-41, GR-42). Karar vermez."""
+        ...
+
+    def judge_logbook_marks(self, crops: dict[int, bytes]) -> LogbookMarks:
+        """Günlük sayfaların alt kısmından kesitler (JPEG; anahtar sayfa numarası): imza ve kaşe var mı (GR-42)."""
         ...
