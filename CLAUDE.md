@@ -47,11 +47,11 @@ Denetim kurallarında yazmayan bir şeyi kural gibi uygulama. Emin değilsen sor
 
 ```
 apps/web/                     Next.js uygulaması (TypeScript)
-  prisma/                     şema, migration'lar, seed.ts, ayarlar.ts, bilgi-merkezi-verisi.ts, demo-verisi.ts
-  src/lib/                    db, yetki (veri erişim katmanı), doğrulama, token, e-posta, denetim kaydı
+  prisma/                     şema, migration'lar, seed.ts, ayarlar.ts, bilgi-merkezi-verisi.ts, demo-verisi.ts, demo-ornekleri.ts
+  src/lib/                    db, yetki (veri erişim katmanı), doğrulama, token, e-posta, denetim kaydı, depolama, denetim istemcisi, başvuru kararları
   src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci)
 docker-compose.yml            yerel PostgreSQL + Mailpit
-services/denetim/             FastAPI denetim servisi (Python)
+services/denetim/             FastAPI denetim servisi (Python); POST /denetim: denetim/api.py
   denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
   denetim/takvim/             iş günü hesabı
   denetim/model/              VisionProvider ve sağlayıcılar (gemini; ollama sunumdan önce)
@@ -85,7 +85,7 @@ Site yayınlanacak; hoca canlı adres üzerinden inceleyecek.
 - **Danışman–öğrenci eşleşmesi:** öğrenci kayıtta (ve sonra profilinde) danışmanını, komisyonun oluşturduğu danışman listesinden seçer. Danışman seçilmeden başvuru yapılamaz. Komisyon bir öğrencinin danışmanını değiştirebilir; değişiklik loglanır.
 - Danışman paneli yalnızca kendi öğrencilerinin `TRANSFERRED` ve `GRADE_PENDING` durumundaki stajlarını gösterir (ad, numara, başlangıç–bitiş, firma). Danışman "not girildi" diye işaretleyebilir.
 - Bir staj danışmana aktarıldığında **danışmana da bildirim gider** (site içi + e-posta).
-- **Demo hesapları:** giriş sayfasında "öğrenci / komisyon / danışman olarak dene" seçenekleri. Bunlar sahte verilerle dolu bir demo ortamına bağlanır ve yalnızca `DEMO_MODE=true` iken görünür. Demo ortamı aynı veritabanında ayrı bir birimdir (`Unit.isDemo`, kısa adı `DEMO`); demo hesaplarının şifresi yoktur, demo biriminde e-posta gönderilmez. Her adım kendi demo verisini `prisma/demo-verisi.ts`'e ekler; `npm run demo:reset` sıfırlar.
+- **Demo hesapları:** giriş sayfasında "öğrenci / komisyon / danışman olarak dene" seçenekleri. Bunlar sahte verilerle dolu bir demo ortamına bağlanır ve yalnızca `DEMO_MODE=true` iken görünür. Demo ortamı aynı veritabanında ayrı bir birimdir (`Unit.isDemo`, kısa adı `DEMO`); demo hesaplarının şifresi yoktur, demo biriminde e-posta gönderilmez. Her adım kendi demo verisini `prisma/demo-verisi.ts`'e ekler; `npm run demo:reset` sıfırlar. Demo öğrencisi dosya yüklemez, sahte test setinden örnek seçer (`demo_samples`; yayına gerçek belge girmesin).
 - **Uygulama (7. adım, rapor 07):** Auth.js v5 (Credentials, JWT oturumu, 8 saat), şifreler argon2id, tek kullanımlık bağlantılar (e-posta doğrulama 24 saat, şifre belirleme 48 saat) veritabanında yalnızca SHA-256 özetiyle. Komisyon ve danışman hesapları "şifreni belirle" davetiyle açılır; ilk komisyon hesabını `db:seed` oluşturur. Yayında öğrenci kaydı kapalıdır (`REGISTRATION_ENABLED=false`): gerçek öğrenci verisi toplanmaz.
 - **Yetki:** her sayfa `requireUser(roller)`, her sunucu eylemi `requireActionUser(roller)` ile başlar (`src/lib/yetki.ts`); kullanıcı her istekte veritabanından okunur (devre dışı hesap oturumu düşer). Komisyon yalnızca kendi biriminin kullanıcılarına dokunur. Giriş, hesap ve danışman işlemleri `audit_logs`'a yazılır.
 
@@ -139,6 +139,8 @@ LOGBOOK_REVIEW (sayfa reddi) → LOGBOOK_PENDING
 | Kuralla karar | `kural` | Model **yalnızca alandaki değeri okur** (ör. TC numarasını metin olarak çıkarır). Doğru/yanlış kararını **kod** verir. Bu doğrulayıcılar saf fonksiyondur ve birim testi yazılır. |
 | Modelle karar | `model` | Görsel dil modeli belgeye bakıp mantıksal değerlendirmeyle karar verir. |
 | Model ve PDF incelemesi | `model_pdf` | Model kararına ek olarak PDF'in iç yapısı incelenir (gömülü resimler, çözünürlük, başka belgelerde aynı görüntünün tekrarı). |
+
+Uç nokta (9. adım): `POST /denetim`, API anahtarıyla; istek JSON, PDF base64 (çok parçalı form için yeni bağımlılık gerekmesin), bağlam: yükleme zamanı, takvim, bilinen işaretler. Web uygulaması denetimi `after()` ile arka planda çağırır, sonucu `check_results`'a yazar (`src/lib/denetim.ts`).
 
 Akış: `PDF → (1) model kararları (judge): 0, 9, 10, 25 ve kaşe/imzaların varlığı ve yeri → (2) alan çıkarımı: model, alan başına ham değer → (3) kural doğrulayıcıları: kod → (4) kaşe ve imza kesitleri (judge_marks): ıslaklık ve yapıştırma → (5) PDF yapı incelemesi → madde listesi` (`denetim/akis.py`).
 
@@ -293,7 +295,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 6. ✅ Model ve PDF maddeleri (0, 9, 10, 19, 20, 22, 25)
 7. ✅ Veritabanı şeması, roller, giriş, demo hesapları
 8. ✅ Staj Bilgi Merkezi
-9. Başvuru ve denetim entegrasyonu
+9. ✅ Başvuru ve denetim entegrasyonu
 10. Bildirimler: site içi + e-posta, ardından Telegram
 11. Komisyon paneli ve toplu e-posta
 12. Defter, sicil fişi, danışmana aktarım

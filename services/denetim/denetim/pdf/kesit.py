@@ -11,6 +11,8 @@ Kesitte işaretin çevresi de bir payla yer alır, böylece model işareti çevr
 
 import pymupdf
 
+from denetim.pdf.sayfalar import UnreadablePdfError
+
 CROP_DPI = 300
 CROP_MARGIN = 0.03  # kutu her yönde sayfa boyutunun bu kadarı daha genişletilir (çevredeki matbu yazı)
 FALLBACK_DPI = 150  # model yer bildirmezse sayfanın tamamı gönderilir
@@ -20,7 +22,7 @@ def _open(pdf: bytes) -> pymupdf.Document:
     try:
         return pymupdf.open(stream=pdf, filetype="pdf")
     except Exception as exc:  # PyMuPDF bozuk dosyada farklı hata türleri fırlatır
-        raise ValueError("Dosya okunabilir bir PDF değil.") from exc
+        raise UnreadablePdfError("Dosya okunabilir bir PDF değil.") from exc
 
 
 def render_crop(pdf: bytes, page: int, rect: tuple[float, float, float, float], *, dpi: int = CROP_DPI) -> bytes:

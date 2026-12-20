@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   announcementSchema,
+  applicationSchema,
   infoSettingsSchema,
   infoStepSchema,
   isStudentEmail,
@@ -131,5 +132,33 @@ describe("Bilgi Merkezi formları (GR-03, GR-07)", () => {
     expect(at("https://kotu-site.com/y.pdf")).toBe(false);
     expect(at("https://balikesir.edu.tr.kotu-site.com/y.pdf")).toBe(false);
     expect(at("https://kotubalikesir.edu.tr/y.pdf")).toBe(false);
+  });
+});
+
+describe("Başvuru formu (GR-11, GR-12)", () => {
+  const form = {
+    kind: "SUMMER", companyName: "Kurgu Yazılım A.Ş.", companyCity: "Balıkesir", companyPhone: "0266 000 12 34",
+    companyEmail: "ik@kurgu.example.com", engineerName: "Ahmet Karaca", engineerTitle: "Yazılım Mühendisi",
+    startDate: "2026-08-03", endDate: "2026-08-28",
+  };
+
+  it("geçerli form; işaretsiz kutular false", () => {
+    const parsed = applicationSchema.parse({ ...form, paid: "on" });
+    expect(parsed).toMatchObject({ kind: "SUMMER", paid: true, abroad: false, saturdayWork: false, companyEmail: "ik@kurgu.example.com" });
+  });
+
+  it("bitiş başlangıçtan önce olamaz", () => {
+    const result = applicationSchema.safeParse({ ...form, endDate: "2026-08-01" });
+    expect(result.success).toBe(false);
+  });
+
+  it("geçersiz e-posta, kısa telefon ve bilinmeyen tür reddedilir", () => {
+    expect(applicationSchema.safeParse({ ...form, companyEmail: "ik@kurgu" }).success).toBe(false);
+    expect(applicationSchema.safeParse({ ...form, companyPhone: "612 14" }).success).toBe(false);
+    expect(applicationSchema.safeParse({ ...form, kind: "WINTER" }).success).toBe(false);
+  });
+
+  it("takvimde olmayan tarih reddedilir", () => {
+    expect(applicationSchema.safeParse({ ...form, startDate: "2026-06-31" }).success).toBe(false);
   });
 });

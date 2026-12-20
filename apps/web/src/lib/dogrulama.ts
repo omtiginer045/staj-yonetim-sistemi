@@ -130,6 +130,38 @@ export const infoSettingsSchema = z
   })
   .refine((data) => data.summerStart <= data.summerEnd, { path: ["summerEnd"], message: "Yaz başvuru dönemi başlangıçtan sonra bitmeli." });
 
+// ── Staj başvurusu (GR-11, GR-12) ─────────────────────────────────────────────
+
+/** Takvimde var olan YYYY-MM-DD (ör. 2026-06-31 reddedilir). */
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+const isoDate = (label: string) => z.string().trim().refine(isIsoDate, `${label} geçerli bir tarih olmalı.`);
+const checkbox = z.preprocess((value) => value === "on" || value === "true" || value === true, z.boolean());
+const text = (label: string, min: number, max: number) =>
+  z.string().trim().min(min, `${label} en az ${min} karakter olmalı.`).max(max, `${label} en çok ${max} karakter olabilir.`);
+
+export const applicationSchema = z
+  .object({
+    kind: z.enum(["SUMMER", "TERM"], { message: "Staj türünü seçin." }),
+    abroad: checkbox,
+    paid: checkbox,
+    saturdayWork: checkbox,
+    companyName: text("Firma adı", 2, 200),
+    companyCity: z.string().trim().max(100, "Şehir en çok 100 karakter olabilir.").transform((value) => value || null),
+    companyPhone: z.string().trim().refine((value) => value.replace(/\D/g, "").length >= 10 && value.replace(/\D/g, "").length <= 15,
+      "Firma telefonu alan koduyla birlikte en az 10 haneli olmalı."),
+    companyEmail: z.string().trim().max(200).email("Geçerli bir firma e-postası yazın.").transform(normalizeEmail),
+    engineerName: text("Sorumlu mühendisin adı", 3, 100),
+    engineerTitle: text("Sorumlu mühendisin unvanı", 2, 100),
+    startDate: isoDate("Başlangıç tarihi"),
+    endDate: isoDate("Bitiş tarihi"),
+  })
+  .refine((data) => data.startDate <= data.endDate, { path: ["endDate"], message: "Bitiş tarihi başlangıçtan önce olamaz." });
+
 export type FieldErrors = Record<string, string>;
 
 /** zod hatalarını alan → ilk mesaj biçimine çevirir (formda alanın altında gösterilir). */
