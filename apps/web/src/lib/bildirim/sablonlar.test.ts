@@ -122,6 +122,19 @@ describe("alıcılar", () => {
     expect(buildNotifications({ type: "CHAT_UNANSWERED", question: "Defter elle mi yazılır?", commission: [person("k", "COMMISSION")] })[0].title)
       .toBe("Chatbot bir soruyu cevaplayamadı");
     expect(buildNotifications({ type: "CHAT_ANSWERED", question: "Defter?", student: s })[0].title).toBe("Sorunuz cevaplandı");
+    const unanswered = buildNotifications({ type: "CHAT_UNANSWERED", question: "Defter?", commission: [person("k", "COMMISSION")] })[0];
+    expect(unanswered.link).toBe("/komisyon/chatbot");
+  });
+  it("chatbot cevabı: cevaplandı, doğrulandı, düzeltildi (GR-64, GR-65)", () => {
+    const s = person("ogrenci", "STUDENT");
+    const build = (result?: "cevaplandi" | "dogrulandi" | "duzeltildi") =>
+      buildNotifications({ type: "CHAT_ANSWERED", question: "Defter elle mi?", student: s, result, answer: "Bilgisayarla yazılır." })[0];
+    expect(build().title).toBe("Sorunuz cevaplandı");
+    expect(build("dogrulandi").title).toBe("Chatbot'un cevabı doğrulandı");
+    const fixed = build("duzeltildi");
+    expect(fixed.title).toBe("Chatbot'un cevabı düzeltildi");
+    expect(fixed.body).toBe("Staj komisyonu chatbot'un sorunuza verdiği cevabı inceledi ve düzeltti; doğru cevap aşağıda.\nSoru: \"Defter elle mi?\"\nCevap: Bilgisayarla yazılır.");
+    expect(fixed.link).toBe("/ogrenci/sorularim");
   });
 });
 

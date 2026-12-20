@@ -24,6 +24,7 @@ const SECTIONS = [
   ["evraklar", "Evraklar"],
   ["hesaplayici", "Tarih hesaplayıcı"],
   ["kaynaklar", "Yönerge ve el kitabı"],
+  ["sss", "Sık sorulan sorular"],
 ] as const;
 
 function Section({ id, children }: { id: string; children: ReactNode }) {
@@ -42,11 +43,18 @@ async function InfoCenter({ searchParams }: { searchParams: SearchParams }) {
   if (!unitId) return <Notice tone="warning">Bilgi Merkezi içeriği henüz yüklenmedi.</Notice>;
 
   const isStudent = user?.role === "STUDENT";
-  const [data, calendar, internship, params] = await Promise.all([
+  const [data, calendar, internship, params, faq] = await Promise.all([
     loadInfoCenter(unitId),
     loadCalendar(),
     isStudent ? prisma.internship.findFirst({ where: { studentId: user.id }, orderBy: { updatedAt: "desc" }, select: { status: true } }) : null,
     searchParams,
+    // GR-09: komisyonun doğrulayıp "SSS'de göster" dediği chatbot cevapları (13. adım).
+    prisma.chatQuestion.findMany({
+      where: { unitId, inKnowledgeBase: true, showInFaq: true, reviewedAnswer: { not: null } },
+      orderBy: { reviewedAt: "desc" },
+      take: 50,
+      select: { id: true, question: true, kbQuestion: true, reviewedAnswer: true },
+    }),
   ]);
   const filter = parseDocumentFilter({ tur: first(params.tur), ucret: first(params.ucret) });
 
@@ -73,6 +81,23 @@ async function InfoCenter({ searchParams }: { searchParams: SearchParams }) {
       </Section>
       <Section id="kaynaklar">
         <Resources yonerge={data.settings.yonerge} elKitabi={data.settings.elKitabi} />
+      </Section>
+      <Section id="sss">
+        <Card title="Sık sorulan sorular">
+          {faq.length === 0 ? (
+            <p className="text-slate-600">Henüz soru eklenmedi. Sorunuzu sağ alttaki &quot;Staj asistanı&quot;na sorabilirsiniz.</p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {faq.map((f) => (
+                <details key={f.id} className="py-3">
+                  <summary className="cursor-pointer font-medium text-slate-900">{f.kbQuestion ?? f.question}</summary>
+                  <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{f.reviewedAnswer}</p>
+                </details>
+              ))}
+            </div>
+          )}
+          <p className="mt-3 text-xs text-slate-500">Cevapları staj komisyonu doğruladı; staj asistanı da bu cevapları kullanır.</p>
+        </Card>
       </Section>
     </div>
   );

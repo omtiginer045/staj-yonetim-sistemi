@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Chatbot } from "@/components/sohbet/sohbet";
 import { TopBar } from "@/components/ust-bar";
 import "./globals.css";
 
@@ -13,7 +14,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="tr">
       <body className="min-h-dvh bg-slate-50 text-slate-900 antialiased">
         <TopBar />
-        <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+        <main className="mx-auto max-w-5xl px-4 pt-8 pb-24">{children}</main>
+        <Chatbot />
       </body>
     </html>
   );

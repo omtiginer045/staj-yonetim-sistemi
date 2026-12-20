@@ -16,11 +16,11 @@ datasource db {
 
 /// Bölüm (FO-09: ayarlar, içerik ve kontrol maddeleri birim bazında). Demo birimi demo verisini yalıtır.
 model Unit {
-  id            String         @id @default(cuid())
+  id            String           @id @default(cuid())
   name          String
-  shortName     String         @unique
-  isDemo        Boolean        @default(false)
-  createdAt     DateTime       @default(now())
+  shortName     String           @unique
+  isDemo        Boolean          @default(false)
+  createdAt     DateTime         @default(now())
   users         User[]
   settings      Setting[]
   internships   Internship[]
@@ -29,6 +29,8 @@ model Unit {
   announcements Announcement[]
   demoSamples   DemoSample[]
   dispatches    OfficeDispatch[]
+  knowledge     KnowledgeChunk[]
+  chatQuestions ChatQuestion[]
 
   @@map("units")
 }
@@ -73,6 +75,8 @@ model User {
   approvals          Internship[]        @relation("InternshipApprover")
   grades             Internship[]        @relation("InternshipGrader")
   dispatchesSent     OfficeDispatch[]
+  chatQuestions      ChatQuestion[]      @relation("ChatAsker")
+  chatReviews        ChatQuestion[]      @relation("ChatReviewer")
 
   @@index([unitId, role])
   @@map("users")
@@ -468,14 +472,14 @@ model DemoSample {
   id          String       @id @default(cuid())
   kind        DocumentKind @default(EK1) // EK1: başvuru formu örneği; LOGBOOK: sahte defter (12. adım)
   unitId      String
-  unit        Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  unit        Unit         @relation(fields: [unitId], references: [id], onDelete: Cascade)
   sortOrder   Int
   fileName    String
   description String
   knownErrors String
   uploadedAt  DateTime
   fields      Json
-  storageKey  String   @unique
+  storageKey  String       @unique
 
   @@index([unitId, sortOrder])
   @@map("demo_samples")
@@ -489,7 +493,7 @@ enum NotificationEventType {
   APPROVAL_LETTER // komisyon imzalı onay belgesini yükledi (GR-25)
   GRADE_ENTERED // danışman notu girdiğini işaretledi (12. adım)
   SGK_REMINDER // GR-30: stajdan 3 gün önce (11. adımda zamanlanır)
-  CHAT_ANSWERED // GR-64: komisyon chatbot sorusunu cevapladı (13. adım)
+  CHAT_ANSWERED // GR-64, GR-65: komisyon soruyu cevapladı, cevabı doğruladı ya da düzeltti (payload.sonuc)
   CHAT_UNANSWERED // GR-64: chatbot cevaplayamadı, komisyona düşer (13. adım)
 }
 
@@ -514,18 +518,18 @@ model NotificationEvent {
 
 /// Site içi bildirim (GR-70). Metin olay işlenirken şablondan üretilip saklanır; şablon değişse de geçmiş aynı kalır.
 model Notification {
-  id           String            @id @default(cuid())
+  id           String             @id @default(cuid())
   userId       String
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   eventId      String?
   event        NotificationEvent? @relation(fields: [eventId], references: [id], onDelete: Cascade)
   internshipId String?
-  internship   Internship?       @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  internship   Internship?        @relation(fields: [internshipId], references: [id], onDelete: Cascade)
   title        String
   body         String
   link         String?
   readAt       DateTime?
-  createdAt    DateTime          @default(now())
+  createdAt    DateTime           @default(now())
 
   deliveries NotificationDelivery[]
 
@@ -605,4 +609,80 @@ model LogbookCheck {
 
   @@index([documentId, createdAt])
   @@map("logbook_checks")
+}
+
+// ── Chatbot (13. adım, GR-60…GR-67) ──────────────────────────────────────────────────────────────────
+
+enum KnowledgeSource {
+  YONERGE // Mühendislik-Mimarlık Fakültesi Staj Yönergesi
+  EL_KITABI // Bilgisayar Mühendisliği Staj İşlemleri (el kitabı)
+}
+
+/// Yönerge ve el kitabının parçaları. İlk veri data/kaynaklar/*.md (PDF'lerden çıkarılıp elle gözden geçirildi);
+/// seed birim bazında yazar. Bilgi Merkezi, takvim ve ayarlar parça olarak saklanmaz, her soruda canlı okunur.
+model KnowledgeChunk {
+  id        String          @id @default(cuid())
+  unitId    String
+  unit      Unit            @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  source    KnowledgeSource
+  title     String // "Madde 6: Staj dönemi"
+  page      Int? // PDF'teki sayfa; bağlantı #page=N
+  text      String
+  sortOrder Int
+
+  @@unique([unitId, source, sortOrder])
+  @@map("knowledge_chunks")
+}
+
+/// Chatbot cevabının türü: gösterilen cevabı kod seçer (src/lib/sohbet/karar.ts).
+enum ChatOutcome {
+  ANSWERED // model kaynaklardan cevapladı (komisyon inceler, GR-65)
+  OFF_TOPIC // staj dışı (GR-63)
+  UNKNOWN // kaynaklarda yok ya da tarih denetimi geçmedi; komisyona gider (GR-64)
+  CALCULATION // tarih hesabı kodla (GR-62)
+  STATUS // başvuru durumu kodla (GR-67)
+  ERROR // model ya da servis cevap vermedi; komisyona gitmez
+}
+
+enum ChatReview {
+  PENDING // incelenmedi (ANSWERED, UNKNOWN, OFF_TOPIC)
+  VERIFIED // komisyon yapay zekânın cevabını doğru buldu
+  CORRECTED // komisyon cevabı düzeltti
+  ANSWERED // komisyon cevaplanamayan soruyu cevapladı
+  DISMISSED // incelemeye gerek yok (ör. gerçekten konu dışı)
+}
+
+/// Chatbot'a sorulan her soru ve cevabı. Doğrulanmış, düzeltilmiş ve komisyonun cevapladığı sorular bilgi
+/// tabanına girer (GR-66): sonraki sorularda "Komisyonun cevabı" kaynağı olarak gönderilir.
+model ChatQuestion {
+  id            String      @id @default(cuid())
+  unitId        String
+  unit          Unit        @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation("ChatAsker", fields: [userId], references: [id], onDelete: Cascade)
+  question      String
+  answer        String // öğrenciye gösterilen cevap
+  modelAnswer   String? // modelin yazdığı cevap (tarih denetimine takıldıysa gösterilmez; FO-10)
+  note          String? // kodun kararının gerekçesi (ör. "cevaptaki 12.09.2027 kaynaklarda yok")
+  outcome       ChatOutcome
+  sources       Json // [{ id, label, href }]
+  provider      String?
+  model         String?
+  promptVersion String?
+  durationMs    Int?
+  createdAt     DateTime    @default(now())
+
+  review          ChatReview @default(PENDING)
+  reviewedAnswer  String? // VERIFIED: modelin cevabı; CORRECTED / ANSWERED: komisyonun cevabı
+  kbQuestion      String? // bilgi tabanına giren soru metni (komisyon kişisel bilgiyi çıkarabilir)
+  inKnowledgeBase Boolean    @default(false)
+  showInFaq       Boolean    @default(false) // GR-09: Bilgi Merkezi'nde SSS
+  reviewedById    String?
+  reviewedBy      User?      @relation("ChatReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+
+  @@index([unitId, review, createdAt])
+  @@index([userId, createdAt])
+  @@index([unitId, inKnowledgeBase])
+  @@map("chat_questions")
 }

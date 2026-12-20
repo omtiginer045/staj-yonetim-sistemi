@@ -10,12 +10,14 @@ import { ROLE_NAMES } from "./ui";
 const NAV: Record<string, { href: string; label: string }[]> = {
   STUDENT: [
     { href: "/ogrenci", label: "Başvurum" },
+    { href: "/ogrenci/sorularim", label: "Sorularım" },
     { href: "/ogrenci/profil", label: "Profil" },
   ],
   COMMISSION: [
     { href: "/komisyon", label: "Panel" },
     { href: "/komisyon/basvurular", label: "Başvurular" },
     { href: "/komisyon/arsiv", label: "Arşiv" },
+    { href: "/komisyon/chatbot", label: "Chatbot" },
     { href: "/komisyon/kullanicilar", label: "Kullanıcılar" },
     { href: "/komisyon/bilgi-merkezi", label: "İçerik" },
     { href: "/komisyon/ayarlar", label: "Ayarlar" },

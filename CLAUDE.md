@@ -51,8 +51,9 @@ apps/web/                     Next.js uygulaması (TypeScript)
   src/lib/                    db, yetki (veri erişim katmanı), doğrulama, token, e-posta, denetim kaydı, depolama, denetim istemcisi, başvuru kararları, telegram
   src/lib/bildirim/           olay (giden kutusu), bildirim servisi, şablonlar (saf), kanallar (site içi, e-posta, Telegram)
   src/lib/                    komisyon (saf kurallar), takip (günlük geçişler), gunluk (cron), xlsx, sahte-pdf, defter-kurallari (saf), defter-denetimi (POST /defter istemcisi)
-  src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci, başvuru, bildirim, komisyon)
-  scripts/                    Telegram webhook ve yerel dinleyici, günlük cronu elle çalıştırma (npm run cron:gunluk)
+  src/lib/sohbet/             chatbot: parçalar, seçim, tarih denetimi, kararlar (saf); POST /sohbet istemcisi, veri, sor (13. adım)
+  src/app/eylemler/           sunucu eylemleri (giriş, yönetim, öğrenci, başvuru, bildirim, komisyon, defter, sohbet)
+  scripts/                    Telegram webhook ve yerel dinleyici, günlük cronu elle çalıştırma (npm run cron:gunluk), chatbot değerlendirmesi (npm run sohbet:degerlendir)
   vercel.json                 günlük cron (/api/cron/gunluk, 06:00 TR)
 docker-compose.yml            yerel PostgreSQL + Mailpit
 services/denetim/             FastAPI denetim servisi (Python); POST /denetim: denetim/api.py
@@ -60,12 +61,14 @@ services/denetim/             FastAPI denetim servisi (Python); POST /denetim: d
   denetim/takvim/             iş günü hesabı
   denetim/model/              VisionProvider ve sağlayıcılar (gemini; ollama sunumdan önce)
   denetim/defter/             POST /defter: defter özeti ve kontrolleri (şema, istem, kod kararları, sayfa kesitleri)
+  denetim/sohbet/             POST /sohbet: chatbot istemi ve şeması (modelin okuması; karar web'de)
   denetim/pdf/                PDF sayfalarını resme çevirme, PDF yapı incelemesi
   denetim/degerlendirme/      değerlendirme komutu (python -m denetim.degerlendirme)
   tests/
   test_seti/                  sentetik EK-1 test setinin üreticisi (python -m test_seti; Docker imajına girmez); defter.py: sahte defterler (python -m test_seti.defter)
 data/akademik_takvim.json     akademik takvim ve tatiller (ilk veri; veritabanı buradan doldurulur)
 data/bilgi_merkezi.json       Staj Bilgi Merkezi ilk verisi: 17 adım, evraklar, duyuru, kaynak adresleri
+data/kaynaklar/               yönerge ve el kitabının PDF'lerden çıkarılmış metni (chatbot kaynağı; seed knowledge_chunks'a yazar)
 docs/                         kurallar, gereksinimler, kararlar, raporlar
 test-data/ek1/sablon/         resmî boş formlar (EK-1 Rev 00 ve 01, EK-1A)
 test-data/ek1/belgeler/       SAHTE EK-1 belgeleri (PDF, test_seti ile üretilir)
@@ -74,6 +77,7 @@ test-data/ek1/etiketler.csv   her belge × her madde için beklenen doğru/yanl�
 test-data/ek1/alanlar.json    her belgede modelin okuması gereken değerler (alan okuma doğruluğu için)
 test-data/ek1/sinama/         sınama kümesi: elle doldurulup taranmış SAHTE formlar; CSV'ler elle yazılır (README.md)
 test-data/defter/             SAHTE staj defterleri (3 PDF), belgeler.csv, etiketler.csv (test_seti.defter üretir)
+test-data/sohbet/sorular.csv  chatbot değerlendirmesinin sahte soruları ve beklenen türleri (elle yazılır)
 ```
 
 ## Yayın (deploy)
@@ -231,7 +235,7 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 
 ### Model
 - Varsayılan sağlayıcı: **Gemini Flash** (Google AI Studio ücretsiz katmanı). Model adı `.env` içinde (`GEMINI_MODEL`); kodda sabit yazılmaz.
-- Tüm model çağrıları tek bir sağlayıcı arayüzünden geçer (`VisionProvider.extract_fields()`, `judge()`, `judge_marks()`). Sağlayıcı `.env` ile seçilir (`VISION_PROVIDER=gemini|ollama`). Kodun başka yerinde doğrudan model SDK'sı çağrılmaz.
+- Tüm model çağrıları tek bir sağlayıcı arayüzünden geçer (`VisionProvider.extract_fields()`, `judge()`, `judge_marks()`, `review_logbook()`, `judge_logbook_marks()`, `answer_question()`). Sağlayıcı `.env` ile seçilir (`VISION_PROVIDER=gemini|ollama`). Kodun başka yerinde doğrudan model SDK'sı çağrılmaz.
 - Ücretsiz katmanda gönderilen veriler sağlayıcı tarafından ürün geliştirmede kullanılabilir. Bu yüzden projede **yalnızca sahte belgeler** kullanılır; gerçek bir öğrencinin belgesi asla gönderilmez.
 - Gerçek kullanımda hedef mimari yerel modeldir (komisyonun sistemiyle aynı: veriler kurum dışına çıkmaz). Bu nedenle `ollama` sağlayıcısı **sunumdan önce** eklenir ve çalışır halde tutulur: FO-06 ve kabul kriteri 8, sağlayıcının yalnızca ayar değiştirilerek değiştirilmesini ister. Yerel modelin iyi sonuç vermesi şart değildir, çalışması yeterlidir.
 - Alan çıkarımında model her değeri **yazıldığı gibi** okur; düzeltmez, tamamlamaz, biçimlendirmez. Kaşeler iki yerde ayrı okunur: firma bölümü (`company_stamp`) ve İmza/Kaşe kutusu (`authority_stamp`). Talimat `denetim/model/istem.py` içindedir; metin değişirse `PROMPT_VERSION` artırılır.
@@ -255,6 +259,14 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 - **Model gözlemler, kod karar verir** (`denetim/defter/karar.py`): günlük sayfa sayısı ≥ iş günü (kapak ve son sayfa sayılmaz), her günlük sayfada imza ve kaşe, son sayfada video linki ve karekod, link girilenle aynı, kopya sayfa (algısal özet, modelsiz). Kurallar GR-42 ve Bilgi Merkezi 14., 16. adımdan; yorumlar rapor 12'de.
 - Talimatlar `denetim/defter/istem.py`; metin değişirse `LOGBOOK_PROMPT_VERSION` / `LOGBOOK_MARKS_PROMPT_VERSION` artar. Ollama sağlayıcısı bu iki yöntemi de uygulamalı.
 - Sahte defterler `python -m test_seti.defter` ile üretilir, elle düzenlenmez. Demo defter sonuçları `prisma/demo-defter-sonuclari.ts`'e gömülüdür (yayında test-data yoktur); `etiketler.csv` ile aynı olduğu testle denetlenir.
+
+## Chatbot (13. adım, rapor 13)
+
+- **Model okur ve yazar, kod karar verir.** `POST /sohbet` (denetim servisi, `answer_question()`) modelin okumasını döndürür: `tur` (cevap / konu_disi / bilinmiyor / tarih_hesabi / basvuru_durumu), cevap, kaynak kimlikleri, hesap girdisi. Gösterilecek cevabı `src/lib/sohbet/karar.ts` seçer: kaynaksız ya da kaynakta geçmeyen tarihli cevap gösterilmez ve komisyona gider (GR-61, GR-62); tarih hesabı `planSummerInternship` ile (GR-62); konu dışına sabit metin (GR-63); başvuru durumu veritabanından, modele öğrencinin verisi gitmez (GR-67).
+- Kaynaklar (GR-61): ayarlardan üretilen "Sistem kuralları" (madde 21, 26, başvuru dönemleri), Bilgi Merkezi, akademik takvim ve tatiller her soruda canlı okunur; yönerge ve el kitabı `knowledge_chunks`'tan (ilk veri `data/kaynaklar/*.md`); komisyonun doğruladığı cevaplar `chat_questions`'tan (GR-66). Çelişkide öncelik: sistem kuralları ve Bilgi Merkezi, komisyonun cevabı, el kitabı, yönerge (talimatta yazılı).
+- Talimat `denetim/sohbet/istem.py`; metin değişirse `CHAT_PROMPT_VERSION` artar. Chat'te en çok 2 deneme (öğrenci bekliyor); yoğunlukta "şu an yoğun", soru komisyona gitmez. Bağlam sınırı `CHAT_CONTEXT_CHARS` (Ollama'da düşürülür).
+- Cevaplanamayan öğrenci sorusu `CHAT_UNANSWERED` üretir (GR-64). Komisyon `/komisyon/chatbot`'ta cevaplar, doğrular ya da düzeltir (GR-65); `CHAT_ANSWERED` payload'ı `sonuc` taşır. İncelenen cevap bilgi tabanına girer; "SSS'de göster" Bilgi Merkezi'nde listeler (GR-09). Günlük kota ayarlarda (`sohbet.kisi_gunluk`, `sohbet.birim_gunluk`).
+- Değerlendirme: `npm run sohbet:degerlendir` (yalnızca yerel; her soru bir model isteği), rapor `docs/raporlar/degerlendirme/<tarih>-<sağlayıcı>-<model>-sohbet.md`.
 
 ## Bildirimler
 
@@ -327,5 +339,5 @@ Her adımın raporu `docs/raporlar/` altındadır.
 10. ✅ Bildirimler: site içi + e-posta, ardından Telegram (yayın botunun webhook'u yayından sonra kurulur)
 11. ✅ Komisyon paneli ve toplu e-posta
 12. ✅ Defter, sicil fişi, danışmana aktarım
-13. Chatbot
+13. ✅ Chatbot
 14. Durum çizelgesi ve son yayın

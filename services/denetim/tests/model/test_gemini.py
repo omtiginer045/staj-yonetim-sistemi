@@ -196,3 +196,24 @@ def test_get_provider_rejects_unknown(monkeypatch):
     monkeypatch.setenv("VISION_PROVIDER", "ollama")
     with pytest.raises(ProviderError, match="ollama"):
         get_provider()
+
+
+def test_answer_question_sends_text_prompt_and_chat_schema():
+    from denetim.sohbet.sema import ChatReading
+
+    reading = ChatReading(sources=["adim-5"], kind="cevap", answer="Staj 20 iş günüdür.")
+    provider, client = _provider([FakeResponse(reading)], [])
+    assert provider.answer_question("istem") == reading
+    call = client.models.calls[0]
+    assert call["contents"] == ["istem"]
+    assert call["config"].response_schema is ChatReading
+
+
+def test_answer_question_waits_briefly_and_gives_up_after_two_attempts():
+    sleeps = []
+    details = [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "31s"}]
+    provider, client = _provider([_error(429, "RESOURCE_EXHAUSTED", details)] * 2, sleeps)
+    with pytest.raises(ProviderBusyError):
+        provider.answer_question("istem")
+    assert len(client.models.calls) == 2
+    assert sleeps == [4.0]  # öğrenci bekliyor: Google 31 sn önerse de kısa beklenir

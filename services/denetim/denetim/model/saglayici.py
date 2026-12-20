@@ -8,6 +8,7 @@ from typing import Protocol
 from denetim.defter.sema import LogbookMarks, LogbookReading
 from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement
 from denetim.model.okuma import Ek1Reading
+from denetim.sohbet.sema import ChatReading
 
 
 # judge_marks'a giden kesitlerin anahtarları ve modele söylenen adları.
@@ -49,4 +50,9 @@ class VisionProvider(Protocol):
 
     def judge_logbook_marks(self, crops: dict[int, bytes]) -> LogbookMarks:
         """Günlük sayfaların alt kısmından kesitler (JPEG; anahtar sayfa numarası): imza ve kaşe var mı (GR-42)."""
+        ...
+
+    def answer_question(self, prompt: str) -> ChatReading:
+        """Chatbot: kaynak parçalarını ve soruyu içeren metin istemine yapılandırılmış cevap (GR-61…GR-63).
+        Öğrenci beklediği için kısa sürmeli: yoğunlukta uzun bekleme yerine ProviderBusyError."""
         ...

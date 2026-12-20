@@ -7,6 +7,7 @@ import { expiresAt, hashToken, newToken, tokenLink } from "../src/lib/token.ts";
 import { seedSettings } from "./ayarlar.ts";
 import { seedInfoCenter } from "./bilgi-merkezi-verisi.ts";
 import { clearDemo, DEMO_UNIT, seedDemo } from "./demo-verisi.ts";
+import { seedKnowledge } from "./kaynak-verisi.ts";
 
 const prisma = createPrismaClient();
 const MAIN_UNIT = { shortName: "BIL", name: "Bilgisayar Mühendisliği" };
@@ -116,10 +117,12 @@ async function main() {
   await seedDemo(prisma);
   await seedSettings(prisma, main.id, { reset: false });
   const info = await seedInfoCenter(prisma, main.id);
+  const knowledge = await seedKnowledge(prisma, main.id);
   const admin = await seedAdmin(main.id);
   console.log(`Birimler: ${MAIN_UNIT.shortName}, ${DEMO_UNIT.shortName} · kontrol maddesi: ${CHECK_ITEMS.length}`
     + ` · akademik yıl: ${calendar.years} · tatil: ${calendar.holidays}`
-    + ` · bilgi merkezi: ${info.steps ? `${info.steps} adım, ${info.documents} evrak yazıldı` : "var olan içerik korundu"}`);
+    + ` · bilgi merkezi: ${info.steps ? `${info.steps} adım, ${info.documents} evrak yazıldı` : "var olan içerik korundu"}`
+    + ` · chatbot kaynağı: ${knowledge} parça`);
   console.log(admin);
 }
 
