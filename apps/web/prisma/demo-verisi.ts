@@ -5,6 +5,7 @@ import { seedSettings } from "./ayarlar.ts";
 import { seedInfoCenter } from "./bilgi-merkezi-verisi.ts";
 import { seedDemoSamples } from "./demo-ornekleri.ts";
 import { deleteFiles } from "../src/lib/depolama.ts";
+import { formatDay, LINKS } from "../src/lib/bildirim/sablonlar.ts";
 
 export const DEMO_UNIT = { shortName: "DEMO", name: "Demo (sahte veri)" };
 
@@ -48,11 +49,20 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
         email: `demo-${t.number}@example.com`,
       },
     });
-    await prisma.internship.create({
+    const internship = await prisma.internship.create({
       data: {
         studentId: user.id, unitId: unit.id, companyName: t.company, startDate: at(t.start), endDate: at(t.end),
         workdays: 20, status: t.status,
         statusHistory: { create: [{ fromStatus: "APPROVED", toStatus: "TRANSFERRED", changedById: commission.id, note: "Demo verisi" }] },
+      },
+    });
+    // Danışman panelindeki bildirimler (10. adım): aktarımda danışmana giden metinle aynı.
+    await prisma.notification.create({
+      data: {
+        userId: advisor.id, internshipId: internship.id, link: LINKS.ADVISOR,
+        title: `Yeni staj aktarıldı: ${t.name} (${t.number})`,
+        body: `${t.company} · ${formatDay(t.start)} – ${formatDay(t.end)}\nStaj komisyonu tamamladı; not girişinizi bekliyor.`,
+        readAt: t.status === "GRADE_PENDING" ? new Date() : null,
       },
     });
   }

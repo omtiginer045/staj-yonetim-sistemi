@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Card, formatDate, Loading, Notice, PageTitle, STATUS_NAMES } from "@/components/ui";
+import { Timeline } from "@/components/zaman-cizelgesi";
 import type { DocumentKind } from "@/generated/prisma/enums";
 import {
   applicationWindow,
@@ -65,6 +66,7 @@ async function Application() {
           include: { checkResults: { orderBy: { createdAt: "desc" }, take: 1, include: { items: { orderBy: { item: "asc" } } } } },
         },
         objections: { orderBy: { item: "asc" } },
+        statusHistory: { orderBy: { createdAt: "asc" }, include: { changedBy: { select: { id: true, role: true } } } },
       },
     }),
     prisma.consentRecord.findFirst({ where: { userId: user.id, textVersion: KVKK_TEXT_VERSION } }),
@@ -125,6 +127,11 @@ async function Application() {
     );
   }
 
+  const timeline = (
+    <Section title="Zaman çizelgesi">
+      <Timeline entries={internship.statusHistory} viewerId={user.id} />
+    </Section>
+  );
   const demoReset = demo && (
     <Section title="Demo: yeniden dene">
       <DemoReset />
@@ -253,6 +260,7 @@ async function Application() {
             <SubmitApplication internshipId={internship.id} />
           )}
         </Section>
+        {timeline}
         {demoReset}
       </div>
     );
@@ -276,6 +284,7 @@ async function Application() {
           </div>
         </Section>
         <Section title="Evraklar">{documentList}</Section>
+        {timeline}
         {demoReset}
       </div>
     );
@@ -308,6 +317,7 @@ async function Application() {
           </div>
         </Section>
         <Section title="Evraklar">{documentList}</Section>
+        {timeline}
         {demoReset}
       </div>
     );
@@ -331,6 +341,7 @@ async function Application() {
         </Section>
       )}
       <Section title="Evraklar">{documentList}</Section>
+      {timeline}
       {demoReset}
     </div>
   );

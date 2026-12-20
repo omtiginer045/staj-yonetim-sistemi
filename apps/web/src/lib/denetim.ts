@@ -187,7 +187,7 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
 
   const next = statusAfterCheck({ rulesetDefined: result.rulesetDefined, items: result.items });
   await prisma.$transaction(async (tx) => {
-    await tx.checkResult.create({
+    const saved = await tx.checkResult.create({
       data: {
         documentId: doc.id,
         rulesetVersion: RULESET_VERSION,
@@ -199,6 +199,7 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
         readFields: result.readFields,
         items: { create: result.items },
       },
+      select: { id: true },
     });
     if (result.marks.length) {
       await tx.markFingerprint.createMany({ data: result.marks.map((m) => ({ documentId: doc.id, kind: m.kind, page: m.page, dhash: m.dhash })) });
@@ -208,6 +209,6 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
     const note = !result.rulesetDefined
       ? `Belge ${result.formType}: kural seti tanımlı değil, komisyon elle inceler.`
       : wrong ? `Yapay zekâ ${wrong} yanlış madde buldu.` : "Yapay zekâ denetimi: bütün maddeler doğru.";
-    await changeStatus(tx, doc.internshipId, ["AI_CHECK"], next, null, note);
+    await changeStatus(tx, doc.internshipId, ["AI_CHECK"], next, null, note, { checkResultId: saved.id });
   });
 }

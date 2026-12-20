@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { cikisYap } from "@/app/eylemler/giris";
+import { scheduleProcessing } from "@/lib/bildirim/olay";
+import { prisma } from "@/lib/db";
 import { getCurrentUser, HOME_BY_ROLE } from "@/lib/yetki";
 import { ROLE_NAMES } from "./ui";
 
@@ -22,6 +24,25 @@ function InfoLink() {
   return (
     <Link href="/bilgi-merkezi" className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
       Bilgi Merkezi
+    </Link>
+  );
+}
+
+/** Bildirimler bağlantısı ve okunmamış sayısı (GR-70). */
+async function NotificationsLink({ userId }: { userId: string }) {
+  // Yarıda kalmış olaylar (after() kesildi) giriş yapmış birinin bir sonraki sayfa açılışında toplanır.
+  scheduleProcessing();
+  const unread = await prisma.notification.count({ where: { userId, readAt: null } });
+  return (
+    <Link
+      href="/bildirimler"
+      aria-label={unread ? `Bildirimler, ${unread} yeni` : "Bildirimler"}
+      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+    >
+      Bildirimler
+      {unread > 0 && (
+        <span className="min-w-5 rounded-full bg-teal-700 px-1.5 text-center text-xs font-semibold leading-5 text-white">{unread > 99 ? "99+" : unread}</span>
+      )}
     </Link>
   );
 }
@@ -47,6 +68,7 @@ async function UserArea() {
             {item.label}
           </Link>
         ))}
+        <NotificationsLink userId={user.id} />
       </nav>
       <div className="flex items-center gap-3 text-sm">
         <Link href={HOME_BY_ROLE[user.role]} className="text-slate-700">

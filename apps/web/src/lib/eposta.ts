@@ -1,5 +1,5 @@
 // E-posta gönderimi (Nodemailer, SMTP). Yerelde Mailpit (docker compose), yayında SMTP_URL.
-// Bildirim servisi 10. adımda bunun üstüne kurulacak; şimdilik yalnızca hesap e-postaları.
+// Hesap e-postaları ve bildirim e-postaları (EmailChannel, src/lib/bildirim/kanallar.ts) buradan gider.
 import nodemailer from "nodemailer";
 
 export type Mail = { to: string; subject: string; text: string };
@@ -11,6 +11,10 @@ function getTransport(): nodemailer.Transporter | null {
   if (!url) return null;
   transport ??= nodemailer.createTransport(url);
   return transport;
+}
+
+export function isSmtpConfigured(): boolean {
+  return Boolean(process.env.SMTP_URL);
 }
 
 /** E-postayı gönderir; SMTP tanımlı değilse ya da gönderim başarısızsa false döner ve hata loglanır. */
@@ -45,5 +49,21 @@ export function setPasswordMail(to: string, name: string, link: string, invited:
     to,
     subject: invited ? "Staj Yönetim Sistemi: hesabınız açıldı" : "Staj Yönetim Sistemi: şifre yenileme",
     text: `Merhaba ${name},\n\n${intro} aşağıdaki bağlantıyı açın (48 saat geçerlidir):\n\n${link}\n\nBu isteği siz yapmadıysanız bu e-postayı dikkate almayın.\n`,
+  };
+}
+
+/** Bildirim e-postası (GR-70). Demoda gönderilmez ama aynı metin /bildirimler'de önizlenir. */
+export function notificationMail(
+  to: string,
+  name: string,
+  notification: { title: string; body: string; link: string | null },
+  appUrl: string,
+): Mail {
+  const base = appUrl.replace(/\/$/, "");
+  const link = notification.link ? `\n\nAyrıntılar: ${base}${notification.link}` : "";
+  return {
+    to,
+    subject: `Staj Yönetim Sistemi: ${notification.title}`,
+    text: `Merhaba ${name},\n\n${notification.body}${link}\n\nBildirim tercihlerinizi ${base}/bildirimler sayfasından değiştirebilirsiniz.\n`,
   };
 }

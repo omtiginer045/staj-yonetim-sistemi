@@ -55,6 +55,11 @@ model User {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
+  // Bildirim tercihleri (10. adım). Site içi bildirim her zaman açıktır.
+  emailNotifications    Boolean @default(true)
+  telegramChatId        String? @unique // Telegram bağlama akışıyla yazılır; yalnızca öğrenci
+  telegramNotifications Boolean @default(false)
+
   tokens             VerificationToken[]
   consents           ConsentRecord[]
   internships        Internship[]
@@ -63,6 +68,7 @@ model User {
   auditLogs          AuditLog[]
   statusChanges      StatusHistory[]
   uploads            Document[]
+  notifications      Notification[]
 
   @@index([unitId, role])
   @@map("users")
@@ -71,6 +77,7 @@ model User {
 enum TokenPurpose {
   EMAIL_VERIFY
   SET_PASSWORD
+  TELEGRAM_LINK // t.me/<bot>?start=<kod>, 15 dakika
 }
 
 /// Tek kullanımlık bağlantılar. Token düz metin saklanmaz; yalnızca SHA-256 özeti tutulur.
@@ -178,9 +185,11 @@ model Internship {
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
-  statusHistory StatusHistory[]
-  documents     Document[]
-  objections    Objection[]
+  statusHistory      StatusHistory[]
+  documents          Document[]
+  objections         Objection[]
+  notificationEvents NotificationEvent[]
+  notifications      Notification[]
 
   @@index([unitId, status])
   @@map("internships")
@@ -446,4 +455,79 @@ model DemoSample {
 
   @@index([unitId, sortOrder])
   @@map("demo_samples")
+}
+
+// ── Bildirimler (10. adım) ──────────────────────────────────────────────────
+
+enum NotificationEventType {
+  STATUS_CHANGED // changeStatus üretir (her durum değişikliği)
+  SGK_REMINDER // GR-30: stajdan 3 gün önce (11. adımda zamanlanır)
+  CHAT_ANSWERED // GR-64: komisyon chatbot sorusunu cevapladı (13. adım)
+  CHAT_UNANSWERED // GR-64: chatbot cevaplayamadı, komisyona düşer (13. adım)
+}
+
+/// Giden kutusu: olayı üreten kod bildirimi bilmez; olay aynı transaction'da yazılır, bildirim servisi
+/// (src/lib/bildirim) sonra işler. after() yarıda kalırsa olay kaybolmaz; sonraki işlemede toplanır.
+model NotificationEvent {
+  id           String                @id @default(cuid())
+  type         NotificationEventType
+  internshipId String?
+  internship   Internship?           @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  actorId      String? // olayı kim üretti (öğrenci, komisyon); sistem için boş
+  payload      Json // STATUS_CHANGED: { from, to, note }
+  claimedAt    DateTime?
+  processedAt  DateTime?
+  createdAt    DateTime              @default(now())
+
+  notifications Notification[]
+
+  @@index([processedAt, createdAt])
+  @@map("notification_events")
+}
+
+/// Site içi bildirim (GR-70). Metin olay işlenirken şablondan üretilip saklanır; şablon değişse de geçmiş aynı kalır.
+model Notification {
+  id           String            @id @default(cuid())
+  userId       String
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId      String?
+  event        NotificationEvent? @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  internshipId String?
+  internship   Internship?       @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  title        String
+  body         String
+  link         String?
+  readAt       DateTime?
+  createdAt    DateTime          @default(now())
+
+  deliveries NotificationDelivery[]
+
+  @@unique([eventId, userId])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+enum NotificationChannel {
+  EMAIL
+  TELEGRAM
+}
+
+enum DeliveryStatus {
+  SENT
+  FAILED
+  SKIPPED // demo birimi, tercih kapalı ya da kanal ayarlanmamış; neden "detail"de
+}
+
+/// Bir bildirimin e-posta / Telegram gönderimi. Bir kanalın hatası ötekini etkilemez; hata burada ve logda kalır.
+model NotificationDelivery {
+  id             String              @id @default(cuid())
+  notificationId String
+  notification   Notification        @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  channel        NotificationChannel
+  status         DeliveryStatus
+  detail         String?
+  createdAt      DateTime            @default(now())
+
+  @@unique([notificationId, channel])
+  @@map("notification_deliveries")
 }
