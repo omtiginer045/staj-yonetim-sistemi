@@ -37,7 +37,7 @@ export async function hesapDurumuDegistir(_: ActionState, formData: FormData): P
   const actor = await requireActionUser(["COMMISSION"]);
   const target = await sameUnitUser(actor.unitId, String(formData.get("userId")));
   if (!target) return { message: "Kullanıcı bulunamadı." };
-  if (target.id === actor.id) return { message: "Kendi hesabınızı devre dışı bırakamazsınız." };
+  if (target.id === actor.id) return { message: "Kendi hesabını devre dışı bırakamazsın." };
   const isActive = formData.get("active") === "true";
   await prisma.user.update({ where: { id: target.id }, data: { isActive } });
   await audit(actor.id, isActive ? "hesap.etkinlestirildi" : "hesap.devre_disi", { type: "user", id: target.id });

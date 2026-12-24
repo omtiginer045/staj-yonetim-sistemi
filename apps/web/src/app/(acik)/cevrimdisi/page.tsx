@@ -7,8 +7,8 @@ export const metadata = { title: "Çevrimdışı · Staj Yönetim Sistemi" };
 export default function OfflinePage() {
   return (
     <>
-      <PageTitle subtitle="İnternet bağlantınız yok gibi görünüyor.">Çevrimdışısınız</PageTitle>
-      <p className="text-slate-700">Bağlantınız gelince sayfayı yenileyin. Başvurunuz ve belgeleriniz güvenlik için cihazınızda saklanmaz.</p>
+      <PageTitle subtitle="İnternet bağlantın yok gibi görünüyor.">Çevrimdışısın</PageTitle>
+      <p className="text-ink-700">Bağlantın gelince sayfayı yenile. Başvurun ve belgelerin güvenlik için cihazında saklanmaz.</p>
     </>
   );
 }

@@ -16,7 +16,7 @@ export function LoginForm({ registrationEnabled }: { registrationEnabled: boolea
         <ResultMessage state={state} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SubmitButton>Giriş yap</SubmitButton>
-          <Link href="/sifremi-unuttum" className="text-sm text-teal-800 underline-offset-2 hover:underline">
+          <Link href="/sifremi-unuttum" className="text-sm text-brand-800 underline-offset-2 hover:underline">
             Şifremi unuttum
           </Link>
         </div>
@@ -29,10 +29,10 @@ export function LoginForm({ registrationEnabled }: { registrationEnabled: boolea
         </form>
       )}
       {registrationEnabled && (
-        <p className="text-sm text-slate-600">
-          Hesabınız yok mu?{" "}
-          <Link href="/kayit" className="font-medium text-teal-800 underline-offset-2 hover:underline">
-            Öğrenci olarak kayıt olun
+        <p className="text-sm text-ink-600">
+          Hesabın yok mu?{" "}
+          <Link href="/kayit" className="font-medium text-brand-800 underline-offset-2 hover:underline">
+            Öğrenci olarak kayıt ol
           </Link>
         </p>
       )}

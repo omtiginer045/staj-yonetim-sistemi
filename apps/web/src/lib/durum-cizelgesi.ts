@@ -32,7 +32,7 @@ const PATH: (InternshipStatus | "GRADED")[] = [
 
 export const GRADED_NAME = "Not girildi";
 const FIX_NOTE = "Düzeltme bekleniyor";
-const PAGE_REJECT_NOTE = "Komisyon bazı sayfaları reddetti; defterin tamamını yeniden yükleyin.";
+const PAGE_REJECT_NOTE = "Komisyon bazı sayfaları reddetti; defterin tamamını yeniden yükle.";
 
 function addDays(iso: string, days: number): string {
   return new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);

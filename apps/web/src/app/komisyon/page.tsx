@@ -7,11 +7,11 @@ import { todayIsoInTurkey } from "@/lib/tarih";
 import { requireUser } from "@/lib/yetki";
 
 function Counter({ label, count, href, tone = "slate" }: { label: string; count: number; href: string; tone?: "slate" | "amber" | "teal" | "red" }) {
-  const colors = { slate: "text-slate-900", amber: "text-amber-800", teal: "text-teal-800", red: "text-red-800" };
+  const colors = { slate: "text-ink-900", amber: "text-wait-800", teal: "text-brand-800", red: "text-fix-800" };
   return (
-    <Link href={href} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-300">
+    <Link href={href} className="rounded-xl border border-ink-200 bg-white p-4 hover:border-brand-300">
       <p className={`text-3xl font-bold ${colors[tone]}`}>{count}</p>
-      <p className="mt-1 text-sm text-slate-600">{label}</p>
+      <p className="mt-1 text-sm text-ink-600">{label}</p>
     </Link>
   );
 }
@@ -22,13 +22,13 @@ function Distribution({ rows }: { rows: DistributionRow[] }) {
     <ul className="space-y-1">
       {rows.map((r) => (
         <li key={r.status}>
-          <Link href={r.href} className="grid grid-cols-[minmax(0,11rem)_1fr_2.5rem] items-center gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-teal-50 sm:grid-cols-[14rem_1fr_3rem]">
+          <Link href={r.href} className="grid grid-cols-[minmax(0,11rem)_1fr_2.5rem] items-center gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-brand-50 sm:grid-cols-[14rem_1fr_3rem]">
             <span className="min-w-0">
-              <span className="block truncate font-medium text-slate-900">{r.name}</span>
-              {r.detail && <span className="block text-xs text-slate-500">{r.detail}</span>}
+              <span className="block truncate font-medium text-ink-900">{r.name}</span>
+              {r.detail && <span className="block text-xs text-ink-500">{r.detail}</span>}
             </span>
-            <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-              <span className="block h-full rounded-full bg-teal-600" style={{ width: `${r.percent}%` }} />
+            <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-ink-100">
+              <span className="block h-full rounded-full bg-brand-600" style={{ width: `${r.percent}%` }} />
             </span>
             <span className="text-right font-semibold tabular-nums">{r.count}</span>
           </Link>
@@ -70,7 +70,7 @@ async function CommissionHome() {
         <Counter label="Chatbot: cevaplanamayan soru" count={unanswered} href="/komisyon/chatbot" tone="amber" />
       </div>
       {sgkLate > 0 && (
-        <Link href="/komisyon/basvurular?durum=sgk" className="block rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+        <Link href="/komisyon/basvurular?durum=sgk" className="block rounded-lg border border-fix-200 bg-fix-50 px-4 py-3 text-sm text-fix-900">
           {sgkLate} öğrencinin stajı başladığı hâlde SGK girişi işaretlenmedi.
         </Link>
       )}
@@ -86,7 +86,7 @@ async function CommissionHome() {
             </li>
           ))}
         </ul>
-        <Link href="/komisyon/kullanicilar" className="mt-4 inline-block text-sm font-medium text-teal-800 underline-offset-2 hover:underline">
+        <Link href="/komisyon/kullanicilar" className="mt-4 inline-block text-sm font-medium text-brand-800 underline-offset-2 hover:underline">
           Kullanıcıları yönet
         </Link>
       </Card>
@@ -97,7 +97,7 @@ async function CommissionHome() {
 export default function CommissionPage() {
   return (
     <>
-      <PageTitle subtitle="Başvuruları inceleyin, onaylayın ve staj bürosuna gönderin.">Komisyon paneli</PageTitle>
+      <PageTitle subtitle="Başvuruları incele, onayla ve staj bürosuna gönder.">Komisyon paneli</PageTitle>
       <Suspense fallback={<Loading />}>
         <CommissionHome />
       </Suspense>

@@ -7,17 +7,17 @@ import { formatDateTime } from "@/lib/tarih";
 import { requireUser } from "@/lib/yetki";
 
 const STATES: Record<string, { label: string; tone: string }> = {
-  WAITING: { label: "Komisyonun cevabı bekleniyor", tone: "bg-amber-50 text-amber-900" },
-  VERIFIED: { label: "Komisyon doğruladı", tone: "bg-emerald-50 text-emerald-900" },
-  CORRECTED: { label: "Komisyon düzeltti", tone: "bg-emerald-50 text-emerald-900" },
-  ANSWERED: { label: "Komisyon cevapladı", tone: "bg-emerald-50 text-emerald-900" },
+  WAITING: { label: "Komisyonun cevabı bekleniyor", tone: "bg-wait-50 text-wait-900" },
+  VERIFIED: { label: "Komisyon doğruladı", tone: "bg-ok-50 text-ok-900" },
+  CORRECTED: { label: "Komisyon düzeltti", tone: "bg-ok-50 text-ok-900" },
+  ANSWERED: { label: "Komisyon cevapladı", tone: "bg-ok-50 text-ok-900" },
 };
 
 async function Questions() {
   const user = await requireUser(["STUDENT"]);
   const rows = await prisma.chatQuestion.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 100 });
   if (!rows.length) {
-    return <Card><p className="text-slate-600">Henüz soru sormadınız. Sağ alttaki &quot;Staj asistanı&quot; düğmesiyle sorabilirsiniz.</p></Card>;
+    return <Card><p className="text-ink-600">Henüz soru sormadın. Sağ alttaki &quot;Staj asistanı&quot; düğmesiyle sorabilirsin.</p></Card>;
   }
   return (
     <ul className="space-y-4">
@@ -28,13 +28,13 @@ async function Questions() {
             <Card>
               <div className="space-y-2 text-sm">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="font-medium text-slate-900">{q.question}</p>
-                  <p className="text-xs text-slate-500">{formatDateTime(q.createdAt)}</p>
+                  <p className="font-medium text-ink-900">{q.question}</p>
+                  <p className="text-xs text-ink-500">{formatDateTime(q.createdAt)}</p>
                 </div>
-                <p className="whitespace-pre-line text-slate-700">{q.answer}</p>
+                <p className="whitespace-pre-line text-ink-700">{q.answer}</p>
                 {state && <p className={`w-fit rounded-full px-2.5 py-0.5 text-xs font-medium ${state.tone}`}>{state.label}</p>}
                 {q.reviewedAnswer && q.review !== "VERIFIED" && (
-                  <div className="rounded-lg bg-emerald-50 p-3 text-emerald-950">
+                  <div className="rounded-lg bg-ok-50 p-3 text-ok-950">
                     <p className="text-xs font-medium">Komisyonun cevabı</p>
                     <p className="mt-1 whitespace-pre-line">{q.reviewedAnswer}</p>
                   </div>
@@ -51,7 +51,7 @@ async function Questions() {
 export default function MyQuestionsPage() {
   return (
     <>
-      <PageTitle subtitle="Chatbot'a sorduğunuz sorular. Cevaplanamayan sorular komisyona iletilir; komisyon cevaplayınca, bir cevabı doğrulayınca ya da düzeltince bildirim alırsınız.">
+      <PageTitle subtitle="Chatbot'a sorduğun sorular. Cevaplanamayan sorular komisyona iletilir; komisyon cevaplayınca, bir cevabı doğrulayınca ya da düzeltince bildirim alırsın.">
         Sorularım
       </PageTitle>
       <Suspense fallback={<Loading />}>

@@ -37,7 +37,7 @@ export async function adimGuncelle(_: ActionState, formData: FormData): Promise<
   for (const other of others) {
     const clash = data.statuses.find((s) => other.statuses.includes(s));
     if (clash) {
-      const message = `${STATUS_NAMES[clash]} zaten ${other.number}. adıma bağlı; önce oradan kaldırın.`;
+      const message = `${STATUS_NAMES[clash]} zaten ${other.number}. adıma bağlı; önce oradan kaldır.`;
       return invalid({ statuses: message }, formData);
     }
   }

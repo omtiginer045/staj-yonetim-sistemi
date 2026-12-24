@@ -15,11 +15,11 @@ import { DemoRebuild, DispatchTable, type ListRow } from "./formlar";
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
 function Filters({ query }: { query: ListQuery }) {
-  const input = "min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm";
+  const input = "min-h-10 rounded-lg border border-ink-300 bg-white px-3 text-sm";
   return (
     <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
       <label className="space-y-1 text-sm">
-        <span className="block font-medium text-slate-800">Durum</span>
+        <span className="block font-medium text-ink-800">Durum</span>
         <select name="durum" defaultValue={query.filter} className={`${input} w-full`}>
           {Object.entries(REVIEW_FILTERS).map(([value, label]) => (
             <option key={value} value={value}>{label}</option>
@@ -27,7 +27,7 @@ function Filters({ query }: { query: ListQuery }) {
         </select>
       </label>
       <label className="space-y-1 text-sm">
-        <span className="block font-medium text-slate-800">Staj türü</span>
+        <span className="block font-medium text-ink-800">Staj türü</span>
         <select name="tur" defaultValue={query.kind ?? ""} className={`${input} w-full`}>
           <option value="">Hepsi</option>
           <option value="SUMMER">Yaz</option>
@@ -35,19 +35,19 @@ function Filters({ query }: { query: ListQuery }) {
         </select>
       </label>
       <label className="space-y-1 text-sm">
-        <span className="block font-medium text-slate-800">Başlangıç (en erken)</span>
+        <span className="block font-medium text-ink-800">Başlangıç (en erken)</span>
         <input type="date" name="baslangic" defaultValue={query.from ?? ""} className={`${input} w-full`} />
       </label>
       <label className="space-y-1 text-sm">
-        <span className="block font-medium text-slate-800">Başlangıç (en geç)</span>
+        <span className="block font-medium text-ink-800">Başlangıç (en geç)</span>
         <input type="date" name="bitis" defaultValue={query.to ?? ""} className={`${input} w-full`} />
       </label>
       <label className="space-y-1 text-sm sm:col-span-2 lg:col-span-4">
-        <span className="block font-medium text-slate-800">Ad ya da öğrenci no</span>
+        <span className="block font-medium text-ink-800">Ad ya da öğrenci no</span>
         <input type="search" name="ara" defaultValue={query.search} className={`${input} w-full`} />
       </label>
       <div className="flex items-end">
-        <button type="submit" className="min-h-10 w-full rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800">
+        <button type="submit" className="min-h-10 w-full rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800">
           Filtrele
         </button>
       </div>
@@ -125,8 +125,8 @@ async function Applications({ searchParams }: { searchParams: Promise<Record<str
       </Card>
       {user.unitIsDemo && (
         <Card title="Demo">
-          <p className="mb-3 text-sm text-slate-600">
-            Demo komisyon hesabı ortak kullanılır. Onaylanan, reddedilen ya da gönderilen sahte başvuruları ve gönderim geçmişini baştan kurabilirsiniz.
+          <p className="mb-3 text-sm text-ink-600">
+            Demo komisyon hesabı ortak kullanılır. Onaylanan, reddedilen ya da gönderilen sahte başvuruları ve gönderim geçmişini baştan kurabilirsin.
           </p>
           <DemoRebuild />
         </Card>
@@ -138,7 +138,7 @@ async function Applications({ searchParams }: { searchParams: Promise<Record<str
 export default function ApplicationsPage({ searchParams }: PageProps<"/komisyon/basvurular">) {
   return (
     <>
-      <PageTitle subtitle="Başvuruları filtreleyin, inceleyin; onaylıları tek Excel'le staj bürosuna gönderin.">Başvurular</PageTitle>
+      <PageTitle subtitle="Başvuruları filtrele, incele; onaylıları tek Excel'le staj bürosuna gönder.">Başvurular</PageTitle>
       <Suspense fallback={<Loading />}>
         <Applications searchParams={searchParams} />
       </Suspense>

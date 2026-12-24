@@ -165,7 +165,7 @@ describe("düzeltme sonrası yeniden gönderim (GR-17, rapor 11)", () => {
   it("komisyon reddi: istenen evrak retten sonra yüklenmediyse engel", () => {
     const rejected = { ...base, rejectedAt: t0, fixDocuments: ["EK2"] };
     const r = resubmitRoute(rejected, [{ kind: "EK1", createdAt: before, checked: true }, { kind: "EK2", createdAt: before, checked: false }]);
-    expect(r).toEqual({ problem: "Komisyonun istediği evrakları yeniden yükleyin: EK-2 İşsizlik Fonu Katkısı Bilgi Formu." });
+    expect(r).toEqual({ problem: "Komisyonun istediği evrakları yeniden yükle: EK-2 İşsizlik Fonu Katkısı Bilgi Formu." });
   });
   it("komisyon reddi ana formu da istediyse denetim tekrar çalışır", () => {
     const rejected = { ...base, rejectedAt: t0, fixDocuments: ["EK1"] };

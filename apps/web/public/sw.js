@@ -1,7 +1,7 @@
 // Service worker (GR-73, PWA). Bilerek küçük: yalnızca derlemenin değişmez dosyalarını ve simgeleri önbelleğe alır,
 // ağ yokken sayfa gezintisinde /cevrimdisi sayfasını gösterir. Oturumlu sayfalar, API'ler, sunucu eylemleri, RSC
 // istekleri ve belgeler HİÇBİR ZAMAN önbelleğe alınmaz (KVKK; demo hesabını birden çok kişi kullanıyor).
-const CACHE = "staj-v1";
+const CACHE = "staj-v2";
 const OFFLINE_URL = "/cevrimdisi";
 
 self.addEventListener("install", (event) => {

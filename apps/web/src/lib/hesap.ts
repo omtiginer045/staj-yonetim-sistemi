@@ -49,7 +49,7 @@ export function tokenProblem(state: TokenLookup["state"]): string {
     case "kullanilmis":
       return "Bu bağlantı daha önce kullanılmış.";
     case "suresi-dolmus":
-      return "Bu bağlantının süresi dolmuş. Yeni bir bağlantı isteyin.";
+      return "Bu bağlantının süresi dolmuş. Yeni bir bağlantı iste.";
     default:
       return "Bağlantı geçersiz.";
   }

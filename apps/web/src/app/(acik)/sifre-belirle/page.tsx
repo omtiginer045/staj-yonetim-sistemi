@@ -4,7 +4,7 @@ import { SetPasswordForm } from "./sifre-formu";
 
 async function Form({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token } = await searchParams;
-  if (!token) return <Notice tone="error">Bağlantı eksik. E-postadaki bağlantıyı açın.</Notice>;
+  if (!token) return <Notice tone="error">Bağlantı eksik. E-postadaki bağlantıyı aç.</Notice>;
   return <SetPasswordForm token={token} />;
 }
 

@@ -1,7 +1,7 @@
 // Olay üretimi (CLAUDE.md "Bildirimler": durum değişikliği bir olay üretir; bildirim kodu durum değiştiren
 // kodun içine yazılmaz). Olay, değişikliği yapan transaction'da giden kutusuna yazılır: transaction geri
 // alınırsa olay da yoktur. İşleme yanıt döndükten sonra başlar (after); istek dışında (betik) çağrılırsa
-// olay bekler ve bir sonraki işlemede (ör. bir sonraki sayfa açılışında, ust-bar.tsx) gönderilir.
+// olay bekler ve bir sonraki işlemede (ör. bir sonraki sayfa açılışında, kabuk.tsx) gönderilir.
 // next/server içe aktarıldığı için bu dosya yalnızca Next içinde yüklenir (düz Node betiği değil).
 import { after } from "next/server";
 import type { Prisma } from "../../generated/prisma/client.ts";

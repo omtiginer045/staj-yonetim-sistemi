@@ -73,10 +73,10 @@ export async function unlinkChat(chatId: string, reason: string): Promise<void> 
 }
 
 const REPLIES = {
-  linked: (name: string) => `Merhaba ${name}, Staj Yönetim Sistemi hesabınız bağlandı. Başvurunuzla ilgili bildirimler artık buraya da gelecek. Kapatmak için /stop yazın.`,
-  invalid: "Bu bağlantı geçersiz ya da süresi dolmuş (15 dakika). Profil sayfanızdan yeni bir bağlantı alın.",
-  hello: "Bu bot Staj Yönetim Sistemi bildirimlerini gönderir. Hesabınızı bağlamak için sitede Profil → Telegram'ı bağla düğmesini kullanın.",
-  stopped: "Telegram bildirimleri kapatıldı ve hesabınızın bağlantısı kaldırıldı.",
+  linked: (name: string) => `Merhaba ${name}, Staj Yönetim Sistemi hesabın bağlandı. Başvurunla ilgili bildirimler artık buraya da gelecek. Kapatmak için /stop yaz.`,
+  invalid: "Bu bağlantı geçersiz ya da süresi dolmuş (15 dakika). Profil sayfandan yeni bir bağlantı al.",
+  hello: "Bu bot Staj Yönetim Sistemi bildirimlerini gönderir. Hesabını bağlamak için sitede Profil → Telegram'ı bağla düğmesini kullan.",
+  stopped: "Telegram bildirimleri kapatıldı ve hesabının bağlantısı kaldırıldı.",
 };
 
 /** Bir güncellemeyi işler ve gerekirse sohbete cevap yazar. Webhook ve yerel dinleyici bunu çağırır. */

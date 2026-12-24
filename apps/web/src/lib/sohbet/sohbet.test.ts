@@ -91,7 +91,7 @@ describe("parçalar", () => {
 describe("seçim", () => {
   const many = [
     RULES, YEARS[0],
-    chunk("sgk", "e-Devlet'ten SGK işe giriş belgesini kontrol edin.", "SGK"),
+    chunk("sgk", "e-Devlet'ten SGK işe giriş belgesini kontrol et.", "SGK"),
     chunk("defter", "Staj defteri her gün için bir sayfa.", "Defter"),
     chunk("video", "Video en az 10 dakika olmalı.", "Vlog"),
   ];
@@ -135,7 +135,7 @@ describe("karar", () => {
   const ctx = { chunks: CHUNKS, calendar, workdays: 20 };
 
   it("konu dışı: sabit metin (GR-63)", () => {
-    expect(decide(reading({ tur: "konu_disi", cevap: "Bilgi İşlem'e yazın." }), ctx)).toEqual({ outcome: "OFF_TOPIC", answer: OFF_TOPIC_TEXT, sourceIds: [], note: null });
+    expect(decide(reading({ tur: "konu_disi", cevap: "Bilgi İşlem'e yaz." }), ctx)).toEqual({ outcome: "OFF_TOPIC", answer: OFF_TOPIC_TEXT, sourceIds: [], note: null });
   });
 
   it("kaynaklı cevap gösterilir, bilinmeyen kaynak atılır", () => {
@@ -165,7 +165,7 @@ describe("tarih hesabı metni", () => {
     const text = calculationText({ baslangic: "2026-07-15", cumartesi: null }, calendar, 20);
     expect(text).toContain("Sayılmayan bayram günleri: 15.07.2026 (Demokrasi ve Millî Birlik Günü).");
     expect(text).toContain("pazartesi başlatılır");
-    expect(text).toContain("Cumartesi çalışacaksanız bunu da yazın");
+    expect(text).toContain("Cumartesi çalışacaksan bunu da yaz");
   });
 
   it("takvimi olmayan yıl için uydurmaz, eksik olduğunu söyler", () => {
@@ -173,9 +173,9 @@ describe("tarih hesabı metni", () => {
   });
 
   it("başlangıç yoksa ya da geçersizse sorar", () => {
-    expect(calculationText(null, calendar, 20)).toContain("başlangıç tarihini yazın");
-    expect(calculationText({ baslangic: "15 Temmuz", cumartesi: null }, calendar, 20)).toContain("başlangıç tarihini yazın");
-    expect(calculationText({ baslangic: "2026-02-30", cumartesi: null }, calendar, 20)).toContain("Geçerli bir başlangıç tarihi girin.");
+    expect(calculationText(null, calendar, 20)).toContain("başlangıç tarihini yaz");
+    expect(calculationText({ baslangic: "15 Temmuz", cumartesi: null }, calendar, 20)).toContain("başlangıç tarihini yaz");
+    expect(calculationText({ baslangic: "2026-02-30", cumartesi: null }, calendar, 20)).toContain("Geçerli bir başlangıç tarihi gir.");
   });
 });
 
@@ -185,9 +185,9 @@ describe("başvuru durumu metni (GR-67)", () => {
 
   it("komisyon onayı bekleyen başvuru", () => {
     expect(statusText("STUDENT", { ...base, status: "COMMISSION_REVIEW" }, steps)).toBe(
-      "Başvurunuzun durumu: Komisyon onayı.\nBaşvurunuz komisyon onayı bekliyor.\nŞu an 9. adımdasınız.\nAyrıntılar ve zaman çizelgesi \"Başvurum\" sayfasında.",
+      "Başvurunun durumu: Komisyon onayı.\nBaşvurun komisyon onayı bekliyor.\nŞu an 9. adımdasın.\nAyrıntılar ve zaman çizelgesi \"Başvurum\" sayfasında.",
     );
-    expect(statusText("STUDENT", { ...base, status: "COMMISSION_REVIEW", approvedAt: new Date() }, steps)).toContain("Komisyon başvurunuzu onayladı");
+    expect(statusText("STUDENT", { ...base, status: "COMMISSION_REVIEW", approvedAt: new Date() }, steps)).toContain("Komisyon başvurunu onayladı");
   });
 
   it("düzeltme bekleyen başvuru yanlış maddeleri sayar", () => {
@@ -196,8 +196,8 @@ describe("başvuru durumu metni (GR-67)", () => {
   });
 
   it("başvurusu olmayan öğrenci ve öğrenci olmayan kullanıcı", () => {
-    expect(statusText("STUDENT", null, steps)).toContain("Henüz bir staj başvurunuz yok");
+    expect(statusText("STUDENT", null, steps)).toContain("Henüz bir staj başvurun yok");
     expect(statusText("COMMISSION", null, steps)).toBe("Başvuru durumu yalnızca öğrenci hesabında gösterilir.");
-    expect(statusText("STUDENT", { ...base, status: "TRANSFERRED", gradedAt: new Date() }, steps)).toContain("notunuzu girdi");
+    expect(statusText("STUDENT", { ...base, status: "TRANSFERRED", gradedAt: new Date() }, steps)).toContain("notunu girdi");
   });
 });

@@ -143,8 +143,8 @@ export function rejectProblem(
   required: DocumentKind[],
 ): string | null {
   if (internship.status !== "COMMISSION_REVIEW") return "Yalnızca komisyon incelemesindeki başvuru reddedilebilir.";
-  if (reason.trim().length < MIN_REJECT_REASON) return `Öğrencinin ne düzelteceğini anlatan en az ${MIN_REJECT_REASON} karakterlik bir gerekçe yazın.`;
-  if (fixDocuments.length === 0) return "Öğrencinin yeniden yükleyeceği en az bir evrak seçin.";
+  if (reason.trim().length < MIN_REJECT_REASON) return `Öğrencinin ne düzelteceğini anlatan en az ${MIN_REJECT_REASON} karakterlik bir gerekçe yaz.`;
+  if (fixDocuments.length === 0) return "Öğrencinin yeniden yükleyeceği en az bir evrak seç.";
   if (fixDocuments.some((k) => !(required as string[]).includes(k))) return "Seçilen evrak bu staj için istenmiyor.";
   return null;
 }
@@ -165,11 +165,11 @@ export function dispatchProblem(
   found: { id: string; status: InternshipStatus; approvedAt: Date | null }[],
   settings: { method: DispatchMethod; email: string | null },
 ): string | null {
-  if (selectedIds.length === 0) return "Göndermek için en az bir onaylı başvuru seçin.";
+  if (selectedIds.length === 0) return "Göndermek için en az bir onaylı başvuru seç.";
   if (selectedIds.length > MAX_DISPATCH) return `Tek gönderimde en çok ${MAX_DISPATCH} başvuru seçilebilir.`;
-  if (found.length !== new Set(selectedIds).size) return "Seçilen başvurulardan bazıları bulunamadı; sayfayı yenileyin.";
+  if (found.length !== new Set(selectedIds).size) return "Seçilen başvurulardan bazıları bulunamadı; sayfayı yenile.";
   if (found.some((i) => i.status !== "COMMISSION_REVIEW" || !i.approvedAt)) {
-    return "Seçilenlerin hepsi onaylı ve henüz gönderilmemiş olmalı; sayfayı yenileyin.";
+    return "Seçilenlerin hepsi onaylı ve henüz gönderilmemiş olmalı; sayfayı yenile.";
   }
   if (settings.method === "eposta" && !settings.email) return "Staj bürosunun e-posta adresi ayarlanmamış (Ayarlar).";
   return null;

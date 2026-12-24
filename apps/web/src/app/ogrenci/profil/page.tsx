@@ -23,21 +23,21 @@ async function Profile() {
     <div className="space-y-6">
       <Card title="Hesap bilgileri">
         <dl className="grid gap-3 sm:grid-cols-[10rem_1fr]">
-          <dt className="text-sm text-slate-500">Ad soyad</dt>
+          <dt className="text-sm text-ink-500">Ad soyad</dt>
           <dd>{user.name}</dd>
-          <dt className="text-sm text-slate-500">E-posta</dt>
+          <dt className="text-sm text-ink-500">E-posta</dt>
           <dd className="break-all">{me.email}</dd>
-          <dt className="text-sm text-slate-500">Öğrenci no</dt>
+          <dt className="text-sm text-ink-500">Öğrenci no</dt>
           <dd>{me.studentNumber ?? "—"}</dd>
         </dl>
       </Card>
       <Card title="Danışman">
         <ActionForm action={danismanSec}>
           <Select
-            label="Danışmanınız"
+            label="Danışmanın"
             name="advisorId"
             defaultValue={me.advisorId ?? ""}
-            placeholder="Seçin"
+            placeholder="Seç"
             options={advisors.map((a) => ({ value: a.id, label: a.name }))}
           />
           <SubmitButton>Kaydet</SubmitButton>
@@ -46,12 +46,12 @@ async function Profile() {
       <Card title="Telegram bildirimleri">
         {me.telegramChatId ? (
           <div className="space-y-3">
-            <p className="text-slate-700">
-              Telegram hesabınız bağlı.{" "}
+            <p className="text-ink-700">
+              Telegram hesabın bağlı.{" "}
               {me.telegramNotifications ? "Bildirimler Telegram'a da gönderiliyor." : "Telegram bildirimleri kapalı; "}
               {!me.telegramNotifications && (
-                <Link href="/bildirimler" className="text-teal-800 underline-offset-2 hover:underline">
-                  bildirim tercihlerinden açabilirsiniz.
+                <Link href="/bildirimler" className="text-brand-800 underline-offset-2 hover:underline">
+                  bildirim tercihlerinden açabilirsin.
                 </Link>
               )}
             </p>
@@ -59,20 +59,20 @@ async function Profile() {
           </div>
         ) : bot ? (
           <div className="space-y-3">
-            <p className="text-sm text-slate-700">
-              Bildirimleri Telegram&apos;dan da almak için hesabınızı @{bot.username} botuna bağlayın. Bağlantı 15 dakika geçerlidir;
-              bot&apos;ta /stop yazarak istediğiniz zaman kapatabilirsiniz.
+            <p className="text-sm text-ink-700">
+              Bildirimleri Telegram&apos;dan da almak için hesabını @{bot.username} botuna bağla. Bağlantı 15 dakika geçerlidir;
+              bot&apos;ta /stop yazarak istediğin zaman kapatabilirsin.
             </p>
             {user.unitIsDemo && (
               <Notice tone="warning">
-                Demo hesabı herkesin ortak hesabıdır: bağlarsanız başka ziyaretçilerin demo işlemlerinin bildirimleri de size gelir (hepsi sahte veri).
+                Demo hesabı herkesin ortak hesabıdır: bağlarsan başka ziyaretçilerin demo işlemlerinin bildirimleri de sana gelir (hepsi sahte veri).
                 &quot;Başvurumu sıfırla&quot; bağlantıyı kaldırır.
               </Notice>
             )}
             <TelegramLink />
           </div>
         ) : (
-          <p className="text-sm text-slate-600">Telegram botu bu ortamda ayarlanmamış.</p>
+          <p className="text-sm text-ink-600">Telegram botu bu ortamda ayarlanmamış.</p>
         )}
       </Card>
     </div>

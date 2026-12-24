@@ -46,16 +46,16 @@ async function Users() {
       </Card>
 
       <Card title="Komisyon ve danışmanlar">
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-ink-100">
           {staff.map((u) => (
             <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
                 <p className="font-medium">
-                  {u.name} <span className="text-sm font-normal text-slate-500">· {ROLE_NAMES[u.role]}</span>
-                  {!u.isActive && <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs">devre dışı</span>}
-                  {needsPassword(u) && <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-900">şifre belirlenmedi</span>}
+                  {u.name} <span className="text-sm font-normal text-ink-500">· {ROLE_NAMES[u.role]}</span>
+                  {!u.isActive && <span className="ml-2 rounded bg-ink-200 px-2 py-0.5 text-xs">devre dışı</span>}
+                  {needsPassword(u) && <span className="ml-2 rounded bg-wait-100 px-2 py-0.5 text-xs text-wait-900">şifre belirlenmedi</span>}
                 </p>
-                <p className="break-all text-sm text-slate-500">{u.email}</p>
+                <p className="break-all text-sm text-ink-500">{u.email}</p>
               </div>
               {u.id !== actor.id && (
                 <div className="flex flex-wrap items-start gap-2">
@@ -79,18 +79,18 @@ async function Users() {
 
       <Card title="Öğrenciler">
         {students.length === 0 ? (
-          <p className="text-slate-600">Kayıtlı öğrenci yok.</p>
+          <p className="text-ink-600">Kayıtlı öğrenci yok.</p>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-ink-100">
             {students.map((s) => (
               <li key={s.id} className="grid gap-3 py-3 sm:grid-cols-[1fr_22rem] sm:items-end">
                 <div>
                   <p className="font-medium">
-                    {s.name} <span className="text-sm font-normal tabular-nums text-slate-500">· {s.studentNumber}</span>
-                    {!s.emailVerifiedAt && <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-900">e-posta doğrulanmadı</span>}
-                    {!s.isActive && <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs">devre dışı</span>}
+                    {s.name} <span className="text-sm font-normal tabular-nums text-ink-500">· {s.studentNumber}</span>
+                    {!s.emailVerifiedAt && <span className="ml-2 rounded bg-wait-100 px-2 py-0.5 text-xs text-wait-900">e-posta doğrulanmadı</span>}
+                    {!s.isActive && <span className="ml-2 rounded bg-ink-200 px-2 py-0.5 text-xs">devre dışı</span>}
                   </p>
-                  <p className="break-all text-sm text-slate-500">{s.email}</p>
+                  <p className="break-all text-sm text-ink-500">{s.email}</p>
                 </div>
                 <ActionForm action={danismanDegistir} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="studentId" value={s.id} />

@@ -36,7 +36,7 @@ export function passwordProblem(password: string): string | null {
 }
 
 const name = z.string().trim().min(3, "Ad soyad en az 3 karakter olmalı.").max(100, "Ad soyad en çok 100 karakter olabilir.");
-const email = z.string().trim().max(200).email("Geçerli bir e-posta adresi yazın.").transform(normalizeEmail);
+const email = z.string().trim().max(200).email("Geçerli bir e-posta adresi yaz.").transform(normalizeEmail);
 const password = z.string().superRefine((value, ctx) => {
   const problem = passwordProblem(value);
   if (problem) ctx.addIssue({ code: "custom", message: problem });
@@ -44,7 +44,7 @@ const password = z.string().superRefine((value, ctx) => {
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, "Şifrenizi yazın."),
+  password: z.string().min(1, "Şifreni yaz."),
 });
 
 export const registerSchema = z
@@ -55,7 +55,7 @@ export const registerSchema = z
       const problem = studentNumberProblem(value);
       if (problem) ctx.addIssue({ code: "custom", message: problem });
     }),
-    advisorId: z.string().min(1, "Danışmanınızı seçin."),
+    advisorId: z.string().min(1, "Danışmanını seç."),
     password,
     passwordAgain: z.string(),
   })
@@ -68,7 +68,7 @@ export const setPasswordSchema = z
 export const staffSchema = z.object({
   name,
   email,
-  role: z.enum(["COMMISSION", "ADVISOR"], { message: "Rol seçin." }),
+  role: z.enum(["COMMISSION", "ADVISOR"], { message: "Rol seç." }),
 });
 
 // ── Staj Bilgi Merkezi (GR-03, GR-07) ─────────────────────────────────────────
@@ -84,7 +84,7 @@ const lines = (label: string) =>
 
 export const infoStepSchema = z.object({
   stepId: z.string().min(1),
-  tag: z.string().trim().min(1, "Etiket yazın.").max(40, "Etiket en çok 40 karakter olabilir."),
+  tag: z.string().trim().min(1, "Etiket yaz.").max(40, "Etiket en çok 40 karakter olabilir."),
   title: z.string().trim().min(3, "Başlık en az 3 karakter olmalı.").max(150, "Başlık en çok 150 karakter olabilir."),
   description: z.string().trim().min(10, "Açıklama en az 10 karakter olmalı.").max(1000, "Açıklama en çok 1000 karakter olabilir."),
   actions: lines("Yapılacaklar"),
@@ -118,13 +118,13 @@ function isUniversityUrl(value: string): boolean {
   }
 }
 
-const httpsUrl = z.string().trim().url("Geçerli bir adres yazın.").refine(isUniversityUrl, `Adres https:// ile başlamalı ve ${RESOURCE_HOST} alan adında olmalı.`);
+const httpsUrl = z.string().trim().url("Geçerli bir adres yaz.").refine(isUniversityUrl, `Adres https:// ile başlamalı ve ${RESOURCE_HOST} alan adında olmalı.`);
 
 export const infoSettingsSchema = z
   .object({
     summerStart: monthDay,
     summerEnd: monthDay,
-    termLastDay: z.coerce.number().int("Tam sayı yazın.").min(1, "1 ile 28 arasında olmalı.").max(28, "1 ile 28 arasında olmalı (her ayda olan bir gün)."),
+    termLastDay: z.coerce.number().int("Tam sayı yaz.").min(1, "1 ile 28 arasında olmalı.").max(28, "1 ile 28 arasında olmalı (her ayda olan bir gün)."),
     yonerge: httpsUrl,
     elKitabi: httpsUrl,
   })
@@ -146,7 +146,7 @@ const text = (label: string, min: number, max: number) =>
 
 export const applicationSchema = z
   .object({
-    kind: z.enum(["SUMMER", "TERM"], { message: "Staj türünü seçin." }),
+    kind: z.enum(["SUMMER", "TERM"], { message: "Staj türünü seç." }),
     abroad: checkbox,
     paid: checkbox,
     saturdayWork: checkbox,
@@ -154,7 +154,7 @@ export const applicationSchema = z
     companyCity: z.string().trim().max(100, "Şehir en çok 100 karakter olabilir.").transform((value) => value || null),
     companyPhone: z.string().trim().refine((value) => value.replace(/\D/g, "").length >= 10 && value.replace(/\D/g, "").length <= 15,
       "Firma telefonu alan koduyla birlikte en az 10 haneli olmalı."),
-    companyEmail: z.string().trim().max(200).email("Geçerli bir firma e-postası yazın.").transform(normalizeEmail),
+    companyEmail: z.string().trim().max(200).email("Geçerli bir firma e-postası yaz.").transform(normalizeEmail),
     engineerName: text("Sorumlu mühendisin adı", 3, 100),
     engineerTitle: text("Sorumlu mühendisin unvanı", 2, 100),
     startDate: isoDate("Başlangıç tarihi"),

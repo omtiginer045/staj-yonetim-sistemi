@@ -104,76 +104,76 @@ export function studentMessage(ctx: StatusChangeContext): Message {
   switch (key) {
     case "DRAFT>AI_CHECK":
       return {
-        title: "Başvurunuz alındı",
-        body: "Başvurunuz yapay zekâ denetimine gönderildi. Sonuç genellikle birkaç dakika içinde başvuru sayfanızda olur; ayrıca bildirim alırsınız.",
+        title: "Başvurun alındı",
+        body: "Başvurun yapay zekâ denetimine gönderildi. Sonuç genellikle birkaç dakika içinde başvuru sayfanda olur; ayrıca bildirim alırsın.",
       };
     case "AI_CHECK>COMMISSION_REVIEW":
       if (check && !check.rulesetDefined) {
         return {
-          title: "Belgeniz komisyona iletildi",
-          body: `Belge ${check.formType ?? "bilinmeyen form"} olarak tanındı. Bu form için yapay zekâ kural seti henüz tanımlı değil; başvurunuz reddedilmedi, komisyon belgeyi elle inceleyecek.`,
+          title: "Belgen komisyona iletildi",
+          body: `Belge ${check.formType ?? "bilinmeyen form"} olarak tanındı. Bu form için yapay zekâ kural seti henüz tanımlı değil; başvurun reddedilmedi, komisyon belgeyi elle inceleyecek.`,
         };
       }
-      return { title: "Denetim tamamlandı: hata bulunmadı", body: "Yapay zekâ denetimi bütün maddeleri doğru buldu. Başvurunuz komisyon onayını bekliyor." };
+      return { title: "Denetim tamamlandı: hata bulunmadı", body: "Yapay zekâ denetimi bütün maddeleri doğru buldu. Başvurun komisyon onayını bekliyor." };
     case "AI_CHECK>NEEDS_FIX":
       if (check?.wrong.length) {
         return {
-          title: "Başvurunuzda düzeltilmesi gereken maddeler var",
+          title: "Başvurunda düzeltilmesi gereken maddeler var",
           body:
             `Yapay zekâ denetimi ${check.wrong.length} maddeyi yanlış buldu:\n${bullets(check.wrong)}\n\n` +
-            "Staj kabul formunu düzeltip yeniden yükleyin. Bir maddenin yanlış değerlendirildiğini düşünüyorsanız başvuru sayfanızdan gerekçe yazarak itiraz edebilirsiniz.",
+            "Staj kabul formunu düzeltip yeniden yükle. Bir maddenin yanlış değerlendirildiğini düşünüyorsan başvuru sayfandan gerekçe yazarak itiraz edebilirsin.",
         };
       }
-      return { title: "Belgeniz denetlenemedi", body: `${note ?? "Belge okunamadı."}\n\nBelgeyi yeniden yükleyip başvuruyu tekrar gönderin.` };
+      return { title: "Belgen denetlenemedi", body: `${note ?? "Belge okunamadı."}\n\nBelgeyi yeniden yükleyip başvuruyu tekrar gönder.` };
     case "NEEDS_FIX>DRAFT":
-      return { title: "Düzeltmeye başladınız", body: "Başvurunuz taslağa döndü. Hatalı belgeyi yeniden yükleyip başvuruyu tekrar gönderin." };
+      return { title: "Düzeltmeye başladın", body: "Başvurun taslağa döndü. Hatalı belgeyi yeniden yükleyip başvuruyu tekrar gönder." };
     case "NEEDS_FIX>COMMISSION_REVIEW":
       return {
-        title: "İtirazınız komisyona iletildi",
-        body: `Başvurunuz "itirazlı" işaretiyle komisyona gönderildi.${ctx.objections.length ? ` İtiraz ettiğiniz maddeler: ${ctx.objections.map((o) => o.item).join(", ")}.` : ""} Komisyonun kararı size bildirilecek.`,
+        title: "İtirazın komisyona iletildi",
+        body: `Başvurun "itirazlı" işaretiyle komisyona gönderildi.${ctx.objections.length ? ` İtiraz ettiğin maddeler: ${ctx.objections.map((o) => o.item).join(", ")}.` : ""} Komisyonun kararı size bildirilecek.`,
       };
     case "COMMISSION_REVIEW>NEEDS_FIX":
       return {
-        title: "Komisyon başvurunuzu düzeltmeye gönderdi",
+        title: "Komisyon başvurunu düzeltmeye gönderdi",
         body:
           `${note ? `Gerekçe: ${note}\n\n` : ""}` +
-          `${ctx.fixDocuments.length ? `Yeniden yüklemeniz gereken evraklar: ${ctx.fixDocuments.join(", ")}.\n` : ""}` +
-          "Evrakı düzeltip yeniden yükleyin ve başvuruyu tekrar gönderin.",
+          `${ctx.fixDocuments.length ? `Yeniden yüklemen gereken evraklar: ${ctx.fixDocuments.join(", ")}.\n` : ""}` +
+          "Evrakı düzeltip yeniden yükle ve başvuruyu tekrar gönder.",
       };
     case "DRAFT>COMMISSION_REVIEW":
-      return { title: "Düzeltilen başvurunuz komisyona iletildi", body: "İstenen evrakları yeniden yüklediniz; başvurunuz komisyonun incelemesine döndü." };
+      return { title: "Düzeltilen başvurun komisyona iletildi", body: "İstenen evrakları yeniden yükledin; başvurun komisyonun incelemesine döndü." };
     case "COMMISSION_REVIEW>SENT_TO_OFFICE":
       return {
-        title: "Bilgileriniz staj bürosuna gönderildi",
-        body: "Onaylı başvurunuz sigorta (SGK 4A işe giriş) işlemleri için fakülte staj bürosuna iletildi. Stajınızdan birkaç gün önce SGK kontrolü için hatırlatma alacaksınız.",
+        title: "Bilgilerin staj bürosuna gönderildi",
+        body: "Onaylı başvurun sigorta (SGK 4A işe giriş) işlemleri için fakülte staj bürosuna iletildi. Stajından birkaç gün önce SGK kontrolü için hatırlatma alacaksın.",
       };
     case "LOGBOOK_REVIEW>LOGBOOK_PENDING":
       return {
-        title: "Defterinizdeki bazı sayfalar kabul edilmedi",
-        body: `${note ? `Komisyonun notu: ${note}\n\n` : ""}Reddedilen sayfaları düzeltip defterin tamamını tek PDF olarak yeniden yükleyin.`,
+        title: "Defterindeki bazı sayfalar kabul edilmedi",
+        body: `${note ? `Komisyonun notu: ${note}\n\n` : ""}Reddedilen sayfaları düzeltip defterin tamamını tek PDF olarak yeniden yükle.`,
       };
   }
   switch (to) {
     case "SGK_CHECK":
       return {
         title: "SGK işe giriş kontrolü",
-        body: `Stajınız ${formatDay(ctx.internship.startDate)} tarihinde başlıyor. e-Devlet'ten 4A SGK işe giriş kaydınızın yapıldığını kontrol edin ve başvuru sayfanızda işaretleyin. SGK girişi olmadan staja başlanmaz.`,
+        body: `Stajın ${formatDay(ctx.internship.startDate)} tarihinde başlıyor. e-Devlet'ten 4A SGK işe giriş kaydının yapıldığını kontrol et ve başvuru sayfanda işaretle. SGK girişi olmadan staja başlanmaz.`,
       };
     case "IN_INTERNSHIP":
-      return { title: "Stajınız başladı", body: "İyi stajlar! Staj defterinizi her gün doldurmayı ve firmaya imzalatmayı unutmayın." };
+      return { title: "Stajın başladı", body: "İyi stajlar! Staj defterini her gün doldurmayı ve firmaya imzalatmayı unutma." };
     case "LOGBOOK_PENDING":
-      return { title: "Staj defteri ve video bekleniyor", body: "Staj defterinizi taranmış tek PDF olarak yükleyin ve staj videonuzun bağlantısını girin." };
+      return { title: "Staj defteri ve video bekleniyor", body: "Staj defterini taranmış tek PDF olarak yükle ve staj videonun bağlantısını gir." };
     case "LOGBOOK_REVIEW":
-      return { title: "Defteriniz incelemede", body: "Staj defteriniz komisyonun incelemesinde. Reddedilen sayfa olursa size bildirilecek." };
+      return { title: "Defterin incelemede", body: "Staj defterin komisyonun incelemesinde. Reddedilen sayfa olursa sana bildirilecek." };
     case "RECORD_PENDING":
-      return { title: "Defteriniz kabul edildi", body: "Staj defteriniz kabul edildi. Sicil fişi komisyona ulaşıp yüklendiğinde stajınız onaylanacak." };
+      return { title: "Defterin kabul edildi", body: "Staj defterin kabul edildi. Sicil fişi komisyona ulaşıp yüklendiğinde stajın onaylanacak." };
     case "APPROVED":
-      return { title: "Stajınız onaylandı", body: "Staj komisyonu defterinizi, videonuzu ve sicil fişinizi onayladı. Stajınız danışmanınıza aktarılacak." };
+      return { title: "Stajın onaylandı", body: "Staj komisyonu defterini, videonu ve sicil fişini onayladı. Stajın danışmanına aktarılacak." };
     case "TRANSFERRED":
-      return { title: "Stajınız danışmanınıza aktarıldı", body: "Staj komisyonu tamamladı, danışmanınızın not girişi bekleniyor." }; // GR-52
+      return { title: "Stajın danışmanına aktarıldı", body: "Staj komisyonu tamamladı, danışmanının not girişi bekleniyor." }; // GR-52
   }
   const change = from ? `${STATUS_NAMES[from]} → ${STATUS_NAMES[to]}` : STATUS_NAMES[to];
-  return { title: "Başvurunuzun durumu değişti", body: `${change}.${note ? `\n\n${note}` : ""}` };
+  return { title: "Başvurunun durumu değişti", body: `${change}.${note ? `\n\n${note}` : ""}` };
 }
 
 function statusChangeNotifications(ctx: StatusChangeContext): BuiltNotification[] {
@@ -192,11 +192,11 @@ function statusChangeNotifications(ctx: StatusChangeContext): BuiltNotification[
     for (const r of ctx.commission) out.push({ recipient: r, title: `İtirazlı başvuru: ${who}`, body, link });
   }
   if (key === "DRAFT>COMMISSION_REVIEW") {
-    const body = `${period(ctx.internship)}\nÖğrenci düzeltme istediğiniz evrakları yeniden yükledi.`;
+    const body = `${period(ctx.internship)}\nÖğrenci düzeltme istediğin evrakları yeniden yükledi.`;
     for (const r of ctx.commission) out.push({ recipient: r, title: `Düzeltilen başvuru: ${who}`, body, link });
   }
   if (ctx.to === "TRANSFERRED" && ctx.advisor) {
-    out.push({ recipient: ctx.advisor, title: `Yeni staj aktarıldı: ${who}`, body: `${period(ctx.internship)}\nStaj komisyonu tamamladı; not girişinizi bekliyor.`, link: LINKS.ADVISOR });
+    out.push({ recipient: ctx.advisor, title: `Yeni staj aktarıldı: ${who}`, body: `${period(ctx.internship)}\nStaj komisyonu tamamladı; not girişini bekliyor.`, link: LINKS.ADVISOR });
   }
   return out;
 }
@@ -211,24 +211,24 @@ export function buildNotifications(ctx: EventContext): BuiltNotification[] {
     case "COMMISSION_APPROVED":
       list = [{
         recipient: ctx.student,
-        title: "Başvurunuz komisyon tarafından onaylandı",
-        body: "Staj komisyonu başvurunuzu onayladı. Bilgileriniz sigorta işlemleri için kısa süre içinde staj bürosuna gönderilecek.",
+        title: "Başvurun komisyon tarafından onaylandı",
+        body: "Staj komisyonu başvurunu onayladı. Bilgilerin sigorta işlemleri için kısa süre içinde staj bürosuna gönderilecek.",
         link: LINKS.STUDENT,
       }];
       break;
     case "APPROVAL_LETTER":
       list = [{
         recipient: ctx.student,
-        title: "Onay belgeniz hazır",
-        body: "Staj komisyonunun imzalı onay belgesi başvuru sayfanıza eklendi; oradan indirebilirsiniz.",
+        title: "Onay belgen hazır",
+        body: "Staj komisyonunun imzalı onay belgesi başvuru sayfana eklendi; oradan indirebilirsin.",
         link: LINKS.STUDENT,
       }];
       break;
     case "GRADE_ENTERED":
       list = [{
         recipient: ctx.student,
-        title: "Danışmanınız staj notunuzu girdi",
-        body: "Danışmanınız staj notunuzun OBS'ye girildiğini işaretledi. Notunuzu OBS'den görebilirsiniz; staj süreciniz tamamlandı.",
+        title: "Danışmanın staj notunu girdi",
+        body: "Danışmanın staj notunun OBS'ye girildiğini işaretledi. Notunu OBS'den görebilirsin; staj sürecin tamamlandı.",
         link: LINKS.STUDENT,
       }];
       break;
@@ -236,7 +236,7 @@ export function buildNotifications(ctx: EventContext): BuiltNotification[] {
       list = [{
         recipient: ctx.student,
         title: "SGK işe giriş hatırlatması",
-        body: `Stajınız ${formatDay(ctx.internship.startDate)} tarihinde başlıyor (${ctx.internship.companyName ?? "firma"}). e-Devlet'ten 4A SGK işe giriş kaydınızın yapıldığını kontrol edin.`,
+        body: `Stajın ${formatDay(ctx.internship.startDate)} tarihinde başlıyor (${ctx.internship.companyName ?? "firma"}). e-Devlet'ten 4A SGK işe giriş kaydının yapıldığını kontrol et.`,
         link: LINKS.STUDENT,
       }];
       break;
@@ -252,15 +252,15 @@ export function buildNotifications(ctx: EventContext): BuiltNotification[] {
 }
 
 const CHAT_TITLES: Record<ChatReviewResult, string> = {
-  cevaplandi: "Sorunuz cevaplandı",
+  cevaplandi: "Sorduğun soru cevaplandı",
   dogrulandi: "Chatbot'un cevabı doğrulandı",
   duzeltildi: "Chatbot'un cevabı düzeltildi",
 };
 
 const CHAT_LEADS: Record<ChatReviewResult, string> = {
-  cevaplandi: "Staj komisyonu sorunuzu cevapladı.",
-  dogrulandi: "Staj komisyonu chatbot'un sorunuza verdiği cevabı inceledi ve doğru buldu.",
-  duzeltildi: "Staj komisyonu chatbot'un sorunuza verdiği cevabı inceledi ve düzeltti; doğru cevap aşağıda.",
+  cevaplandi: "Staj komisyonu sorduğun soruyu cevapladı.",
+  dogrulandi: "Staj komisyonu chatbot'un sorduğun soruya verdiği cevabı inceledi ve doğru buldu.",
+  duzeltildi: "Staj komisyonu chatbot'un sorduğun soruya verdiği cevabı inceledi ve düzeltti; doğru cevap aşağıda.",
 };
 
 export function chatAnsweredMessage(ctx: ChatAnsweredContext): { title: string; body: string } {

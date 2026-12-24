@@ -7,15 +7,15 @@ import type { ActionState } from "@/app/eylemler/durum";
 export function SubmitButton({ children, variant = "primary" }: { children: ReactNode; variant?: "primary" | "secondary" | "danger" }) {
   const { pending } = useFormStatus();
   const styles = {
-    primary: "bg-teal-700 text-white hover:bg-teal-800 focus-visible:outline-teal-700",
-    secondary: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus-visible:outline-slate-500",
-    danger: "border border-red-300 bg-white text-red-700 hover:bg-red-50 focus-visible:outline-red-600",
+    primary: "bg-brand-700 text-white hover:bg-brand-800 focus-visible:outline-brand-700",
+    secondary: "bg-white text-brand-800 ring-[1.5px] ring-brand-700 ring-inset hover:bg-brand-50 focus-visible:outline-brand-700",
+    danger: "bg-white text-fix-700 ring-[1.5px] ring-fix-700 ring-inset hover:bg-fix-50 focus-visible:outline-fix-600",
   };
   return (
     <button
       type="submit"
       disabled={pending}
-      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${styles[variant]}`}
+      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-5 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${styles[variant]}`}
     >
       {pending ? "Gönderiliyor…" : children}
     </button>
@@ -24,9 +24,9 @@ export function SubmitButton({ children, variant = "primary" }: { children: Reac
 
 export function ResultMessage({ state }: { state: ActionState }) {
   if (!state.message) return null;
-  const tone = state.ok ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-900";
+  const tone = state.ok ? "bg-ok-200 text-ok-950" : "bg-fix-100 text-fix-900";
   return (
-    <div role={state.ok ? "status" : "alert"} className={`rounded-lg border px-4 py-3 text-sm ${tone}`}>
+    <div role={state.ok ? "status" : "alert"} className={`rounded-lg px-4 py-3 text-[0.95rem] ${tone}`}>
       {state.message}
     </div>
   );

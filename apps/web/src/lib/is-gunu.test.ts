@@ -99,7 +99,7 @@ describe("planSummerInternship (GR-08)", () => {
   });
 
   it.each(["", "2026-02-30", "abc"])("geçersiz tarih (%j) hata iletisi döner", (start) => {
-    expect(plan(start)).toEqual({ ok: false, error: "Geçerli bir başlangıç tarihi girin." });
+    expect(plan(start)).toEqual({ ok: false, error: "Geçerli bir başlangıç tarihi gir." });
   });
 
   it("iş günü sayısı 1 ile 60 arasında olmalı", () => {

@@ -49,10 +49,10 @@ export async function basvuruOnayla(_: ActionState, formData: FormData): Promise
     if (count === 1) await emitEvent(tx, { type: "COMMISSION_APPROVED", internshipId: internship.id, actorId: actor.id, payload: {} });
     return count === 1;
   });
-  if (!approved) return { message: "Başvuru bu arada değişti; sayfayı yenileyin." };
+  if (!approved) return { message: "Başvuru bu arada değişti; sayfayı yenile." };
   await audit(actor.id, "basvuru.onaylandi", { type: "internship", id: internship.id });
   refresh();
-  return { ok: true, message: "Başvuru onaylandı. Staj bürosuna toplu gönderimle iletebilirsiniz." };
+  return { ok: true, message: "Başvuru onaylandı. Staj bürosuna toplu gönderimle iletebilirsin." };
 }
 
 /** GR-22, GR-17: gerekçeli ret; öğrenci yalnızca seçilen evrakları yeniden yükler. Onay da geri alınır. */
@@ -75,7 +75,7 @@ export async function basvuruReddet(_: ActionState, formData: FormData): Promise
     }
     return ok;
   });
-  if (!moved) return { message: "Başvuru bu arada değişti; sayfayı yenileyin." };
+  if (!moved) return { message: "Başvuru bu arada değişti; sayfayı yenile." };
   await audit(actor.id, "basvuru.reddedildi", { type: "internship", id: internship.id }, { fix });
   refresh();
   return { ok: true, message: `Başvuru düzeltmeye gönderildi. Öğrenci şunları yeniden yükleyecek: ${fix.map((k) => DOCUMENT_NAMES[k as keyof typeof DOCUMENT_NAMES] ?? k).join(", ")}.` };
@@ -114,7 +114,7 @@ export async function buroyaGonder(_: ActionState, formData: FormData): Promise<
   let detail: string | null = null;
   if (settings.method === "indir") {
     status = "NOT_SENT";
-    detail = "Yöntem: yalnızca Excel indir. Dosyayı staj bürosuna siz iletin.";
+    detail = "Yöntem: yalnızca Excel indir. Dosyayı staj bürosuna sen ilet.";
   } else if (actor.unitIsDemo) {
     status = "NOT_SENT";
     detail = "Demo ortamı: e-posta gönderilmez.";
@@ -141,7 +141,7 @@ export async function buroyaGonder(_: ActionState, formData: FormData): Promise<
   await audit(actor.id, "buro.gonderim", { type: "office_dispatch", id: dispatch.id }, { count: found.length, status });
   if (status === "FAILED") {
     refresh();
-    return { message: `${detail} Başvuruların durumu değişmedi; Excel dosyasını gönderim geçmişinden indirebilirsiniz.` };
+    return { message: `${detail} Başvuruların durumu değişmedi; Excel dosyasını gönderim geçmişinden indirebilirsin.` };
   }
 
   await prisma.$transaction(async (tx) => {
@@ -160,8 +160,8 @@ export async function buroAyarlariniKaydet(_: ActionState, formData: FormData): 
   const email = String(formData.get("email") ?? "").trim().toLocaleLowerCase("tr-TR");
   const method = String(formData.get("method") ?? "") as DispatchMethod;
   const values = { email, method };
-  if (!(method in DISPATCH_METHODS)) return { message: "Gönderim yöntemini seçin.", values };
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { message: "Geçerli bir e-posta adresi yazın.", errors: { email: "Geçerli bir e-posta adresi yazın." }, values };
+  if (!(method in DISPATCH_METHODS)) return { message: "Gönderim yöntemini seç.", values };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { message: "Geçerli bir e-posta adresi yaz.", errors: { email: "Geçerli bir e-posta adresi yaz." }, values };
   if (method === "eposta" && !email) return { message: "E-postayla gönderim için adres gerekli.", errors: { email: "Adres gerekli." }, values };
   const upsert = (key: string, value: unknown) =>
     prisma.setting.upsert({
@@ -193,13 +193,13 @@ function approvalLetterProblem(internship: { status: string; approvedAt: Date | 
 /** GR-25: komisyonun imzalı onay belgesi (PDF). Demoda kapalı: yayına gerçek belge girmesin. */
 export async function onayBelgesiYukle(_: ActionState, formData: FormData): Promise<ActionState> {
   const actor = await requireActionUser(["COMMISSION"]);
-  if (actor.unitIsDemo) return { message: "Demo ortamında dosya yüklenmez; örnek onay belgesini ekleyin." };
+  if (actor.unitIsDemo) return { message: "Demo ortamında dosya yüklenmez; örnek onay belgesini ekle." };
   const internship = await unitInternship(actor, formData.get("internshipId"));
   if (!internship) return { message: "Başvuru bulunamadı." };
   const problem = approvalLetterProblem(internship);
   if (problem) return { message: problem };
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { message: "Bir PDF dosyası seçin." };
+  if (!(file instanceof File) || file.size === 0) return { message: "Bir PDF dosyası seç." };
   if (file.size > MAX_UPLOAD_BYTES) return { message: "Dosya en çok 4 MB olabilir." };
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") return { message: "Yalnızca PDF dosyası yüklenebilir." };

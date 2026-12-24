@@ -17,7 +17,7 @@ export async function bildirimTercihleriniKaydet(_: ActionState, formData: FormD
   await prisma.user.update({ where: { id: user.id }, data: { emailNotifications: email, telegramNotifications: telegram } });
   await audit(user.id, "bildirim.tercih", { type: "user", id: user.id }, { email, telegram });
   refresh();
-  return { ok: true, message: "Bildirim tercihleriniz kaydedildi." };
+  return { ok: true, message: "Bildirim tercihlerin kaydedildi." };
 }
 
 export async function tumunuOkunduSay(): Promise<ActionState> {
@@ -38,7 +38,7 @@ export async function telegramBaglantisiAl(): Promise<ActionState> {
     prisma.verificationToken.create({ data: { userId: user.id, purpose: "TELEGRAM_LINK", tokenHash: hashToken(code), expiresAt: expiresAt("TELEGRAM_LINK") } }),
   ]);
   await audit(user.id, "telegram.kod_uretildi", { type: "user", id: user.id });
-  return { ok: true, url: telegramLinkUrl(config.username, code), message: "Bağlantı 15 dakika geçerli. Telegram'da açıp Başlat'a (Start) basın." };
+  return { ok: true, url: telegramLinkUrl(config.username, code), message: "Bağlantı 15 dakika geçerli. Telegram'da açıp Başlat'a (Start) bas." };
 }
 
 export async function telegramBaglantisiniKaldir(): Promise<ActionState> {

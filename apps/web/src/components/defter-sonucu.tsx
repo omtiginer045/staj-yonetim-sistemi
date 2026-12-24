@@ -14,15 +14,15 @@ export type LogbookCheckView = {
 };
 
 const TONE = {
-  dogru: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  yanlis: "border-red-200 bg-red-50 text-red-900",
-  bilinmiyor: "border-amber-200 bg-amber-50 text-amber-900",
+  dogru: "border-ok-200 bg-ok-50 text-ok-900",
+  yanlis: "border-fix-200 bg-fix-50 text-fix-900",
+  bilinmiyor: "border-wait-200 bg-wait-50 text-wait-900",
 } as const;
 const MARK = { dogru: "✓", yanlis: "✗", bilinmiyor: "?" } as const;
 
 function yesNo(value: boolean | null) {
-  if (value === null) return <span className="text-slate-400">—</span>;
-  return value ? <span className="text-emerald-700">var</span> : <span className="font-semibold text-red-700">yok</span>;
+  if (value === null) return <span className="text-ink-400">—</span>;
+  return value ? <span className="text-ok-700">var</span> : <span className="font-semibold text-fix-700">yok</span>;
 }
 
 export function LogbookResult({ check, highlight = [] }: { check: LogbookCheckView; highlight?: number[] }) {
@@ -41,22 +41,22 @@ export function LogbookResult({ check, highlight = [] }: { check: LogbookCheckVi
       </ul>
 
       <div>
-        <h3 className="mb-1 text-sm font-semibold text-slate-900">Özet (GR-41)</h3>
-        <p className="text-sm text-slate-700">{check.summary.genel}</p>
+        <h3 className="mb-1 text-sm font-semibold text-ink-900">Özet (GR-41)</h3>
+        <p className="text-sm text-ink-700">{check.summary.genel}</p>
         {check.summary.teknolojiler.length > 0 && (
           <p className="mt-2 flex flex-wrap gap-1 text-xs">
             {check.summary.teknolojiler.map((t) => (
-              <span key={t} className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">{t}</span>
+              <span key={t} className="rounded bg-ink-100 px-2 py-0.5 text-ink-700">{t}</span>
             ))}
           </p>
         )}
       </div>
 
       <details className="text-sm" open={problems.length > 0}>
-        <summary className="cursor-pointer font-semibold text-slate-900">Sayfa sayfa ({check.pageCount} sayfa)</summary>
+        <summary className="cursor-pointer font-semibold text-ink-900">Sayfa sayfa ({check.pageCount} sayfa)</summary>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[36rem] text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-500">
+            <thead className="border-b border-ink-200 text-ink-500">
               <tr>
                 <th className="py-1 pr-2 font-medium">Sayfa</th>
                 <th className="py-1 pr-2 font-medium">Tarih</th>
@@ -65,12 +65,12 @@ export function LogbookResult({ check, highlight = [] }: { check: LogbookCheckVi
                 <th className="py-1 font-medium">Kaşe</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-ink-100">
               {check.pages.map((p) => (
-                <tr key={p.sayfa} className={flagged.has(p.sayfa) ? "bg-red-50/60" : ""}>
+                <tr key={p.sayfa} className={flagged.has(p.sayfa) ? "bg-fix-50/60" : ""}>
                   <td className="py-1 pr-2 tabular-nums">{p.sayfa}</td>
                   <td className="py-1 pr-2 tabular-nums">{p.tarih ?? "—"}</td>
-                  <td className="py-1 pr-2 text-slate-700">
+                  <td className="py-1 pr-2 text-ink-700">
                     {p.tur === "gunluk" ? (dayText.get(p.sayfa) ?? "—") : p.tur === "kapak" ? "Kapak" : p.tur === "son_sayfa" ? "Son sayfa (video, karekod)" : "Diğer"}
                   </td>
                   <td className="py-1 pr-2">{p.tur === "gunluk" ? yesNo(p.imza) : ""}</td>
@@ -81,7 +81,7 @@ export function LogbookResult({ check, highlight = [] }: { check: LogbookCheckVi
           </table>
         </div>
       </details>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-ink-500">
         {formatDateTime(check.createdAt)} · {check.provider} / {check.model} · Yapay zekâ sonucu uyarıdır; kararı staj komisyonu verir.
       </p>
     </div>

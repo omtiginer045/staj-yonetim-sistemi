@@ -28,13 +28,13 @@ export function RejectPages({ internshipId, suggested }: { internshipId: string;
     <form key={key} action={action} className="space-y-3">
       <input type="hidden" name="internshipId" value={internshipId} />
       <label className="block space-y-1 text-sm">
-        <span className="block font-medium text-slate-800">Reddedilen sayfalar (ör. 3, 7-9)</span>
-        <input name="pages" defaultValue={state.values?.pages ?? suggested.join(", ")} className="block w-full rounded-lg border border-slate-300 px-3 py-2" />
-        {state.errors?.pages && <span className="block text-red-700">{state.errors.pages}</span>}
+        <span className="block font-medium text-ink-800">Reddedilen sayfalar (ör. 3, 7-9)</span>
+        <input name="pages" defaultValue={state.values?.pages ?? suggested.join(", ")} className="block w-full rounded-lg border border-ink-300 px-3 py-2" />
+        {state.errors?.pages && <span className="block text-fix-700">{state.errors.pages}</span>}
       </label>
       <label className="block space-y-1 text-sm">
-        <span className="block font-medium text-slate-800">Gerekçe (öğrenciye gider)</span>
-        <textarea name="reason" rows={2} defaultValue={state.values?.reason ?? ""} placeholder="Ör. Bu sayfalarda işyeri sorumlusunun imzası yok." className="block w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <span className="block font-medium text-ink-800">Gerekçe (öğrenciye gider)</span>
+        <textarea name="reason" rows={2} defaultValue={state.values?.reason ?? ""} placeholder="Ör. Bu sayfalarda işyeri sorumlusunun imzası yok." className="block w-full rounded-lg border border-ink-300 px-3 py-2" />
       </label>
       <SubmitButton variant="danger">Sayfaları reddet</SubmitButton>
       <ResultMessage state={state} />
@@ -47,7 +47,7 @@ export function RecordSheetUpload({ internshipId }: { internshipId: string }) {
   return (
     <form key={key} action={action} className="space-y-3">
       <input type="hidden" name="internshipId" value={internshipId} />
-      <input type="file" name="file" accept="application/pdf" required className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2" />
+      <input type="file" name="file" accept="application/pdf" required className="block w-full text-sm text-ink-700 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-100 file:px-3 file:py-2" />
       <SubmitButton variant="secondary">Sicil fişini yükle</SubmitButton>
       <ResultMessage state={state} />
     </form>

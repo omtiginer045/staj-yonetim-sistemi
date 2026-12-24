@@ -5,7 +5,7 @@ import { Card, Field, PageTitle } from "@/components/ui";
 export default function ForgotPasswordPage() {
   return (
     <div className="mx-auto max-w-md space-y-6">
-      <PageTitle subtitle="Hesabınızın e-posta adresine şifre belirleme bağlantısı gönderilir.">Şifremi unuttum</PageTitle>
+      <PageTitle subtitle="Hesabının e-posta adresine şifre belirleme bağlantısı gönderilir.">Şifremi unuttum</PageTitle>
       <Card>
         <ActionForm action={sifremiUnuttum}>
           <Field label="E-posta" name="email" type="email" autoComplete="email" required />

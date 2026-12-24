@@ -66,7 +66,7 @@ export function lockedFieldsProblem(
 /** Düzeltmede (GR-17) denetlenmiş belge yeniden gönderilmez: önce düzeltilmiş belge yüklenmeli. Denetimi
  * sonuçlanmamış (yalnızca hata almış) bir deneme yeniden gönderilebilir. */
 export function resubmissionProblem(submittedAt: Date | null, mainDoc: { checked: boolean }): string | null {
-  if (submittedAt && mainDoc.checked) return "Bu belge zaten denetlendi. Düzeltilmiş yeni belgeyi yükleyip öyle gönderin.";
+  if (submittedAt && mainDoc.checked) return "Bu belge zaten denetlendi. Düzeltilmiş yeni belgeyi yükleyip öyle gönder.";
   return null;
 }
 
@@ -102,7 +102,7 @@ export function resubmitRoute(
       return !doc || doc.createdAt <= rejectedAt;
     });
     if (missing.length) {
-      return { problem: `Komisyonun istediği evrakları yeniden yükleyin: ${missing.map((k) => DOCUMENT_NAMES[k as DocumentKind] ?? k).join(", ")}.` };
+      return { problem: `Komisyonun istediği evrakları yeniden yükle: ${missing.map((k) => DOCUMENT_NAMES[k as DocumentKind] ?? k).join(", ")}.` };
     }
     return { route: internship.fixDocuments.includes(main) ? "AI_CHECK" : "COMMISSION_REVIEW" };
   }
@@ -123,7 +123,7 @@ export function objectionProblem(wrongItems: number[], reasons: Record<number, s
   if (wrongItems.length === 0) return "İtiraz edilecek yanlış madde yok.";
   for (const item of wrongItems) {
     if ((reasons[item] ?? "").trim().length < MIN_OBJECTION_LENGTH) {
-      return `Madde ${item} için en az ${MIN_OBJECTION_LENGTH} karakterlik bir itiraz gerekçesi yazın.`;
+      return `Madde ${item} için en az ${MIN_OBJECTION_LENGTH} karakterlik bir itiraz gerekçesi yaz.`;
     }
   }
   return null;

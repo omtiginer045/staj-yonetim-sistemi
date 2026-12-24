@@ -23,7 +23,7 @@ const yesNo = (v: boolean) => (v ? "Evet" : "Hayır");
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
-      <dt className="text-sm text-slate-500">{label}</dt>
+      <dt className="text-sm text-ink-500">{label}</dt>
       <dd className="break-words">{children || "—"}</dd>
     </>
   );
@@ -81,22 +81,22 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="space-y-6">
-      <Link href="/komisyon/basvurular" className="text-sm font-medium text-teal-800 underline-offset-2 hover:underline">
+      <Link href="/komisyon/basvurular" className="text-sm font-medium text-brand-800 underline-offset-2 hover:underline">
         ← Başvurular
       </Link>
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-lg font-semibold text-slate-900">{internship.student.name}</p>
-            <p className="text-sm text-slate-600">
+            <p className="text-lg font-semibold text-ink-900">{internship.student.name}</p>
+            <p className="text-sm text-ink-600">
               {internship.student.studentNumber ?? "—"} · {internship.student.email} · Danışman: {internship.student.advisor?.name ?? "seçilmedi"}
             </p>
           </div>
           <div className="text-right">
-            <p className="font-semibold text-slate-900">{STATUS_NAMES[internship.status]}</p>
+            <p className="font-semibold text-ink-900">{STATUS_NAMES[internship.status]}</p>
             <div className="mt-1 flex flex-wrap justify-end gap-1 text-xs">
-              {internship.approvedAt && inReview && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-900">onaylı</span>}
-              {internship.hasObjection && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">itirazlı</span>}
+              {internship.approvedAt && inReview && <span className="rounded bg-ok-50 px-1.5 py-0.5 text-ok-900">onaylı</span>}
+              {internship.hasObjection && <span className="rounded bg-wait-100 px-1.5 py-0.5 text-wait-900">itirazlı</span>}
             </div>
           </div>
         </div>
@@ -107,13 +107,13 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
           {internship.approvedAt ? (
             <Notice tone="success">
               {formatDateTime(internship.approvedAt)} tarihinde {internship.approvedBy?.name ?? "komisyon"} onayladı. Staj bürosuna{" "}
-              <Link href="/komisyon/basvurular?durum=onayli" className="font-semibold underline">toplu gönderimle</Link> iletilir. Gerekirse aşağıdan düzeltmeye gönderebilirsiniz; onay geri alınır.
+              <Link href="/komisyon/basvurular?durum=onayli" className="font-semibold underline">toplu gönderimle</Link> iletilir. Gerekirse aşağıdan düzeltmeye gönderebilirsin; onay geri alınır.
             </Notice>
           ) : (
             <ApproveForm internshipId={internship.id} />
           )}
-          <details className="mt-5 rounded-lg border border-slate-200 p-4">
-            <summary className="cursor-pointer font-medium text-slate-900">Düzeltmeye gönder (ret)</summary>
+          <details className="mt-5 rounded-lg border border-ink-200 p-4">
+            <summary className="cursor-pointer font-medium text-ink-900">Düzeltmeye gönder (ret)</summary>
             <div className="mt-4">
               <RejectForm internshipId={internship.id} documents={required.map((k) => ({ kind: k, name: DOCUMENT_NAMES[k] }))} />
             </div>
@@ -138,39 +138,39 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
                   : "Öğrencinin defteri ve video bağlantısı bekleniyor."}
               </Notice>
             )}
-            <p className="text-sm text-slate-700">
+            <p className="text-sm text-ink-700">
               Video:{" "}
               {internship.videoUrl ? (
-                <a href={internship.videoUrl} target="_blank" rel="noopener noreferrer" className="break-all text-teal-800 underline-offset-2 hover:underline">{internship.videoUrl}</a>
+                <a href={internship.videoUrl} target="_blank" rel="noopener noreferrer" className="break-all text-brand-800 underline-offset-2 hover:underline">{internship.videoUrl}</a>
               ) : (
                 "girilmedi"
               )}
-              <span className="block text-xs text-slate-500">Videonun en az 10 dakika olduğunu sistem doğrulamaz; izleyerek kontrol edin.</span>
+              <span className="block text-xs text-ink-500">Videonun en az 10 dakika olduğunu sistem doğrulamaz; izleyerek kontrol et.</span>
             </p>
             {logbook && (
-              <p className="text-sm text-slate-700">
+              <p className="text-sm text-ink-700">
                 Defter:{" "}
-                <a href={`/api/belgeler/${logbook.id}`} target="_blank" rel="noopener" className="text-teal-800 underline-offset-2 hover:underline">{logbook.fileName}</a> · yükleme{" "}
+                <a href={`/api/belgeler/${logbook.id}`} target="_blank" rel="noopener" className="text-brand-800 underline-offset-2 hover:underline">{logbook.fileName}</a> · yükleme{" "}
                 {formatDateTime(logbook.uploadedAt)}
               </p>
             )}
             {logbook?.checkError && <Notice tone="warning">{logbook.checkError}</Notice>}
-            {logbook && !logbookCheck && !logbook.checkError && <p className="text-sm text-slate-600">Yapay zekâ özeti hazırlanıyor; sayfayı birazdan yenileyin.</p>}
+            {logbook && !logbookCheck && !logbook.checkError && <p className="text-sm text-ink-600">Yapay zekâ özeti hazırlanıyor; sayfayı birazdan yenile.</p>}
             {logbook && canRetryCheck(logbook) && !logbookCheck && <RetryLogbook internshipId={internship.id} />}
             {logbookCheck && <LogbookResult check={toLogbookView(logbookCheck)} highlight={internship.rejectedPages} />}
             {internship.status === "LOGBOOK_REVIEW" && (
-              <div className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
+              <div className="grid gap-4 border-t border-ink-100 pt-4 sm:grid-cols-2">
                 <div>
-                  <p className="mb-2 text-sm font-semibold text-slate-900">Kabul</p>
+                  <p className="mb-2 text-sm font-semibold text-ink-900">Kabul</p>
                   <AcceptLogbook internshipId={internship.id} />
                 </div>
                 <div>
-                  <p className="mb-2 text-sm font-semibold text-slate-900">Sayfa reddi (GR-43)</p>
+                  <p className="mb-2 text-sm font-semibold text-ink-900">Sayfa reddi (GR-43)</p>
                   <RejectPages internshipId={internship.id} suggested={suggestedPages} />
                 </div>
               </div>
             )}
-            {internship.logbookAcceptedAt && <p className="text-sm text-emerald-800">Defter {formatDateTime(internship.logbookAcceptedAt)} tarihinde kabul edildi.</p>}
+            {internship.logbookAcceptedAt && <p className="text-sm text-ok-800">Defter {formatDateTime(internship.logbookAcceptedAt)} tarihinde kabul edildi.</p>}
           </div>
         </Card>
       )}
@@ -182,19 +182,19 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
               <ul className="space-y-1 text-sm">
                 {recordSheets.map((d) => (
                   <li key={d.id}>
-                    <a href={`/api/belgeler/${d.id}`} target="_blank" rel="noopener" className="text-teal-800 underline-offset-2 hover:underline">{d.fileName}</a>{" "}
-                    <span className="text-slate-500">· {formatDateTime(d.createdAt)}</span>
+                    <a href={`/api/belgeler/${d.id}`} target="_blank" rel="noopener" className="text-brand-800 underline-offset-2 hover:underline">{d.fileName}</a>{" "}
+                    <span className="text-ink-500">· {formatDateTime(d.createdAt)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-slate-600">Henüz sicil fişi yüklenmedi. Sicil fişini yalnızca komisyon görür.</p>
+              <p className="text-sm text-ink-600">Henüz sicil fişi yüklenmedi. Sicil fişini yalnızca komisyon görür.</p>
             )}
             {RECORD_UPLOAD_STATUSES.includes(internship.status) &&
               (user.unitIsDemo ? <DemoRecordSheet internshipId={internship.id} /> : <RecordSheetUpload internshipId={internship.id} />)}
             {internship.status === "RECORD_PENDING" && (
-              <div className="border-t border-slate-100 pt-4">
-                <p className="mb-2 text-sm text-slate-700">Defter kabul edildi, video ve sicil fişi tamamsa stajı onaylayın (GR-50). Onaylı stajlar toplu olarak danışmana aktarılır.</p>
+              <div className="border-t border-ink-100 pt-4">
+                <p className="mb-2 text-sm text-ink-700">Defter kabul edildi, video ve sicil fişi tamamsa stajı onayla (GR-50). Onaylı stajlar toplu olarak danışmana aktarılır.</p>
                 <ApproveInternship internshipId={internship.id} />
               </div>
             )}
@@ -226,18 +226,18 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
       </Card>
 
       <Card title="Evraklar">
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-ink-100">
           {[...required, ...[...latest.keys()].filter((k) => !(required as string[]).includes(k) && k !== "APPROVAL_LETTER")].map((k) => {
             const doc = latest.get(k);
             return (
               <li key={k} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <span className="font-medium text-slate-900">{DOCUMENT_NAMES[k as keyof typeof DOCUMENT_NAMES] ?? OTHER_DOCUMENTS[k] ?? k}</span>
+                <span className="font-medium text-ink-900">{DOCUMENT_NAMES[k as keyof typeof DOCUMENT_NAMES] ?? OTHER_DOCUMENTS[k] ?? k}</span>
                 {doc ? (
-                  <a href={`/api/belgeler/${doc.id}`} target="_blank" rel="noopener" className="text-sm text-teal-800 underline-offset-2 hover:underline">
+                  <a href={`/api/belgeler/${doc.id}`} target="_blank" rel="noopener" className="text-sm text-brand-800 underline-offset-2 hover:underline">
                     {doc.fileName} · yükleme {formatInstant(doc.uploadedAt)}
                   </a>
                 ) : (
-                  <span className="text-sm text-red-700">yüklenmedi</span>
+                  <span className="text-sm text-fix-700">yüklenmedi</span>
                 )}
               </li>
             );
@@ -247,7 +247,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
 
       <Card title="Yapay zekâ denetimi (GR-21)">
         {!result ? (
-          <p className="text-slate-600">{mainDoc?.checkError ?? "Bu belgenin denetim sonucu yok."}</p>
+          <p className="text-ink-600">{mainDoc?.checkError ?? "Bu belgenin denetim sonucu yok."}</p>
         ) : (
           <div className="space-y-4">
             {!result.rulesetDefined && (
@@ -257,10 +257,10 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
             {wrong.length > 0 && (
               <ul className="space-y-2">
                 {wrong.map((i) => (
-                  <li key={i.item} className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+                  <li key={i.item} className="rounded-lg border border-fix-200 bg-fix-50 px-4 py-3 text-sm text-fix-900">
                     <p>{i.reason}</p>
                     {objectionFor.has(i.item) && (
-                      <p className="mt-2 rounded bg-amber-100 px-3 py-2 text-amber-950">
+                      <p className="mt-2 rounded bg-wait-100 px-3 py-2 text-wait-950">
                         <span className="font-semibold">Öğrencinin itirazı:</span> {objectionFor.get(i.item)}
                       </p>
                     )}
@@ -279,7 +279,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
               </Notice>
             )}
             {right.length > 0 && (
-              <details className="text-sm text-slate-700">
+              <details className="text-sm text-ink-700">
                 <summary className="cursor-pointer font-medium">Doğru bulunan maddeler ({right.length})</summary>
                 <ul className="mt-2 space-y-1">
                   {right.map((i) => (
@@ -288,7 +288,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
                 </ul>
               </details>
             )}
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ink-500">
               {formatDateTime(result.createdAt)} · {result.provider} / {result.model} · kural seti {result.rulesetVersion}
             </p>
           </div>
@@ -301,15 +301,15 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
             <ul className="mb-4 space-y-1 text-sm">
               {letters.map((d) => (
                 <li key={d.id}>
-                  <a href={`/api/belgeler/${d.id}`} target="_blank" rel="noopener" className="text-teal-800 underline-offset-2 hover:underline">
+                  <a href={`/api/belgeler/${d.id}`} target="_blank" rel="noopener" className="text-brand-800 underline-offset-2 hover:underline">
                     {d.fileName}
                   </a>{" "}
-                  <span className="text-slate-500">· {formatDateTime(d.createdAt)}</span>
+                  <span className="text-ink-500">· {formatDateTime(d.createdAt)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mb-4 text-sm text-slate-600">Henüz onay belgesi eklenmedi. Eklenince öğrenci kendi sayfasından indirir ve bildirim alır.</p>
+            <p className="mb-4 text-sm text-ink-600">Henüz onay belgesi eklenmedi. Eklenince öğrenci kendi sayfasından indirir ve bildirim alır.</p>
           )}
           {user.unitIsDemo ? <DemoApprovalLetter internshipId={internship.id} /> : <ApprovalLetterUpload internshipId={internship.id} />}
         </Card>

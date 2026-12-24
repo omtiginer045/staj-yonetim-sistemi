@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Mona_Sans } from "next/font/google";
 import { Chatbot } from "@/components/sohbet/sohbet";
 import { ServiceWorkerRegistration } from "@/components/sw-kayit";
-import { TopBar } from "@/components/ust-bar";
 import { THEME_COLOR } from "@/lib/simge";
 import "./globals.css";
+
+// Tek yazı tipi: gövde normal, başlıklar geniş (wdth ekseni). Derlemede indirilir, siteden sunulur.
+const mona = Mona_Sans({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-mona", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Staj Yönetim Sistemi",
@@ -15,12 +18,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: THEME_COLOR };
 
+// Sayfa iskeleti (yan menü ya da üst çubuk) bölümlerin kendi layout'undadır: components/kabuk.tsx.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr">
-      <body className="min-h-dvh bg-slate-50 text-slate-900 antialiased">
-        <TopBar />
-        <main className="mx-auto max-w-5xl px-4 pt-8 pb-24">{children}</main>
+    <html lang="tr" className={mona.variable}>
+      <body className="min-h-dvh bg-ground font-sans text-ink-900 antialiased">
+        {children}
         <Chatbot />
         <ServiceWorkerRegistration />
       </body>

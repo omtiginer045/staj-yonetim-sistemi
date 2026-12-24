@@ -54,11 +54,11 @@ export function DispatchTable({
   return (
     <form key={key} action={action} className="space-y-4">
       {rows.length === 0 ? (
-        <p className="text-slate-600">Bu filtreye uyan başvuru yok.</p>
+        <p className="text-ink-600">Bu filtreye uyan başvuru yok.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-500">
+            <thead className="border-b border-ink-200 text-ink-500">
               <tr>
                 <th className="w-10 py-2">
                   {selectable.length > 0 && (
@@ -67,7 +67,7 @@ export function DispatchTable({
                       aria-label="Gönderilebilenlerin hepsini seç"
                       checked={all}
                       onChange={() => setSelected(all ? [] : selectable)}
-                      className="size-4 accent-teal-700"
+                      className="size-4 accent-brand-700"
                     />
                   )}
                 </th>
@@ -76,7 +76,7 @@ export function DispatchTable({
                 <th className="py-2 font-medium">Durum</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-ink-100">
               {rows.map((r) => (
                 <tr key={r.id} className="align-top">
                   <td className="py-3">
@@ -88,40 +88,40 @@ export function DispatchTable({
                         checked={selected.includes(r.id)}
                         onChange={() => toggle(r.id)}
                         aria-label={`${r.studentName} seç`}
-                        className="size-4 accent-teal-700"
+                        className="size-4 accent-brand-700"
                       />
                     )}
                   </td>
                   <td className="py-3">
                     <Link
                       href={`/komisyon/basvurular/${r.id}`}
-                      className="font-medium text-teal-800 underline-offset-2 hover:underline"
+                      className="font-medium text-brand-800 underline-offset-2 hover:underline"
                     >
                       {r.studentName}
                     </Link>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-ink-500">
                       {r.studentNumber ?? "—"}
                     </p>
                   </td>
                   <td className="py-3">
                     <p>{r.company ?? "Firma girilmedi"}</p>
-                    <p className="text-xs text-slate-500">{r.period}</p>
+                    <p className="text-xs text-ink-500">{r.period}</p>
                   </td>
                   <td className="py-3">
                     <p>{r.statusName}</p>
                     <div className="mt-1 flex flex-wrap gap-1 text-xs">
                       {r.approved && (
-                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-900">
+                        <span className="rounded bg-ok-50 px-1.5 py-0.5 text-ok-900">
                           onaylı
                         </span>
                       )}
                       {r.objection && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">
+                        <span className="rounded bg-wait-100 px-1.5 py-0.5 text-wait-900">
                           itirazlı
                         </span>
                       )}
                       {r.warning && (
-                        <span className="rounded bg-red-50 px-1.5 py-0.5 text-red-900">
+                        <span className="rounded bg-fix-50 px-1.5 py-0.5 text-fix-900">
                           {r.warning}
                         </span>
                       )}
@@ -134,18 +134,18 @@ export function DispatchTable({
         </div>
       )}
       {selectable.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+        <div className="flex flex-wrap items-center gap-3 border-t border-ink-100 pt-4">
           <SubmitButton>
             {mode === "aktarim" ? `Danışmana aktar (${selected.length})` : `Staj bürosuna gönder (${selected.length})`}
           </SubmitButton>
-          <p className="text-sm text-slate-600">{recipient}</p>
+          <p className="text-sm text-ink-600">{recipient}</p>
         </div>
       )}
       <ResultMessage state={state} />
       {mode === "buro" && state.url && (
         <a
           href={state.url}
-          className="inline-block text-sm font-semibold text-teal-800 underline-offset-2 hover:underline"
+          className="inline-block text-sm font-semibold text-brand-800 underline-offset-2 hover:underline"
         >
           Gönderilen Excel dosyasını indir
         </a>
@@ -180,7 +180,7 @@ export function RejectForm({
       <div className="space-y-1">
         <label
           htmlFor="reason"
-          className="block text-sm font-medium text-slate-800"
+          className="block text-sm font-medium text-ink-800"
         >
           Gerekçe (öğrenciye gider)
         </label>
@@ -189,25 +189,25 @@ export function RejectForm({
           name="reason"
           rows={3}
           defaultValue={state.values?.reason ?? ""}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-teal-700"
-          placeholder="Ör. EK-1'deki kaşe okunmuyor; belgeyi daha net taratıp yükleyin."
+          className="w-full rounded-lg border border-ink-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-brand-700"
+          placeholder="Ör. EK-1'deki kaşe okunmuyor; belgeyi daha net taratıp yükle."
         />
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-slate-800">
+        <legend className="text-sm font-medium text-ink-800">
           Yeniden yüklenecek evraklar
         </legend>
         {documents.map((d, i) => (
           <label
             key={d.kind}
-            className="flex items-start gap-3 text-sm text-slate-800"
+            className="flex items-start gap-3 text-sm text-ink-800"
           >
             <input
               type="checkbox"
               name="fix"
               value={d.kind}
               defaultChecked={i === 0}
-              className="mt-0.5 size-5 shrink-0 accent-teal-700"
+              className="mt-0.5 size-5 shrink-0 accent-brand-700"
             />
             {d.name}
           </label>
@@ -233,7 +233,7 @@ export function ApprovalLetterUpload({
         name="file"
         accept="application/pdf"
         required
-        className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2"
+        className="block w-full text-sm text-ink-700 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-100 file:px-3 file:py-2"
       />
       <SubmitButton variant="secondary">Onay belgesini yükle</SubmitButton>
       <ResultMessage state={state} />

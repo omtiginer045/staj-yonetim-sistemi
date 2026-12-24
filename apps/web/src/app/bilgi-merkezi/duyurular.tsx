@@ -12,7 +12,7 @@ function todayInTurkey(): string {
 
 function OpenBadge({ open }: { open: boolean }) {
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${open ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>
+    <span className={`rounded-md px-2 py-0.5 text-sm font-semibold ${open ? "bg-ok-100 text-ok-800" : "bg-ink-100 text-ink-600"}`}>
       {open ? "Şu an açık" : "Şu an kapalı"}
     </span>
   );
@@ -26,17 +26,17 @@ export function Announcements({ settings, announcements }: { settings: InfoSetti
   return (
     <Card title="Başvuru dönemleri ve duyurular">
       <dl className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 p-4">
-          <dt className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+        <div className="rounded-lg bg-ink-50 p-4">
+          <dt className="flex flex-wrap items-center gap-2 font-semibold text-ink-900">
             Yaz stajı başvurusu <OpenBadge open={summerOpen} />
           </dt>
-          <dd className="mt-1 text-slate-700">{periodText(settings.summer)}</dd>
+          <dd className="mt-1 text-ink-700">{periodText(settings.summer)}</dd>
         </div>
-        <div className="rounded-lg border border-slate-200 p-4">
-          <dt className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+        <div className="rounded-lg bg-ink-50 p-4">
+          <dt className="flex flex-wrap items-center gap-2 font-semibold text-ink-900">
             Dönem içi staj başvurusu <OpenBadge open={termOpen} />
           </dt>
-          <dd className="mt-1 text-slate-700">
+          <dd className="mt-1 text-ink-700">
             Her ayın {settings.termLastDay}. gününe kadar ({settings.termLastDay}. gün dahil)
           </dd>
         </div>
@@ -44,9 +44,9 @@ export function Announcements({ settings, announcements }: { settings: InfoSetti
       {announcements.length > 0 && (
         <ul className="mt-5 space-y-3">
           {announcements.map((a) => (
-            <li key={a.id} className="rounded-lg border-l-4 border-amber-400 bg-amber-50 px-4 py-3">
-              <p className="font-semibold text-slate-900">{a.title}</p>
-              <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{a.body}</p>
+            <li key={a.id} className="rounded-lg bg-wait-200 px-4 py-3">
+              <p className="font-semibold text-ink-900">{a.title}</p>
+              <p className="mt-1 whitespace-pre-line text-sm text-ink-700">{a.body}</p>
             </li>
           ))}
         </ul>

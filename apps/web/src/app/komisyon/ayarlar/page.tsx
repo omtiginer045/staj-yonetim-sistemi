@@ -45,22 +45,22 @@ async function Settings() {
       </Card>
       <Card title="Gönderim geçmişi">
         {dispatches.length === 0 ? (
-          <p className="text-slate-600">Henüz gönderim yok.</p>
+          <p className="text-ink-600">Henüz gönderim yok.</p>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-ink-100">
             {dispatches.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <div>
-                  <p className="font-medium text-slate-900">
+                  <p className="font-medium text-ink-900">
                     {formatDateTime(d.createdAt)} · {d._count.internships || "—"} başvuru · {DISPATCH_STATUS[d.status]}
                   </p>
-                  <p className="text-slate-500">
+                  <p className="text-ink-500">
                     {d.sentBy?.name ?? "—"}
                     {d.recipient ? ` → ${d.recipient}` : ""}
                     {d.detail ? ` · ${d.detail}` : ""}
                   </p>
                 </div>
-                <a href={`/api/gonderimler/${d.id}`} className="font-semibold text-teal-800 underline-offset-2 hover:underline">
+                <a href={`/api/gonderimler/${d.id}`} className="font-semibold text-brand-800 underline-offset-2 hover:underline">
                   Excel&apos;i indir
                 </a>
               </li>

@@ -109,8 +109,8 @@ export async function basvuruKaydet(_: ActionState, formData: FormData): Promise
   }
 
   const me = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { advisorId: true } });
-  if (!me.advisorId) return failed("Danışman seçmeden başvuru yapılamaz. Profilinizden danışmanınızı seçin.", formData);
-  if (await activeApplicationExists(user.id)) return failed("Açık bir başvurunuz var; önce onu tamamlayın.", formData);
+  if (!me.advisorId) return failed("Danışman seçmeden başvuru yapılamaz. Profilinden danışmanını seç.", formData);
+  if (await activeApplicationExists(user.id)) return failed("Açık bir başvurun var; önce onu tamamla.", formData);
   const closed = await windowProblem(user, data.kind);
   if (closed) return failed(closed, formData);
   const created = await prisma.$transaction(async (tx) => {
@@ -120,7 +120,7 @@ export async function basvuruKaydet(_: ActionState, formData: FormData): Promise
   });
   await audit(user.id, "basvuru.olusturuldu", { type: "internship", id: created.id });
   refresh();
-  return { ok: true, message: "Başvuru açıldı. Şimdi evraklarınızı yükleyin." };
+  return { ok: true, message: "Başvuru açıldı. Şimdi evraklarını yükle." };
 }
 
 /** Aynı türden henüz denetlenmemiş eski yükleme silinir; denetlenmiş sürümler geçmiş olarak kalır. */
@@ -152,18 +152,18 @@ const safeName = (name: string) => name.split(/[\\/]/).pop()!.replace(/[^\p{L}\p
 /** GR-13, GR-14: evrak yükleme (KVKK rızasıyla). Demo biriminde kapalıdır: yayına gerçek belge girmesin. */
 export async function belgeYukle(_: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireActionUser(["STUDENT"]);
-  if (user.unitIsDemo) return { message: "Demo ortamında dosya yüklenmez; örnek belgelerden birini seçin." };
+  if (user.unitIsDemo) return { message: "Demo ortamında dosya yüklenmez; örnek belgelerden birini seç." };
   const internship = await ownInternship(user, formData.get("internshipId"));
   if (!internship) return { message: "Başvuru bulunamadı." };
   const kind = String(formData.get("kind")) as DocumentKind;
   if (!UPLOAD_KINDS.includes(kind)) return { message: "Evrak türü geçersiz." };
   const problem = uploadProblem(internship, kind);
   if (problem) return { message: problem };
-  if (formData.get("consent") !== "on") return { errors: { consent: "Yüklemeden önce aydınlatma metnini onaylayın." }, message: "Yüklemeden önce aydınlatma metnini onaylayın." };
+  if (formData.get("consent") !== "on") return { errors: { consent: "Yüklemeden önce aydınlatma metnini onayla." }, message: "Yüklemeden önce aydınlatma metnini onayla." };
 
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { message: "Bir PDF dosyası seçin." };
-  if (file.size > MAX_UPLOAD_BYTES) return { message: "Dosya en çok 4 MB olabilir. Belgeyi daha düşük çözünürlükte tarayın." };
+  if (!(file instanceof File) || file.size === 0) return { message: "Bir PDF dosyası seç." };
+  if (file.size > MAX_UPLOAD_BYTES) return { message: "Dosya en çok 4 MB olabilir. Belgeyi daha düşük çözünürlükte tara." };
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") return { message: "Yalnızca PDF dosyası yüklenebilir." };
 
@@ -182,15 +182,15 @@ export async function belgeYukle(_: ActionState, formData: FormData): Promise<Ac
 export async function ornekSec(_: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireActionUser(["STUDENT"]);
   if (!user.unitIsDemo) return { message: "Örnek belgeler yalnızca demo ortamındadır." };
-  if (formData.get("consent") !== "on") return { errors: { consent: "Önce aydınlatma metnini onaylayın." }, message: "Önce aydınlatma metnini onaylayın." };
+  if (formData.get("consent") !== "on") return { errors: { consent: "Önce aydınlatma metnini onayla." }, message: "Önce aydınlatma metnini onayla." };
   const sample = await prisma.demoSample.findFirst({ where: { id: String(formData.get("sampleId") ?? ""), unitId: user.unitId, kind: "EK1" } });
   if (!sample) return { message: "Örnek belge bulunamadı." };
 
   let internship = await prisma.internship.findFirst({ where: { studentId: user.id, status: { in: OPEN_STATUSES } }, orderBy: { createdAt: "desc" } });
-  if (!internship && (await activeApplicationExists(user.id))) return { message: "Açık bir başvurunuz var; önce onu tamamlayın." };
+  if (!internship && (await activeApplicationExists(user.id))) return { message: "Açık bir başvurun var; önce onu tamamla." };
   if (!internship) {
     const me = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { advisorId: true } });
-    if (!me.advisorId) return { message: "Danışman seçmeden başvuru yapılamaz. Profilinizden danışmanınızı seçin." };
+    if (!me.advisorId) return { message: "Danışman seçmeden başvuru yapılamaz. Profilinden danışmanını seç." };
     const prefill = prefillFromSample(sample.fields as Record<string, unknown>);
     const workdays = prefill.startDate && prefill.endDate ? await workdaysFor(prefill.startDate, prefill.endDate, prefill.saturdayWork) : null;
     internship = await prisma.$transaction(async (tx) => {
@@ -222,7 +222,7 @@ export async function ornekSec(_: ActionState, formData: FormData): Promise<Acti
   });
   await audit(user.id, "belge.yuklendi", { type: "document", id: doc.id }, { kind, sample: sample.fileName });
   refresh();
-  return { ok: true, message: `${sample.fileName} seçildi. Formu kontrol edip başvuruyu gönderin.` };
+  return { ok: true, message: `${sample.fileName} seçildi. Formu kontrol edip başvuruyu gönder.` };
 }
 
 async function latestDocuments(internshipId: string) {
@@ -243,7 +243,7 @@ export async function basvuruGonder(_: ActionState, formData: FormData): Promise
     companyEmail: internship.companyEmail ?? "", engineerName: internship.engineerName ?? "", engineerTitle: internship.engineerTitle ?? "",
     startDate: internship.startDate?.toISOString().slice(0, 10) ?? "", endDate: internship.endDate?.toISOString().slice(0, 10) ?? "",
   });
-  if (!check.success) return { message: `Formu tamamlayın: ${Object.values(fieldErrors(check.error))[0]}` };
+  if (!check.success) return { message: `Formu tamamla: ${Object.values(fieldErrors(check.error))[0]}` };
   const kind = internship.kind as InternshipKind;
   const latest = await latestDocuments(internship.id);
   const missing = missingDocuments(requiredDocuments(kind, internship.paid), [...latest.keys()]);
@@ -272,7 +272,7 @@ export async function basvuruGonder(_: ActionState, formData: FormData): Promise
     if (!back) return { message: "Başvuru zaten gönderilmiş." };
     await audit(user.id, "basvuru.yeniden_gonderildi", { type: "internship", id: internship.id });
     refresh();
-    return { ok: true, message: "Düzeltilen başvurunuz komisyona iletildi." };
+    return { ok: true, message: "Düzeltilen başvurun komisyona iletildi." };
   }
 
   const moved = await prisma.$transaction(async (tx) => {
@@ -291,7 +291,7 @@ export async function basvuruGonder(_: ActionState, formData: FormData): Promise
   await audit(user.id, "basvuru.gonderildi", { type: "internship", id: internship.id });
   after(() => runCheck(main.id, { claimed: true }));
   refresh();
-  return { ok: true, message: "Başvurunuz gönderildi; yapay zekâ denetimi başladı." };
+  return { ok: true, message: "Başvurun gönderildi; yapay zekâ denetimi başladı." };
 }
 
 /** Denetim hata verdiyse ya da takıldıysa yeniden başlatır. */
@@ -300,7 +300,7 @@ export async function yenidenDenet(_: ActionState, formData: FormData): Promise<
   const internship = await ownInternship(user, formData.get("internshipId"));
   if (!internship || internship.status !== "AI_CHECK") return { message: "Başvuru denetimde değil." };
   const main = (await latestDocuments(internship.id)).get(mainFormKind(internship.kind as InternshipKind));
-  if (!main || !canRetryCheck(main)) return { message: "Denetim sürüyor; biraz bekleyin." };
+  if (!main || !canRetryCheck(main)) return { message: "Denetim sürüyor; biraz bekle." };
   after(() => runCheck(main.id));
   refresh();
   return { ok: true, message: "Denetim yeniden başlatıldı." };
@@ -314,7 +314,7 @@ export async function duzeltmeyeBasla(_: ActionState, formData: FormData): Promi
   const moved = await prisma.$transaction((tx) => changeStatus(tx, internship.id, ["NEEDS_FIX"], "DRAFT", user.id, "Öğrenci düzeltmeye başladı."));
   if (!moved) return { message: "Başvuru düzeltme beklemiyor." };
   refresh();
-  return { ok: true, message: "Hatalı belgeyi yeniden yükleyip başvuruyu tekrar gönderin." };
+  return { ok: true, message: "Hatalı belgeyi yeniden yükleyip başvuruyu tekrar gönder." };
 }
 
 /** GR-16: yanlış bulunan maddelere gerekçeli itiraz; başvuru "itirazlı" işaretiyle komisyona gider. */
@@ -322,12 +322,12 @@ export async function itirazlaGonder(_: ActionState, formData: FormData): Promis
   const user = await requireActionUser(["STUDENT"]);
   const internship = await ownInternship(user, formData.get("internshipId"));
   if (!internship || internship.status !== "NEEDS_FIX") return { message: "Başvuru düzeltme beklemiyor." };
-  if (internship.rejectedAt) return { message: "Komisyonun düzeltme isteğine itiraz edilmez; istenen evrakları yeniden yükleyin." };
+  if (internship.rejectedAt) return { message: "Komisyonun düzeltme isteğine itiraz edilmez; istenen evrakları yeniden yükle." };
   const main = (await latestDocuments(internship.id)).get(mainFormKind(internship.kind as InternshipKind));
   const result = main
     ? await prisma.checkResult.findFirst({ where: { documentId: main.id }, orderBy: { createdAt: "desc" }, include: { items: true } })
     : null;
-  if (!result) return { message: "Bu başvurunun denetim sonucu yok; belgeyi yeniden yükleyin." };
+  if (!result) return { message: "Bu başvurunun denetim sonucu yok; belgeyi yeniden yükle." };
   const wrong = result.items.filter((i) => !i.passed).map((i) => i.item);
   const reasons: Record<number, string> = {};
   for (const item of wrong) reasons[item] = String(formData.get(`reason-${item}`) ?? "").trim();
@@ -345,7 +345,7 @@ export async function itirazlaGonder(_: ActionState, formData: FormData): Promis
   if (!moved) return { message: "Başvuru zaten gönderilmiş." };
   await audit(user.id, "basvuru.itiraz", { type: "internship", id: internship.id }, { items: wrong });
   refresh();
-  return { ok: true, message: "Başvurunuz itirazınızla birlikte komisyona gönderildi." };
+  return { ok: true, message: "Başvurun itirazınla birlikte komisyona gönderildi." };
 }
 
 /**
@@ -370,7 +370,7 @@ export async function demoBasvurusunuSifirla(): Promise<ActionState> {
   await deleteFiles(documents.map((d) => d.storageKey));
   await audit(user.id, "demo.basvuru_sifirlandi", { type: "user", id: user.id }, { internships: ids.length });
   refresh();
-  return { ok: true, message: "Demo başvurusu silindi; baştan başlayabilirsiniz." };
+  return { ok: true, message: "Demo başvurusu silindi; baştan başlayabilirsin." };
 }
 
 /** GR-31: öğrenci SGK işe girişini kontrol ettiğini ve OBS'ye girdiğini işaretler. Staj başlangıcı geldiyse ve SGK
@@ -393,5 +393,5 @@ export async function sgkObsIsaretle(_: ActionState, formData: FormData): Promis
   await audit(user.id, "basvuru.sgk_obs", { type: "internship", id: internship.id }, { sgk, obs });
   const moved = await applyDailySteps(updated, todayIsoInTurkey(), user.id);
   refresh();
-  return { ok: true, message: moved ? "İşaretleriniz kaydedildi; stajınız başladı olarak işaretlendi." : "İşaretleriniz kaydedildi." };
+  return { ok: true, message: moved ? "İşaretlerin kaydedildi; stajın başladı olarak işaretlendi." : "İşaretlerin kaydedildi." };
 }

@@ -68,12 +68,12 @@ export async function runLogbookCheck(documentId: string, { claimed = false }: {
   const url = process.env.DENETIM_API_URL;
   const key = process.env.DENETIM_API_KEY;
   if (!url || !key) {
-    await recordError(doc.id, "Denetim servisi ayarlanmamış (DENETIM_API_URL, DENETIM_API_KEY). Komisyona bildirin.");
+    await recordError(doc.id, "Denetim servisi ayarlanmamış (DENETIM_API_URL, DENETIM_API_KEY). Komisyona bildir.");
     return;
   }
   const file = await getFile(doc.storageKey);
   if (!file) {
-    await recordError(doc.id, "Defter dosyası bulunamadı. Defteri yeniden yükleyin.");
+    await recordError(doc.id, "Defter dosyası bulunamadı. Defteri yeniden yükle.");
     return;
   }
   let result: LogbookResult;
@@ -90,7 +90,7 @@ export async function runLogbookCheck(documentId: string, { claimed = false }: {
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 300);
       console.error("[defter] servis hatası", response.status, detail);
-      const message = response.status === 422 ? `Defter okunamadı: ${safeDetail(detail) ?? "dosya bozuk ya da sayfa sınırını aşıyor"}. Defteri yeniden yükleyin.` : errorForStatus(response.status).message;
+      const message = response.status === 422 ? `Defter okunamadı: ${safeDetail(detail) ?? "dosya bozuk ya da sayfa sınırını aşıyor"}. Defteri yeniden yükle.` : errorForStatus(response.status).message;
       await recordError(doc.id, message);
       return;
     }

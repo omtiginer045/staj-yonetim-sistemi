@@ -18,17 +18,17 @@ function manualStart(url: string): { bot: string; command: string } | null {
 function ManualStart({ bot, command }: { bot: string; command: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+    <div className="rounded-lg border border-ink-200 bg-ink-50 p-3 text-sm text-ink-700">
       <p>
-        Bağlantı Telegram&apos;da botun sohbetini açmazsa: Telegram&apos;da <span className="font-semibold">@{bot}</span>&apos;u arayın ve şu
-        mesajı gönderin.
+        Bağlantı Telegram&apos;da botun sohbetini açmazsa: Telegram&apos;da <span className="font-semibold">@{bot}</span>&apos;u ara ve şu
+        mesajı gönder.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <code className="break-all rounded bg-white px-2 py-1 font-mono text-xs text-slate-900 select-all">{command}</code>
+        <code className="break-all rounded bg-white px-2 py-1 font-mono text-xs text-ink-900 select-all">{command}</code>
         <button
           type="button"
           onClick={() => navigator.clipboard?.writeText(command).then(() => setCopied(true))}
-          className="min-h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
+          className="min-h-9 rounded-lg border border-ink-300 bg-white px-3 text-xs font-medium text-ink-800 hover:bg-ink-50"
         >
           {copied ? "Kopyalandı" : "Kopyala"}
         </button>
@@ -48,7 +48,7 @@ export function TelegramLink() {
           href={state.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center rounded-lg bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700"
+          className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
         >
           Telegram&apos;da aç
         </a>

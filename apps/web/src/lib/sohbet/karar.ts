@@ -30,14 +30,14 @@ export type Decision = {
 
 export const OFF_TOPIC_TEXT =
   "Bu soru staj süreciyle ilgili görünmüyor; ben yalnızca staj konusundaki soruları cevaplayabilirim. "
-  + "E-posta, hesap ya da ders gibi konular için ilgili birime başvurun.";
+  + "E-posta, hesap ya da ders gibi konular için ilgili birime başvur.";
 
 export const UNKNOWN_TEXT_STUDENT =
-  "Bu sorunun cevabını staj kaynaklarında bulamadım. Sorunuzu staj komisyonuna ilettim; cevaplandığında bildirim alacaksınız.";
+  "Bu sorunun cevabını staj kaynaklarında bulamadım. Soruyu staj komisyonuna ilettim; cevaplandığında bildirim alacaksın.";
 
 export const UNKNOWN_TEXT_STAFF = "Bu sorunun cevabını staj kaynaklarında bulamadım. (Soru komisyona iletilmez: yalnızca öğrenci soruları iletilir.)";
 
-export const BUSY_TEXT = "Şu an cevap veremiyorum (yapay zekâ servisi yoğun ya da ulaşılamıyor). Birkaç dakika sonra yeniden deneyin.";
+export const BUSY_TEXT = "Şu an cevap veremiyorum (yapay zekâ servisi yoğun ya da ulaşılamıyor). Birkaç dakika sonra yeniden dene.";
 
 export function decide(reading: ChatReading, ctx: { chunks: Chunk[]; calendar: Calendar; workdays: number }): Decision {
   const ids = new Set(ctx.chunks.map((c) => c.id));
@@ -72,18 +72,18 @@ const withDay = (iso: string) => `${formatIso(iso)} ${WEEKDAYS[new Date(`${iso}T
 export function calculationText(input: ChatReading["hesap"], calendar: Calendar, workdays: number): string {
   const start = input?.baslangic ?? null;
   if (!start || !/^\d{4}-\d{2}-\d{2}$/.test(start)) {
-    return "Hesap için staj başlangıç tarihini yazın (ör. \"20 Temmuz 2026'da başlarsam stajım ne zaman biter?\"). Bilgi Merkezi'ndeki tarih hesaplayıcıyı da kullanabilirsiniz.";
+    return "Hesap için staj başlangıç tarihini yaz (ör. \"20 Temmuz 2026'da başlarsam stajım ne zaman biter?\"). Bilgi Merkezi'ndeki tarih hesaplayıcıyı da kullanabilirsin.";
   }
   const saturday = input?.cumartesi === true;
   const plan = planSummerInternship({ start, workdays, saturdayWork: saturday }, calendar);
-  if (!plan.ok) return `${plan.error} Bilgi Merkezi'ndeki tarih hesaplayıcıyı da kullanabilirsiniz.`;
+  if (!plan.ok) return `${plan.error} Bilgi Merkezi'ndeki tarih hesaplayıcıyı da kullanabilirsin.`;
   const lines = [
     `${withDay(start)} tarihinde başlayan, cumartesi ${saturday ? "çalışılan" : "çalışılmayan"} ${workdays} iş günlük yaz stajı ${withDay(plan.end)} tarihinde biter.`,
   ];
   const holidays = plan.skipped.filter((s) => s.reason !== "Pazar" && s.reason !== "Cumartesi");
   if (holidays.length) lines.push(`Sayılmayan bayram günleri: ${holidays.map((h) => `${formatIso(h.date)} (${h.reason})`).join(", ")}.`);
   lines.push(...plan.warnings);
-  if (input?.cumartesi === null || input?.cumartesi === undefined) lines.push("Cumartesi çalışacaksanız bunu da yazın; hesap değişir.");
+  if (input?.cumartesi === null || input?.cumartesi === undefined) lines.push("Cumartesi çalışacaksan bunu da yaz; hesap değişir.");
   lines.push("Hesap akademik takvim ve tatil verisinden yapıldı (Bilgi Merkezi'ndeki tarih hesaplayıcıyla aynı).");
   return lines.join("\n");
 }
@@ -98,12 +98,12 @@ export type StatusInput = {
 /** GR-67: öğrencinin kendi başvuru durumu, modele gitmeden veritabanından. */
 export function statusText(role: string, internship: StatusInput, steps: { number: number; statuses: readonly string[] }[]): string {
   if (role !== "STUDENT") return "Başvuru durumu yalnızca öğrenci hesabında gösterilir.";
-  if (!internship) return "Henüz bir staj başvurunuz yok. Başvuruyu \"Başvurum\" sayfasından yapabilirsiniz; süreç Bilgi Merkezi'nin 1. adımından başlar.";
+  if (!internship) return "Henüz bir staj başvurun yok. Başvuruyu \"Başvurum\" sayfasından yapabilirsin; süreç Bilgi Merkezi'nin 1. adımından başlar.";
   const { status } = internship;
   let hint = STATUS_HINTS[status] ?? "";
-  if (status === "COMMISSION_REVIEW" && internship.approvedAt) hint = "Komisyon başvurunuzu onayladı; staj bürosuna gönderilmesi bekleniyor.";
-  if (status === "TRANSFERRED" && internship.gradedAt) hint = "Danışmanınız staj notunuzu girdi; staj süreciniz tamamlandı.";
-  const lines = [`Başvurunuzun durumu: ${STATUS_NAMES[status] ?? status}.`];
+  if (status === "COMMISSION_REVIEW" && internship.approvedAt) hint = "Komisyon başvurunu onayladı; staj bürosuna gönderilmesi bekleniyor.";
+  if (status === "TRANSFERRED" && internship.gradedAt) hint = "Danışmanın staj notunu girdi; staj sürecin tamamlandı.";
+  const lines = [`Başvurunun durumu: ${STATUS_NAMES[status] ?? status}.`];
   if (hint) lines.push(hint);
   if (status === "NEEDS_FIX" && internship.wrongItems.length) lines.push(...internship.wrongItems.map((w) => `- ${w.reason}`));
   const step = stepForStatus(steps, status);

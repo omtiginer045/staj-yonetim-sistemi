@@ -48,9 +48,9 @@ async function currentUserOrNull() {
 
 export async function soruSor(rawQuestion: string): Promise<AskResult> {
   const user = await currentUserOrNull();
-  if (!user) return { ok: false, error: "Soru sormak için giriş yapın." };
+  if (!user) return { ok: false, error: "Soru sormak için giriş yap." };
   const question = String(rawQuestion ?? "").replace(/\s+/g, " ").trim();
-  if (question.length < MIN_QUESTION) return { ok: false, error: "Sorunuzu yazın." };
+  if (question.length < MIN_QUESTION) return { ok: false, error: "Bir soru yaz." };
   if (question.length > MAX_QUESTION) return { ok: false, error: `Soru en çok ${MAX_QUESTION} karakter olabilir.` };
   const quota = await quotaProblem(user);
   if (quota) return { ok: false, error: quota };
