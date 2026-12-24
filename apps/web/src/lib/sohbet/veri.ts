@@ -1,13 +1,12 @@
 // Chatbot'un veritabanı okumaları (yalnızca sunucuda; seed ve değerlendirme betiği de kullanır, next/* yok).
 import { prisma } from "../db.ts";
 import { loadInfoSettings } from "../bilgi-merkezi-veri.ts";
+import { loadPublishedCalendar } from "../takvim.ts";
 import { todayIsoInTurkey } from "../tarih.ts";
 import type { StatusInput } from "./karar.ts";
 import {
   announcementChunks, calendarChunks, documentsChunk, knowledgeChunks, rulesChunk, stepChunks, verifiedChunks, type Chunk,
 } from "./parcalar.ts";
-
-const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
 export const CHAT_SETTING_KEYS = { perUser: "sohbet.kisi_gunluk", perUnit: "sohbet.birim_gunluk", minDays: "basvuru.teslim_en_az_gun" } as const;
 
@@ -19,14 +18,13 @@ async function numberSetting(unitId: string, key: string, fallback: number): Pro
 
 /** Bütün kaynak parçaları, birimin güncel içeriğiyle (GR-61, GR-66). */
 export async function loadChunks(unitId: string): Promise<{ chunks: Chunk[]; workdays: number }> {
-  const [settings, minDays, steps, docs, announcements, years, holidays, knowledge, verified] = await Promise.all([
+  const [settings, minDays, steps, docs, announcements, calendar, knowledge, verified] = await Promise.all([
     loadInfoSettings(unitId),
     numberSetting(unitId, CHAT_SETTING_KEYS.minDays, 20),
     prisma.infoStep.findMany({ where: { unitId }, orderBy: { number: "asc" } }),
     prisma.infoDocument.findMany({ where: { unitId }, orderBy: { sortOrder: "asc" } }),
     prisma.announcement.findMany({ where: { unitId, isPublished: true }, orderBy: { createdAt: "desc" } }),
-    prisma.academicYear.findMany({ orderBy: { name: "asc" } }),
-    prisma.holiday.findMany({ orderBy: { start: "asc" } }),
+    loadPublishedCalendar(unitId),
     prisma.knowledgeChunk.findMany({ where: { unitId }, orderBy: [{ source: "asc" }, { sortOrder: "asc" }] }),
     prisma.chatQuestion.findMany({
       where: { unitId, inKnowledgeBase: true, reviewedAnswer: { not: null } },
@@ -36,18 +34,8 @@ export async function loadChunks(unitId: string): Promise<{ chunks: Chunk[]; wor
     }),
   ]);
   const chunks: Chunk[] = [
-    rulesChunk({ summer: settings.summer, termLastDay: settings.termLastDay, workdays: settings.workdays, minDaysBefore: minDays }),
-    ...calendarChunks(
-      years.map((y) => ({
-        name: y.name,
-        springFinalStart: iso(y.springFinalStart), springFinalEnd: iso(y.springFinalEnd),
-        springMakeupStart: iso(y.springMakeupStart), springMakeupEnd: iso(y.springMakeupEnd),
-        summerSchoolStart: iso(y.summerSchoolStart), summerSchoolEnd: iso(y.summerSchoolEnd),
-        summerSchoolExamsStart: iso(y.summerSchoolExamsStart), summerSchoolExamsEnd: iso(y.summerSchoolExamsEnd),
-        nextFallStart: iso(y.nextFallStart),
-      })),
-      holidays.map((h) => ({ name: h.name, start: iso(h.start)!, end: iso(h.end)!, halfDay: h.halfDay })),
-    ),
+    rulesChunk({ summer: settings.summer, termLastDay: settings.termLastDay, workdays: settings.workdays, minDaysBefore: minDays, logbookDeadline: settings.logbookDeadline }),
+    ...calendarChunks(calendar.years, calendar.holidays),
     ...stepChunks(steps),
     ...[documentsChunk(docs)].filter((c): c is Chunk => c !== null),
     ...announcementChunks(announcements),

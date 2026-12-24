@@ -27,6 +27,7 @@ const NAV: Record<Role, NavItem[]> = {
     NOTIFICATIONS,
     { href: "/komisyon/arsiv", label: "Arşiv" },
     { href: "/komisyon/chatbot", label: "Chatbot" },
+    { href: "/komisyon/takvim", label: "Takvim" },
     { href: "/komisyon/kullanicilar", label: "Kullanıcılar" },
     { href: "/komisyon/bilgi-merkezi", label: "İçerik" },
     { href: "/komisyon/ayarlar", label: "Ayarlar" },

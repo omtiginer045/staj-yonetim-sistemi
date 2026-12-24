@@ -99,7 +99,7 @@ export function PublishToggle({ id, isPublished }: { id: string; isPublished: bo
   );
 }
 
-type Settings = { summer: { start: string; end: string }; termLastDay: number; yonerge: string | null; elKitabi: string | null };
+type Settings = { summer: { start: string; end: string }; termLastDay: number; yonerge: string | null; elKitabi: string | null; logbookDeadline: string | null };
 
 export function SettingsEditor({ settings }: { settings: Settings }) {
   const [state, action, key] = useFormAction(bilgiAyarlariGuncelle);
@@ -118,6 +118,9 @@ export function SettingsEditor({ settings }: { settings: Settings }) {
           <input name="termLastDay" type="number" min={1} max={28} defaultValue={v?.termLastDay ?? settings.termLastDay} className={inputClass} required />
         </Labeled>
       </div>
+      <Labeled label="Defter ve sicil fişi son teslim tarihi (isteğe bağlı)" hint="Bilgi Merkezi'nde, öğrencinin defter ekranında ve chatbot'ta görünür. Boş bırakırsan tarih gösterilmez." error={e.logbookDeadline}>
+        <input name="logbookDeadline" type="date" defaultValue={v?.logbookDeadline ?? settings.logbookDeadline ?? ""} className={`${inputClass} sm:max-w-56`} />
+      </Labeled>
       <Labeled label="Staj Yönergesi adresi (PDF)" error={e.yonerge}>
         <input name="yonerge" type="url" defaultValue={v?.yonerge ?? settings.yonerge ?? ""} className={inputClass} required />
       </Labeled>

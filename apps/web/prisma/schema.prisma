@@ -31,6 +31,9 @@ model Unit {
   dispatches    OfficeDispatch[]
   knowledge     KnowledgeChunk[]
   chatQuestions ChatQuestion[]
+  academicYears AcademicYear[]
+  holidays      Holiday[]
+  calendarDraft CalendarDraft?
 
   @@map("units")
 }
@@ -77,6 +80,8 @@ model User {
   dispatchesSent     OfficeDispatch[]
   chatQuestions      ChatQuestion[]      @relation("ChatAsker")
   chatReviews        ChatQuestion[]      @relation("ChatReviewer")
+
+  calendarDrafts CalendarDraft[]
 
   @@index([unitId, role])
   @@map("users")
@@ -346,7 +351,9 @@ model MarkFingerprint {
 /// Akademik takvim (madde 26). İlk veri data/akademik_takvim.json; kodda sabit yazılmaz.
 model AcademicYear {
   id                     String    @id @default(cuid())
-  name                   String    @unique // "2025-26"
+  unitId                 String
+  unit                   Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  name                   String // "2025-26"
   springFinalStart       DateTime? @db.Date
   springFinalEnd         DateTime? @db.Date
   springMakeupStart      DateTime? @db.Date
@@ -357,19 +364,36 @@ model AcademicYear {
   summerSchoolExamsEnd   DateTime? @db.Date
   nextFallStart          DateTime? @db.Date // yayımlanmadıysa boş: madde 26 yanlış olur
 
+  @@unique([unitId, name])
   @@map("academic_calendar")
 }
 
 /// Resmî ve dinî bayramlar; 28 Ekim gibi yarım günler halfDay ile.
 model Holiday {
   id      String   @id @default(cuid())
+  unitId  String
+  unit    Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
   name    String
   start   DateTime @db.Date
   end     DateTime @db.Date
   halfDay Boolean  @default(false)
 
-  @@unique([name, start])
+  @@unique([unitId, name, start])
   @@map("holidays")
+}
+
+/// GR-80: takvimin yayımlanmamış hâli. Birim başına en çok bir taslak; bütün yıllar ve tatiller tek JSON'da
+/// (src/lib/takvim-taslagi.ts CalendarData). Yayımlanınca academic_calendar ve holidays değişir, taslak silinir.
+model CalendarDraft {
+  unitId      String   @id
+  unit        Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  data        Json
+  revision    Int      @default(1) // iki üye aynı anda düzenlerse biri ötekini ezmesin
+  updatedById String?
+  updatedBy   User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt   DateTime @updatedAt
+
+  @@map("calendar_drafts")
 }
 
 /// Birim bazında ayarlar (başvuru dönemleri, staj bürosu e-postası…). Kodda sabit yazılmaz.

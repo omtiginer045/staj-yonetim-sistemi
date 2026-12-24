@@ -1,6 +1,7 @@
 // Başvuru dönemleri ve duyurular (GR-07). Dönemler ayarlardan, duyurular komisyonun girdiği kayıtlardan gelir.
 import { Card } from "@/components/ui";
 import { periodText } from "@/lib/bilgi-merkezi";
+import { formatIso } from "@/lib/is-gunu";
 import type { InfoSettings } from "@/lib/bilgi-merkezi-veri";
 
 type Announcement = { id: string; title: string; body: string; createdAt: Date };
@@ -40,6 +41,12 @@ export function Announcements({ settings, announcements }: { settings: InfoSetti
             Her ayın {settings.termLastDay}. gününe kadar ({settings.termLastDay}. gün dahil)
           </dd>
         </div>
+        {settings.logbookDeadline && settings.logbookDeadline >= today && (
+          <div className="rounded-lg bg-ink-50 p-4 sm:col-span-2">
+            <dt className="font-semibold text-ink-900">Defter ve sicil fişi son teslim</dt>
+            <dd className="mt-1 text-ink-700">{formatIso(settings.logbookDeadline)}</dd>
+          </div>
+        )}
       </dl>
       {announcements.length > 0 && (
         <ul className="mt-5 space-y-3">

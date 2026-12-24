@@ -83,12 +83,13 @@ export async function bilgiAyarlariGuncelle(_: ActionState, formData: FormData):
   const actor = await requireActionUser(["COMMISSION"]);
   const parsed = infoSettingsSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalid(fieldErrors(parsed.error), formData);
-  const { summerStart, summerEnd, termLastDay, yonerge, elKitabi } = parsed.data;
+  const { summerStart, summerEnd, termLastDay, yonerge, elKitabi, logbookDeadline } = parsed.data;
   const values: Record<string, unknown> = {
     "basvuru.yaz": { start: summerStart, end: summerEnd },
     "basvuru.donem_ici_son_gun": termLastDay,
     "kaynak.yonerge": yonerge,
     "kaynak.el_kitabi": elKitabi,
+    "staj.defter_son_teslim": logbookDeadline, // boş dizgi: tarih yok
   };
   await prisma.$transaction(
     Object.entries(values).map(([key, value]) =>

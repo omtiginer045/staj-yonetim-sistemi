@@ -115,7 +115,9 @@ describe("Bilgi Merkezi formları (GR-03, GR-07)", () => {
   const settings = { summerStart: "06-01", summerEnd: "07-15", termLastDay: "10", yonerge: "https://baunwebapi.balikesir.edu.tr/y.pdf", elKitabi: "https://baunwebapi.balikesir.edu.tr/e.pdf" };
 
   it("ayarlar: geçerli değerler", () => {
-    expect(infoSettingsSchema.parse(settings)).toEqual({ ...settings, termLastDay: 10 });
+    expect(infoSettingsSchema.parse(settings)).toEqual({ ...settings, termLastDay: 10, logbookDeadline: "" });
+    expect(infoSettingsSchema.parse({ ...settings, logbookDeadline: "2027-10-29" }).logbookDeadline).toBe("2027-10-29");
+    expect(infoSettingsSchema.safeParse({ ...settings, logbookDeadline: "2027-02-30" }).success).toBe(false);
   });
 
   it("ayarlar: takvimde olmayan gün, ters dönem, 28'den büyük gün ve http adresi reddedilir", () => {

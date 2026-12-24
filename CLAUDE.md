@@ -216,10 +216,11 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 - Pazar sayılmaz. Cumartesi, madde 13 `E`/`Evet` ise sayılır.
 - Resmî ve dinî bayramlar sayılmaz. 28 Ekim yarım gün.
 - Staj bahar bütünleme sınavları bittikten sonra başlar, sonraki güz yarıyılı başlamadan biter.
-- Tatiller ve akademik takvim **kodda sabit yazılmaz**; `academic_calendar` ve `holidays` tablolarından okunur. İlk veri `data/akademik_takvim.json` dosyasındadır (denetim kuralları belgesindeki akademik takvim bölümünden aktarıldı) ve tablolar buradan seed edilir.
+- Tatiller ve akademik takvim **kodda sabit yazılmaz**; `academic_calendar` ve `holidays` tablolarından okunur. İkisi de birim bazındadır. İlk veri `data/akademik_takvim.json` dosyasındadır (denetim kuralları belgesindeki akademik takvim bölümünden aktarıldı); seed yalnızca takvimi boş birimi doldurur, komisyonun girdiğini ezmez.
+- **Takvim yönetimi (GR-80, rapor 15a):** komisyon `/komisyon/takvim`'de düzenler. Değişiklik önce taslaktır (`calendar_drafts`), "Onayla ve yayımla" ile tablolara geçer; hesaplar yalnızca yayımdakini kullanır (`src/lib/takvim.ts`, kurallar `src/lib/takvim-taslagi.ts`).
 - Denetim servisi veritabanına dokunmadığı için takvimi **denetim isteğiyle alır** (`CheckContext.calendar`, biçimi `data/akademik_takvim.json` ile aynı; `calendar_from_dict`). Web uygulaması takvimi tablolardan okuyup gönderir.
 - İş günü hesabı iki yerde aynı kurallarla yazılıdır: denetim servisinde `denetim/takvim/is_gunu.py`, web'de Bilgi Merkezi'nin tarih hesaplayıcısı için `apps/web/src/lib/is-gunu.ts`. Biri değişirse öteki de değişir; iki test dosyası aynı örnekleri kullanır.
-- Takvimi olmayan ya da güz başlangıcı henüz yayımlanmamış bir yaz için madde 26 `yanlis` olur; gerekçe takvimin eksik olduğunu söyler. Komisyon takvimi girince belge yeniden denetlenir.
+- Takvimi olmayan ya da güz başlangıcı henüz yayımlanmamış bir yaz için madde 26 `yanlis` olur; gerekçe takvimin eksik olduğunu söyler. Komisyon takvimi yayımlayınca bu başvurular takvim sayfasında listelenir; "Yeniden denetle" ile NEEDS_FIX → AI_CHECK olur (kendiliğinden denetlenmez, Gemini kotası). Gerekçedeki "takvimi girince belge yeniden denetlenecek" ifadesi web'de tanınır (`MISSING_CALENDAR_TEXT`); değişirse iki yerde değişir.
 - Tatil verisi şu an yalnızca yaz dönemine düşen bayramları içerir (kural belgesindeki liste). Dönem içi staj (EK-1A) kuralları eklendiğinde yıl boyu bütün resmî ve dinî bayramlar (Ramazan Bayramı, 1 Ocak, 23 Nisan, 1 Mayıs, 19 Mayıs vb.) veriye eklenmeli.
 
 ### Madde 21: teslim zamanı
@@ -349,7 +350,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 13. ✅ Chatbot
 14. ✅ Durum çizelgesi, PWA ve yayın kontrolü (canlıda uçtan uca deneme ve PWA doğrulaması 21.12.2026; rapor 14)
     Arayüz yenileme (rapor 14b): ✅
-15. Zorunlu eksikler: GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı), GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25), GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme)
+15. Zorunlu eksikler: ✅ GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı; rapor 15a), GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25), GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme)
 16. Ollama sağlayıcısı (FO-06, kabul kriteri 8)
 17. Zaman kalırsa: GitHub Actions CI; chatbot cevabına geri bildirim
 18. Sunumdan önce son kısa yayın kontrolü

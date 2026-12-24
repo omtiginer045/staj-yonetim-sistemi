@@ -10,6 +10,7 @@ export function defaultSettings(): Record<string, unknown> {
     "basvuru.teslim_en_az_gun": 20,
     "staj_burosu.eposta": null, // komisyon ayarlardan girer (GR-24)
     "staj_burosu.yontem": "eposta", // "eposta" (Excel eki) | "indir" (yalnızca Excel indir); GR-24
+    "staj.defter_son_teslim": null, // defter ve sicil fişi son günü; kaynaklar çelişiyor, komisyon girer (GR-80)
     "kvkk.metin_surumu": "1",
     "sohbet.kisi_gunluk": 30, // chatbot: kişi başına günlük soru (13. adım; Gemini ücretsiz katmanı)
     "sohbet.birim_gunluk": 500, // chatbot: birimin günlük toplamı (demo biriminde 200)

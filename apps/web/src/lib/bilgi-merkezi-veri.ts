@@ -9,9 +9,11 @@ export type InfoSettings = {
   workdays: number;
   yonerge: string | null;
   elKitabi: string | null;
+  /** Defter ve sicil fişi için son gün (YYYY-MM-DD). Kaynaklar çeliştiği için komisyon girmedikçe boştur (GR-80). */
+  logbookDeadline: string | null;
 };
 
-export const INFO_SETTING_KEYS = ["basvuru.yaz", "basvuru.donem_ici_son_gun", "staj.yaz_is_gunu", "kaynak.yonerge", "kaynak.el_kitabi"] as const;
+export const INFO_SETTING_KEYS = ["basvuru.yaz", "basvuru.donem_ici_son_gun", "staj.yaz_is_gunu", "kaynak.yonerge", "kaynak.el_kitabi", "staj.defter_son_teslim"] as const;
 
 export async function loadInfoSettings(unitId: string): Promise<InfoSettings> {
   const rows = await prisma.setting.findMany({ where: { unitId, key: { in: [...INFO_SETTING_KEYS] } } });
@@ -23,6 +25,7 @@ export async function loadInfoSettings(unitId: string): Promise<InfoSettings> {
     workdays: Number(get("staj.yaz_is_gunu") ?? 20),
     yonerge: (get("kaynak.yonerge") as string | undefined) ?? null,
     elKitabi: (get("kaynak.el_kitabi") as string | undefined) ?? null,
+    logbookDeadline: (get("staj.defter_son_teslim") as string | null | undefined) || null,
   };
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarPayload, canRetryCheck, errorForStatus, parseServiceResponse } from "./denetim";
+import { canRetryCheck, errorForStatus, parseServiceResponse } from "./denetim";
 
 const response = {
   belge_turu: "EK-1",
@@ -38,19 +38,6 @@ describe("errorForStatus", () => {
     expect(errorForStatus(503).message).toContain("sırada");
     expect(errorForStatus(422)).toMatchObject({ retry: false });
     expect(errorForStatus(500)).toMatchObject({ retry: true });
-  });
-});
-
-describe("calendarPayload", () => {
-  it("veritabanı satırlarını data/akademik_takvim.json biçimine çevirir", () => {
-    const payload = calendarPayload(
-      [{ name: "2025-26", springMakeupStart: new Date("2026-07-08T00:00:00Z"), springMakeupEnd: new Date("2026-07-14T00:00:00Z"), nextFallStart: new Date("2026-09-14T00:00:00Z") }],
-      [{ name: "Zafer Bayramı", start: new Date("2026-08-30T00:00:00Z"), end: new Date("2026-08-30T00:00:00Z"), halfDay: false }],
-    );
-    expect(payload).toEqual({
-      academic_years: [{ name: "2025-26", spring_makeup_exams: { start: "2026-07-08", end: "2026-07-14" }, next_fall_start: "2026-09-14" }],
-      holidays: [{ name: "Zafer Bayramı", start: "2026-08-30", end: "2026-08-30", half_day: false }],
-    });
   });
 });
 
