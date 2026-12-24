@@ -24,7 +24,7 @@ async function Settings() {
   ]);
   return (
     <div className="space-y-6">
-      <Card title="Staj bürosu (GR-24)">
+      <Card title="Staj bürosu">
         {user.unitIsDemo && (
           <div className="mb-4">
             <Notice tone="info">Demo ortamında e-posta gönderilmez; gönderim yine kaydedilir ve Excel dosyası indirilebilir.</Notice>

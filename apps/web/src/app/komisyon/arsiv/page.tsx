@@ -104,7 +104,7 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
 export default function ArchivePage({ searchParams }: PageProps<"/komisyon/arsiv">) {
   return (
     <>
-      <PageTitle subtitle="Bütün defterler ve sicil fişleri: yıl, öğrenci ve firmaya göre ara (GR-46).">Arşiv</PageTitle>
+      <PageTitle subtitle="Bütün defterler ve sicil fişleri: yıl, öğrenci ve firmaya göre ara.">Arşiv</PageTitle>
       <Suspense fallback={<Loading />}>
         <Archive searchParams={searchParams} />
       </Suspense>

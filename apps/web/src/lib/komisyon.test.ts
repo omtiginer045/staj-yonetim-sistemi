@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approveProblem, dispatchFileName, dispatchProblem, filterCondition, officeSheet, OFFICE_COLUMNS, parseListQuery, rejectProblem, statusDistribution, type OfficeRow } from "./komisyon";
+import { approveProblem, dispatchFileName, dispatchProblem, filterCondition, officeSheet, OFFICE_COLUMNS, parseListQuery, rejectProblem, pipelineStages, decisionBadge, type OfficeRow } from "./komisyon";
 
 describe("liste sorgusu (GR-20)", () => {
   it("varsayılan: onay bekleyen", () => {
@@ -27,41 +27,38 @@ describe("liste sorgusu (GR-20)", () => {
   });
 });
 
-describe("durum dağılımı (14. adım)", () => {
-  it("aşamalar yol sırasıyla, taslak yok; aktarılanlara not bekleyenler de sayılır", () => {
-    const rows = statusDistribution({ DRAFT: 4, COMMISSION_REVIEW: 5, TRANSFERRED: 2, GRADE_PENDING: 1, IN_INTERNSHIP: 10 }, { approved: 3, graded: 1 });
-    expect(rows.map((r) => r.status)).toEqual([
-      "AI_CHECK", "NEEDS_FIX", "COMMISSION_REVIEW", "SENT_TO_OFFICE", "SGK_CHECK", "IN_INTERNSHIP",
-      "LOGBOOK_PENDING", "LOGBOOK_REVIEW", "RECORD_PENDING", "APPROVED", "TRANSFERRED",
+describe("aşama şeridi (komisyon paneli)", () => {
+  it("yol sırasıyla, taslak yok; komisyon onayı bekleyen ve onaylı olarak ayrılır", () => {
+    const rows = pipelineStages({ DRAFT: 4, COMMISSION_REVIEW: 5, TRANSFERRED: 2, GRADE_PENDING: 1, LOGBOOK_REVIEW: 1 }, { approved: 3 });
+    expect(rows.map((r) => [r.filter, r.count])).toEqual([
+      ["denetimde", 0], ["duzeltme", 0], ["bekleyen", 2], ["onayli", 3], ["buro", 0], ["sgk", 0], ["stajda", 0],
+      ["defter-bekleniyor", 0], ["defter", 1], ["sicil", 0], ["aktarilacak", 0], ["aktarildi", 3],
     ]);
-    const by = Object.fromEntries(rows.map((r) => [r.status, r]));
-    expect(by.TRANSFERRED).toMatchObject({ count: 3, detail: "1 not girildi", name: "Danışmana aktarıldı" });
-    expect(by.COMMISSION_REVIEW).toMatchObject({ count: 5, detail: "3 onaylı", percent: 50 });
-    expect(by.IN_INTERNSHIP.percent).toBe(100);
-    expect(by.AI_CHECK).toMatchObject({ count: 0, detail: null, percent: 0 });
   });
-  it("bağlantılar süzülmüş listeye gider", () => {
-    const hrefs = Object.fromEntries(statusDistribution({}, { approved: 0, graded: 0 }).map((r) => [r.status, r.href]));
-    expect(hrefs).toEqual({
-      AI_CHECK: "/komisyon/basvurular?durum=denetimde",
-      NEEDS_FIX: "/komisyon/basvurular?durum=duzeltme",
-      COMMISSION_REVIEW: "/komisyon/basvurular?durum=komisyonda",
-      SENT_TO_OFFICE: "/komisyon/basvurular?durum=buro",
-      SGK_CHECK: "/komisyon/basvurular?durum=sgk",
-      IN_INTERNSHIP: "/komisyon/basvurular?durum=stajda",
-      LOGBOOK_PENDING: "/komisyon/basvurular?durum=defter-bekleniyor",
-      LOGBOOK_REVIEW: "/komisyon/basvurular?durum=defter",
-      RECORD_PENDING: "/komisyon/basvurular?durum=sicil",
-      APPROVED: "/komisyon/basvurular?durum=aktarilacak",
-      TRANSFERRED: "/komisyon/basvurular?durum=aktarildi",
-    });
-  });
-  it("hiç staj yokken bütün satırlar 0 ve çubuk 0", () => {
-    const rows = statusDistribution({}, { approved: 0, graded: 0 });
-    expect(rows.every((r) => r.count === 0 && r.percent === 0 && r.detail === null)).toBe(true);
+  it("iş bekleyen aşama yalnızca kayıt varsa renklenir", () => {
+    const tone = (counts: Parameters<typeof pipelineStages>[0], approved = 0) =>
+      Object.fromEntries(pipelineStages(counts, { approved }).map((r) => [r.filter, r.tone]));
+    expect(tone({})).toMatchObject({ bekleyen: "idle", onayli: "idle", aktarildi: "idle" });
+    expect(tone({ COMMISSION_REVIEW: 2, NEEDS_FIX: 1, SENT_TO_OFFICE: 1, TRANSFERRED: 1 }, 1))
+      .toMatchObject({ bekleyen: "decide", onayli: "act", duzeltme: "fix", buro: "idle", aktarildi: "done" });
   });
 });
 
+describe("karar listesindeki etiket", () => {
+  const app = { status: "COMMISSION_REVIEW" as const, hasObjection: false, check: { rulesetDefined: true, passed: 25, wrong: 0 }, logbook: null };
+  const log = { ...app, status: "LOGBOOK_REVIEW" as const, check: null };
+  it("başvuru", () => {
+    expect(decisionBadge(app)).toEqual({ text: "25 madde doğru", tone: "ok" });
+    expect(decisionBadge({ ...app, hasObjection: true, check: { rulesetDefined: true, passed: 23, wrong: 2 } })).toEqual({ text: "İtirazlı, 2 madde", tone: "fix" });
+    expect(decisionBadge({ ...app, check: { rulesetDefined: false, passed: 0, wrong: 1 } })).toEqual({ text: "Elle incelenecek", tone: "wait" });
+    expect(decisionBadge({ ...app, check: null })).toEqual({ text: "Denetim sonucu yok", tone: "wait" });
+  });
+  it("defter", () => {
+    expect(decisionBadge({ ...log, logbook: { problems: 0 } })).toEqual({ text: "Kontroller tamam", tone: "ok" });
+    expect(decisionBadge({ ...log, logbook: { problems: 2 } })).toEqual({ text: "2 kontrolde sorun", tone: "fix" });
+    expect(decisionBadge(log)).toEqual({ text: "Denetim sonucu yok", tone: "wait" });
+  });
+});
 describe("onay ve ret (GR-22)", () => {
   it("yalnızca incelemedeki, onaysız başvuru onaylanır", () => {
     expect(approveProblem({ status: "COMMISSION_REVIEW", approvedAt: null })).toBeNull();

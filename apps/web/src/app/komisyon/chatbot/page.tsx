@@ -124,7 +124,7 @@ async function ChatReview({ searchParams }: { searchParams: Promise<Record<strin
 export default function ChatbotReviewPage({ searchParams }: PageProps<"/komisyon/chatbot">) {
   return (
     <>
-      <PageTitle subtitle="Cevaplanamayan soruları cevapla, yapay zekânın cevaplarını doğrula ya da düzelt. İncelenen cevaplar bilgi tabanına girer ve sonraki sorularda kullanılır (GR-64…GR-66).">
+      <PageTitle subtitle="Cevaplanamayan soruları cevapla, yapay zekânın cevaplarını doğrula ya da düzelt. İncelenen cevaplar bilgi tabanına girer ve sonraki sorularda kullanılır.">
         Chatbot
       </PageTitle>
       <Suspense fallback={<Loading />}>

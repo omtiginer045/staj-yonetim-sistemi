@@ -12,7 +12,7 @@ const inputClass =
 function VideoField({ defaultValue, error }: { defaultValue: string; error?: string }) {
   return (
     <label className="block space-y-1">
-      <span className="block text-sm font-medium text-ink-800">Staj videosunun bağlantısı (GR-44)</span>
+      <span className="block text-sm font-medium text-ink-800">Staj videosunun bağlantısı</span>
       <input type="url" name="videoUrl" defaultValue={defaultValue} placeholder="https://youtu.be/..." className={inputClass} />
       <span className="block text-sm text-ink-500">En az 10 dakikalık vlog; aynı bağlantı ve karekodu defterin son sayfasına ekle.</span>
       {error && <span className="block text-sm text-fix-700">{error}</span>}

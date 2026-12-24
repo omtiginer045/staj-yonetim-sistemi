@@ -1,7 +1,7 @@
 // Danışman yalnızca kendi öğrencilerinin aktarılmış stajlarını görür (CLAUDE.md, "Giriş"; GR-51). Notu OBS'ye
 // girdikten sonra "Not girildi" der; durum değişmez, öğrenciye bildirim gider (rapor 12, karar 7). GR-53: Excel.
 import { Suspense } from "react";
-import { Card, formatDate, Loading, PageTitle } from "@/components/ui";
+import { Card, Chip, formatDate, LINK_BUTTON, Loading, PageTitle } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { formatInstant } from "@/lib/tarih";
 import { requireUser } from "@/lib/yetki";
@@ -17,55 +17,54 @@ async function AdvisorHome() {
     },
     orderBy: [{ gradedAt: { sort: "asc", nulls: "first" } }, { startDate: "asc" }],
   });
-  const waiting = internships.filter((i) => !i.gradedAt).length;
+  const waiting = internships.filter((i) => !i.gradedAt);
+  const graded = internships.filter((i) => i.gradedAt);
   return (
-    <Card title={`Aktarılan stajlar (${internships.length}${waiting ? `, ${waiting} not bekliyor` : ""})`}>
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-x-6">
+        <PageTitle subtitle="Notu OBS'ye girdikten sonra &quot;Not girildi&quot; de; öğrencine bildirim gider.">
+          {waiting.length ? `${waiting.length} öğrencin not bekliyor` : "Not bekleyen öğrencin yok"}
+        </PageTitle>
+        {internships.length > 0 && <a href="/api/danisman/excel" className={`mb-6 ${LINK_BUTTON.secondary}`}>Excel olarak indir</a>}
+      </div>
       {internships.length === 0 ? (
-        <p className="text-ink-600">Sana aktarılmış staj yok.</p>
+        <Card><p className="text-ink-600">Komisyon bir stajı onaylayıp sana aktarınca burada görünür.</p></Card>
       ) : (
-        <div className="space-y-4">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-left text-sm">
-              <thead className="border-b border-ink-200 text-ink-500">
-                <tr>
-                  <th className="py-2 pr-3 font-medium">Öğrenci</th>
-                  <th className="py-2 pr-3 font-medium">Numara</th>
-                  <th className="py-2 pr-3 font-medium">Başlangıç – bitiş</th>
-                  <th className="py-2 pr-3 font-medium">Firma</th>
-                  <th className="py-2 font-medium">Not</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ink-100">
-                {internships.map((i) => (
-                  <tr key={i.id} className="align-top">
-                    <td className="py-2 pr-3">{i.student.name}</td>
-                    <td className="py-2 pr-3 tabular-nums">{i.student.studentNumber}</td>
-                    <td className="py-2 pr-3 tabular-nums">{formatDate(i.startDate)} – {formatDate(i.endDate)}</td>
-                    <td className="py-2 pr-3">{i.companyName}</td>
-                    <td className="py-2">
-                      {i.gradedAt ? <span className="text-ok-800">girildi ({formatInstant(i.gradedAt)})</span> : <GradedButton internshipId={i.id} />}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <a href="/api/danisman/excel" className="inline-block text-sm font-semibold text-brand-800 underline-offset-2 hover:underline">
-            Listeyi Excel olarak indir (GR-53)
-          </a>
+        <div className="space-y-6">
+          {waiting.length > 0 && <Card title="Not bekleyenler"><Students rows={waiting} /></Card>}
+          {graded.length > 0 && <Card title="Notu girilenler"><Students rows={graded} /></Card>}
         </div>
       )}
-    </Card>
+    </>
+  );
+}
+
+type Row = { id: string; companyName: string | null; startDate: Date | null; endDate: Date | null; gradedAt: Date | null; student: { name: string; studentNumber: string | null } };
+
+function Students({ rows }: { rows: Row[] }) {
+  return (
+    <ul className="divide-y divide-ink-100">
+      {rows.map((i) => (
+        <li key={i.id} className="grid gap-x-4 gap-y-2 py-4 first:pt-0 last:pb-0 sm:grid-cols-[1fr_1.2fr_11rem] sm:items-center">
+          <div>
+            <p className="text-lg font-semibold">{i.student.name}</p>
+            <p className="text-sm text-ink-500">{i.student.studentNumber}</p>
+          </div>
+          <div>
+            <p>{i.companyName}</p>
+            <p className="text-sm text-ink-500">{formatDate(i.startDate)} – {formatDate(i.endDate)}</p>
+          </div>
+          <div className="sm:justify-self-end">{i.gradedAt ? <Chip tone="ok">{formatInstant(i.gradedAt)}</Chip> : <GradedButton internshipId={i.id} />}</div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export default function AdvisorPage() {
   return (
-    <>
-      <PageTitle subtitle="Notu OBS'ye girdikten sonra &quot;Not girildi&quot; de; öğrencine bildirim gider.">Öğrencilerim</PageTitle>
-      <Suspense fallback={<Loading />}>
-        <AdvisorHome />
-      </Suspense>
-    </>
+    <Suspense fallback={<Loading />}>
+      <AdvisorHome />
+    </Suspense>
   );
 }

@@ -3,9 +3,10 @@
 // komisyona gönderildi.
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { Card, formatDate, Loading, Notice, PageTitle, STATUS_NAMES } from "@/components/ui";
+import { Card, Chip, formatDate, Loading, Notice, PageTitle, STATUS_NAMES, statusTone } from "@/components/ui";
 import { LogbookResult, toLogbookView } from "@/components/defter-sonucu";
 import { StatusChart } from "@/components/durum-cizelgesi";
+import { RightItems, WrongItems } from "@/components/maddeler";
 import { StatusTrack } from "@/components/yol";
 import { Timeline } from "@/components/zaman-cizelgesi";
 import type { DocumentKind } from "@/generated/prisma/enums";
@@ -24,7 +25,6 @@ import {
 import { loadInfoSettings } from "@/lib/bilgi-merkezi-veri";
 import { prisma } from "@/lib/db";
 import { canRetryCheck } from "@/lib/denetim";
-import { splitReason } from "@/lib/gerekce";
 import { KVKK_TEXT, KVKK_TEXT_VERSION } from "@/lib/kvkk";
 import { formatInstant, todayIsoInTurkey } from "@/lib/tarih";
 import { LOGBOOK_STATUSES, LOGBOOK_UPLOAD_STATUSES } from "@/lib/defter-kurallari";
@@ -217,7 +217,7 @@ async function Application() {
         {logbookCheck && <LogbookResult check={toLogbookView(logbookCheck)} highlight={internship.rejectedPages} />}
         {canUploadLogbook && (
           <div className="rounded-lg border border-ink-200 p-4">
-            <p className="mb-3 text-sm font-semibold text-ink-900">{logbook ? "Düzeltilmiş defteri yükle" : "Defterini yükle (GR-40)"}</p>
+            <p className="mb-3 text-sm font-semibold text-ink-900">{logbook ? "Düzeltilmiş defteri yükle" : "Defterini yükle"}</p>
             {demo ? (
               <LogbookSamplePicker internshipId={internship.id} samples={logbookSamples} videoUrl={internship.videoUrl ?? ""} needsConsent={needsConsent} />
             ) : (
@@ -262,7 +262,6 @@ async function Application() {
       )
     : [];
 
-  const tone = internship.status === "NEEDS_FIX" ? "bg-fix-100 text-fix-700" : completed ? "bg-ok-200 text-ok-800" : "bg-wait-200 text-wait-900";
   const header = (
     <div className="space-y-6 pb-1">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -273,9 +272,9 @@ async function Application() {
             {internship.workdays != null && `, ${internship.workdays} iş günü`}
           </p>
         </div>
-        <p className="flex flex-wrap gap-2 font-semibold">
-          {internship.hasObjection && <span className="rounded-md bg-fix-100 px-2.5 py-1 text-sm text-fix-700">İtirazlı</span>}
-          <span className={`rounded-md px-2.5 py-1 text-sm ${tone}`}>{STATUS_NAMES[internship.status]}</span>
+        <p className="flex flex-wrap gap-2">
+          {internship.hasObjection && <Chip tone="fix">İtirazlı</Chip>}
+          <Chip tone={statusTone(internship.status)}>{STATUS_NAMES[internship.status]}</Chip>
         </p>
       </div>
       <StatusTrack internship={internship} />
@@ -341,7 +340,7 @@ async function Application() {
           <Notice tone="info">
             {internship.rejectedAt
               ? `Komisyonun düzeltme isteği: yalnızca ${fixNames} yeniden yüklenebilir. Yükleyip başvuruyu yeniden gönder.`
-              : `Düzeltme: yalnızca ${DOCUMENT_NAMES[main]} yeniden yüklenebilir (GR-17). Yeni belgeyi yükleyip başvuruyu yeniden gönder.`}
+              : `Düzeltme: yalnızca ${DOCUMENT_NAMES[main]} yeniden yüklenebilir. Yeni belgeyi yükleyip başvuruyu yeniden gönder.`}
             {rejection?.note && <span className="mt-1 block">Komisyonun gerekçesi: {rejection.note}</span>}
           </Notice>
         )}
@@ -435,20 +434,9 @@ async function Application() {
             <section className="rounded-2xl bg-fix-100 p-4 text-fix-900 sm:p-7">
               <h2 className="text-2xl font-bold sm:text-[1.7rem]">{readable ? `${wrong.length} maddeyi düzeltip yeniden yükle` : "Belgeni düzeltip yeniden yükle"}</h2>
               {readable && <p className="mt-2">Diğer {right.length} madde doğru. Hatalı yerleri firmaya düzelttir, {DOCUMENT_NAMES[main]} belgesini yeniden yükle.</p>}
-              <ul className="mt-5 space-y-2.5">
-                {wrong.map((i) => {
-                  const { title: heading, text } = splitReason(i.item, i.reason);
-                  return (
-                    <li key={i.item} className="grid grid-cols-[2.6rem_1fr] gap-x-2 rounded-lg bg-white p-4 text-ink-900 sm:grid-cols-[3.4rem_1fr] sm:px-5">
-                      <span className="text-2xl leading-tight font-bold text-fix-600 [font-stretch:118%] sm:text-3xl" aria-label={`Madde ${i.item}`}>{i.item}</span>
-                      <div>
-                        <h3 className="text-lg font-bold">{heading}</h3>
-                        <p>{text}</p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="mt-5">
+                <WrongItems items={wrong} />
+              </div>
               <div className="mt-5">
                 <StartFix internshipId={internship.id} label="Düzeltilmiş belgeyi yükle" />
               </div>
@@ -510,7 +498,7 @@ async function Application() {
         </Section>
       )}
       {SGK_MARK_STATUSES.includes(internship.status) && (
-        <Section title="SGK ve OBS (GR-31)">
+        <Section title="SGK ve OBS">
           <p className="mb-3 text-sm text-ink-600">
             {internship.abroad
               ? "Yurt dışı stajda SGK işe girişi yapılmaz; stajın başlangıç günü kendiliğinden başlar."
@@ -552,30 +540,12 @@ function ResultItems({ items }: { items: { item: number; passed: boolean; reason
       {wrong.length === 0 ? (
         <Notice tone="success">Bütün maddeler doğru bulundu.</Notice>
       ) : (
-        <ul className="space-y-2">
-          {wrong.map((i) => (
-            <li key={i.item} className="rounded-lg border border-fix-200 bg-fix-50 px-4 py-3 text-sm text-fix-900">
-              {i.reason}
-            </li>
-          ))}
-        </ul>
+        <div className="rounded-xl bg-fix-100 p-3">
+          <WrongItems items={wrong} />
+        </div>
       )}
       <RightItems items={right} />
     </div>
-  );
-}
-
-function RightItems({ items }: { items: { item: number; reason: string }[] }) {
-  if (!items.length) return null;
-  return (
-    <details>
-      <summary className="cursor-pointer font-semibold">Doğru bulunan maddeler ({items.length})</summary>
-      <ul className="mt-3 divide-y divide-ink-100 text-[0.95rem] text-ink-700">
-        {items.map((i) => (
-          <li key={i.item} className="py-2">{i.reason}</li>
-        ))}
-      </ul>
-    </details>
   );
 }
 
