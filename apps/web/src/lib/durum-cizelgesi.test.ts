@@ -92,7 +92,7 @@ describe("durum çizelgesi", () => {
       history: [h("LOGBOOK_PENDING", "LOGBOOK_REVIEW", "2027-09-01T08:00:00Z"), h("LOGBOOK_REVIEW", "LOGBOOK_PENDING", "2027-09-02T08:00:00Z")],
     });
     expect(s.LOGBOOK_PENDING.state).toBe("current");
-    expect(s.LOGBOOK_PENDING.note).toBe("Komisyon bazı sayfaları reddetti; defterin tamamını yeniden yükleyin.");
+    expect(s.LOGBOOK_PENDING.note).toBe("Komisyon bazı sayfaları reddetti; defterin tamamını yeniden yükle.");
     expect(s.LOGBOOK_REVIEW.state).toBe("upcoming");
   });
 

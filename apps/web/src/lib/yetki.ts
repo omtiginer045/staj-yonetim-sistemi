@@ -32,7 +32,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 }
 
 export const HOME_BY_ROLE: Record<Role, string> = {
-  STUDENT: "/ogrenci",
+  STUDENT: "/ogrenci/basvuru",
   COMMISSION: "/komisyon",
   ADVISOR: "/danisman",
 };
@@ -47,7 +47,7 @@ export async function requireUser(roles?: Role[]): Promise<CurrentUser> {
 
 export class ForbiddenError extends Error {
   constructor() {
-    super("Bu işlem için yetkiniz yok.");
+    super("Bu işlem için yetkin yok.");
   }
 }
 

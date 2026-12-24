@@ -1,1 +1,83 @@
 @import "tailwindcss";
+
+/* Renkler staj evrakından gelir (rapor 14b): kaşe mürekkebinin mavisi ve otokopili formun nüsha renkleri.
+   Her rengin tek anlamı vardır: fix (pembe) düzeltme, wait (sarı) bekleyen iş, ok (yeşil) tamam, brand eylem. */
+@theme {
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: #17225c;
+  --color-navy-line: #3a4891;
+  --color-navy-text: #cdd6f8;
+  --color-ground: #e3eaf6;
+
+  --color-ink-50: #f1f5fb;
+  --color-ink-100: #dfe7f4;
+  --color-ink-200: #cbd6ea;
+  --color-ink-300: #9faed4;
+  --color-ink-400: #7a87b1;
+  --color-ink-500: #53608a;
+  --color-ink-600: #46527c;
+  --color-ink-700: #333e68;
+  --color-ink-800: #222c57;
+  --color-ink-900: #151d42;
+
+  --color-brand-50: #edf1fe;
+  --color-brand-100: #d5defa;
+  --color-brand-200: #b4c3f5;
+  --color-brand-300: #8fa4ee;
+  --color-brand-600: #2f4bd6;
+  --color-brand-700: #2f4bd6;
+  --color-brand-800: #263db4;
+  --color-brand-900: #1e2f8c;
+
+  --color-wait-50: #fff3c4;
+  --color-wait-100: #ffe99b;
+  --color-wait-200: #ffe27a;
+  --color-wait-400: #f2c230;
+  --color-wait-800: #6b5000;
+  --color-wait-900: #5f4700;
+  --color-wait-950: #2b2200;
+
+  --color-ok-50: #ddf5e5;
+  --color-ok-100: #c9eed6;
+  --color-ok-200: #bdeacb;
+  --color-ok-700: #14703f;
+  --color-ok-800: #0e5a33;
+  --color-ok-900: #0e5a33;
+  --color-ok-950: #0a3d23;
+
+  --color-fix-50: #ffe3e9;
+  --color-fix-100: #ffd0da;
+  --color-fix-200: #ffc1cf;
+  --color-fix-300: #f58ba3;
+  --color-fix-500: #f0436b;
+  --color-fix-600: #d02352;
+  --color-fix-700: #a3123b;
+  --color-fix-800: #8a0f32;
+  --color-fix-900: #5e0a22;
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-stretch: 118%;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Telefonda alt menü varken sohbet düğmesi menünün üstünde durur. */
+@media (max-width: 63.99rem) {
+  :root:has([data-bottom-nav]) {
+    --bottom-nav: 4rem;
+  }
+}

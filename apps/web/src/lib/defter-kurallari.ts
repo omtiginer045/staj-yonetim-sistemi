@@ -15,7 +15,7 @@ export const MAX_PAGE = 40; // denetim servisinin defter sınırı
 export function parsePageList(text: string, maxPage = MAX_PAGE): { pages: number[] } | { problem: string } {
   const pages = new Set<number>();
   const parts = text.split(/[,;\s]+/).filter(Boolean);
-  if (!parts.length) return { problem: "Reddedilen sayfaların numaralarını yazın (ör. 3, 7-9)." };
+  if (!parts.length) return { problem: "Reddedilen sayfaların numaralarını yaz (ör. 3, 7-9)." };
   for (const part of parts) {
     const match = /^(\d{1,3})(?:-(\d{1,3}))?$/.exec(part);
     if (!match) return { problem: `"${part}" bir sayfa numarası ya da aralık değil.` };
@@ -30,14 +30,14 @@ export function parsePageList(text: string, maxPage = MAX_PAGE): { pages: number
 /** GR-44: video linki geçerli bir http(s) adresi olmalı. Süresi (en az 10 dakika) komisyon tarafından izlenerek denetlenir. */
 export function videoUrlProblem(value: string): string | null {
   const text = value.trim();
-  if (!text) return "Staj videonuzun bağlantısını yazın.";
+  if (!text) return "Staj videonun bağlantısını yaz.";
   if (text.length > 500) return "Bağlantı çok uzun.";
   try {
     const url = new URL(text);
     if (url.protocol !== "https:" && url.protocol !== "http:") return "Bağlantı http:// ya da https:// ile başlamalı.";
-    if (!url.hostname.includes(".")) return "Geçerli bir bağlantı yazın.";
+    if (!url.hostname.includes(".")) return "Geçerli bir bağlantı yaz.";
   } catch {
-    return "Geçerli bir bağlantı yazın (ör. https://youtu.be/...).";
+    return "Geçerli bir bağlantı yaz (ör. https://youtu.be/...).";
   }
   return null;
 }
@@ -46,24 +46,24 @@ export const MIN_PAGE_REASON = 10;
 
 export function pageRejectProblem(status: InternshipStatus, reason: string): string | null {
   if (status !== "LOGBOOK_REVIEW") return "Yalnızca incelemedeki defterde sayfa reddedilebilir.";
-  if (reason.trim().length < MIN_PAGE_REASON) return `Öğrencinin neyi düzelteceğini anlatan en az ${MIN_PAGE_REASON} karakterlik bir gerekçe yazın.`;
+  if (reason.trim().length < MIN_PAGE_REASON) return `Öğrencinin neyi düzelteceğini anlatan en az ${MIN_PAGE_REASON} karakterlik bir gerekçe yaz.`;
   return null;
 }
 
 /** GR-50: staj onayı için defter kabul edilmiş, video linki girilmiş ve sicil fişi yüklenmiş olmalı. */
 export function approveInternshipProblem(i: { status: InternshipStatus; logbookAcceptedAt: Date | null; videoUrl: string | null; hasRecordSheet: boolean }): string | null {
   if (i.status !== "RECORD_PENDING") return "Staj yalnızca sicil fişi aşamasında onaylanır.";
-  if (!i.logbookAcceptedAt) return "Önce defteri kabul edin.";
+  if (!i.logbookAcceptedAt) return "Önce defteri kabul et.";
   if (!i.videoUrl) return "Öğrenci staj videosunun bağlantısını girmemiş.";
-  if (!i.hasRecordSheet) return "Önce sicil fişini yükleyin.";
+  if (!i.hasRecordSheet) return "Önce sicil fişini yükle.";
   return null;
 }
 
 /** GR-50: toplu aktarım; seçilenlerin hepsi onaylı ve danışmanı seçilmiş olmalı. */
 export function transferProblem(selectedIds: string[], found: { id: string; status: InternshipStatus; studentName: string; hasAdvisor: boolean }[]): string | null {
-  if (selectedIds.length === 0) return "Aktarmak için en az bir onaylı staj seçin.";
-  if (found.length !== new Set(selectedIds).size) return "Seçilen stajlardan bazıları bulunamadı; sayfayı yenileyin.";
-  if (found.some((i) => i.status !== "APPROVED")) return "Seçilenlerin hepsi onaylı ve henüz aktarılmamış olmalı; sayfayı yenileyin.";
+  if (selectedIds.length === 0) return "Aktarmak için en az bir onaylı staj seç.";
+  if (found.length !== new Set(selectedIds).size) return "Seçilen stajlardan bazıları bulunamadı; sayfayı yenile.";
+  if (found.some((i) => i.status !== "APPROVED")) return "Seçilenlerin hepsi onaylı ve henüz aktarılmamış olmalı; sayfayı yenile.";
   const noAdvisor = found.filter((i) => !i.hasAdvisor).map((i) => i.studentName);
   if (noAdvisor.length) return `Danışmanı seçilmemiş öğrenciler aktarılamaz: ${noAdvisor.join(", ")}.`;
   return null;
@@ -71,8 +71,8 @@ export function transferProblem(selectedIds: string[], found: { id: string; stat
 
 /** Danışmanın "not girildi" işareti (rapor 12, karar 7): yalnızca kendi öğrencisinin aktarılmış stajında, bir kez. */
 export function gradeProblem(i: { status: InternshipStatus; gradedAt: Date | null; advisorId: string | null }, advisorId: string): string | null {
-  if (i.advisorId !== advisorId) return "Bu staj sizin öğrencinize ait değil.";
-  if (i.status !== "TRANSFERRED" && i.status !== "GRADE_PENDING") return "Staj size aktarılmamış.";
+  if (i.advisorId !== advisorId) return "Bu staj senin öğrencine ait değil.";
+  if (i.status !== "TRANSFERRED" && i.status !== "GRADE_PENDING") return "Staj sana aktarılmamış.";
   if (i.gradedAt) return "Not zaten girildi olarak işaretlendi.";
   return null;
 }

@@ -22,7 +22,7 @@ export async function girisYap(_: ActionState, formData: FormData): Promise<Acti
   } catch (error) {
     if (error instanceof CredentialsSignin && error.code === "dogrulanmamis") {
       return {
-        message: "E-posta adresiniz henüz doğrulanmadı. Gelen kutunuzdaki bağlantıyı açın ya da yeni bağlantı isteyin.",
+        message: "E-posta adresin henüz doğrulanmadı. Gelen kutundaki bağlantıyı aç ya da yeni bağlantı iste.",
         unverifiedEmail: parsed.data.email,
         values,
       };
@@ -44,7 +44,7 @@ export async function cikisYap(): Promise<void> {
 }
 
 export async function kayitOl(_: ActionState, formData: FormData): Promise<ActionState> {
-  if (!isRegistrationEnabled()) return { message: "Öğrenci kaydı şu an kapalı. Demo hesaplarıyla deneyebilirsiniz." };
+  if (!isRegistrationEnabled()) return { message: "Öğrenci kaydı şu an kapalı. Demo hesaplarıyla deneyebilirsin." };
   const values = formValues(formData, ["name", "email", "studentNumber", "advisorId"]);
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
@@ -78,8 +78,8 @@ export async function kayitOl(_: ActionState, formData: FormData): Promise<Actio
   return {
     ok: true,
     message: sent
-      ? `Kaydınız alındı. ${data.email} adresine gönderilen bağlantıyla e-postanızı doğrulayın.`
-      : "Kaydınız alındı, ama doğrulama e-postası gönderilemedi. Giriş sayfasından yeni bağlantı isteyebilirsiniz.",
+      ? `Kaydın alındı. ${data.email} adresine gönderilen bağlantıyla e-postanı doğrula.`
+      : "Kaydın alındı, ama doğrulama e-postası gönderilemedi. Giriş sayfasından yeni bağlantı isteyebilirsin.",
   };
 }
 
@@ -100,7 +100,7 @@ export async function epostaDogrula(_: ActionState, formData: FormData): Promise
     prisma.user.update({ where: { id: found.userId }, data: { emailVerifiedAt: new Date() } }),
   ]);
   await audit(found.userId, "eposta.dogrulandi", { type: "user", id: found.userId });
-  return { ok: true, message: "E-posta adresiniz doğrulandı. Artık giriş yapabilirsiniz." };
+  return { ok: true, message: "E-posta adresin doğrulandı. Artık giriş yapabilirsin." };
 }
 
 export async function sifreBelirle(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -119,7 +119,7 @@ export async function sifreBelirle(_: ActionState, formData: FormData): Promise<
     }),
   ]);
   await audit(found.userId, "sifre.belirlendi", { type: "user", id: found.userId });
-  return { ok: true, message: "Şifreniz kaydedildi. Artık giriş yapabilirsiniz." };
+  return { ok: true, message: "Şifren kaydedildi. Artık giriş yapabilirsin." };
 }
 
 /** Hesabın var olup olmadığını belli etmez. Demo hesaplarına bağlantı gönderilmez. */

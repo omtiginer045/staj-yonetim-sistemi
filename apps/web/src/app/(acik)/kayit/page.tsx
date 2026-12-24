@@ -15,7 +15,7 @@ async function Registration() {
     orderBy: { name: "asc" },
   });
   if (advisors.length === 0) {
-    return <Notice tone="warning">Danışman listesi henüz oluşturulmadı; kayıt yapılamıyor. Staj komisyonuna başvurun.</Notice>;
+    return <Notice tone="warning">Danışman listesi henüz oluşturulmadı; kayıt yapılamıyor. Staj komisyonuna başvur.</Notice>;
   }
   return <RegisterForm advisors={advisors.map((a) => ({ value: a.id, label: a.name }))} />;
 }
@@ -23,14 +23,14 @@ async function Registration() {
 export default function RegisterPage() {
   return (
     <div className="mx-auto max-w-md space-y-6">
-      <PageTitle subtitle="Kayıttan sonra e-posta adresinizi doğrulamanız gerekir.">Öğrenci kaydı</PageTitle>
+      <PageTitle subtitle="Kayıttan sonra e-posta adresini doğrulaman gerekir.">Öğrenci kaydı</PageTitle>
       <Card>
         {isRegistrationEnabled() ? (
           <Suspense fallback={<Loading />}>
             <Registration />
           </Suspense>
         ) : (
-          <Notice>Öğrenci kaydı şu an kapalı. Giriş sayfasındaki demo hesaplarıyla sistemi deneyebilirsiniz.</Notice>
+          <Notice>Öğrenci kaydı şu an kapalı. Giriş sayfasındaki demo hesaplarıyla sistemi deneyebilirsin.</Notice>
         )}
       </Card>
     </div>

@@ -77,8 +77,8 @@ export async function quotaProblem(user: { id: string; unitId: string }, now = n
     prisma.chatQuestion.count({ where: { userId: user.id, createdAt: { gte: dayStart } } }),
     prisma.chatQuestion.count({ where: { unitId: user.unitId, createdAt: { gte: dayStart } } }),
   ]);
-  if (mine >= perUser) return `Bugün en çok ${perUser} soru sorabilirsiniz; sınır doldu. Yarın yeniden deneyin ya da Bilgi Merkezi'ne bakın.`;
-  if (unit >= perUnit) return "Chatbot bugünkü soru sınırına ulaştı. Yarın yeniden deneyin ya da Bilgi Merkezi'ne bakın.";
+  if (mine >= perUser) return `Bugün en çok ${perUser} soru sorabilirsin; sınır doldu. Yarın yeniden dene ya da Bilgi Merkezi'ne bak.`;
+  if (unit >= perUnit) return "Chatbot bugünkü soru sınırına ulaştı. Yarın yeniden dene ya da Bilgi Merkezi'ne bak.";
   return null;
 }
 

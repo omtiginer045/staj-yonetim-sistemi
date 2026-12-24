@@ -85,7 +85,7 @@ export type SummerPlan =
 /** Tarih hesaplayıcı (GR-08): yaz stajının bitişi, atlanan günler ve takvim uyarıları (madde 26 ile aynı ölçütler). */
 export function planSummerInternship(input: { start: string; workdays: number; saturdayWork: boolean }, cal: Calendar): SummerPlan {
   const { start, workdays, saturdayWork } = input;
-  if (parse(start) === null) return { ok: false, error: "Geçerli bir başlangıç tarihi girin." };
+  if (parse(start) === null) return { ok: false, error: "Geçerli bir başlangıç tarihi gir." };
   if (!Number.isInteger(workdays) || workdays < 1 || workdays > 60) return { ok: false, error: "İş günü sayısı 1 ile 60 arasında olmalı." };
 
   const end = addWorkdays(start, workdays, cal, saturdayWork);

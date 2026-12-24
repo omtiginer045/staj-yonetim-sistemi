@@ -6,15 +6,15 @@ import { adimGuncelle, bilgiAyarlariGuncelle, duyuruKaydet, duyuruYayinDurumu } 
 import { ResultMessage, SubmitButton, useFormAction } from "@/components/form";
 
 const inputClass =
-  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 shadow-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/30";
+  "block w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-base text-ink-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30";
 
 function Labeled({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="block text-sm font-medium text-slate-800">{label}</span>
+      <span className="block text-sm font-medium text-ink-800">{label}</span>
       {children}
-      {hint && !error && <span className="block text-sm text-slate-500">{hint}</span>}
-      {error && <span className="block text-sm text-red-700">{error}</span>}
+      {hint && !error && <span className="block text-sm text-ink-500">{hint}</span>}
+      {error && <span className="block text-sm text-fix-700">{error}</span>}
     </label>
   );
 }
@@ -49,16 +49,16 @@ export function StepEditor({ step, statusOptions }: { step: Step; statusOptions:
         </Labeled>
       </div>
       <fieldset>
-        <legend className="text-sm font-medium text-slate-800">Öğrenci bu durumlardayken bu adım işaretlenir</legend>
+        <legend className="text-sm font-medium text-ink-800">Öğrenci bu durumlardayken bu adım işaretlenir</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {statusOptions.map((o) => (
-            <label key={o.value} className="flex items-center gap-2 text-sm text-slate-700">
-              <input type="checkbox" name="statuses" value={o.value} defaultChecked={statuses.includes(o.value)} className="size-4 accent-teal-700" />
+            <label key={o.value} className="flex items-center gap-2 text-sm text-ink-700">
+              <input type="checkbox" name="statuses" value={o.value} defaultChecked={statuses.includes(o.value)} className="size-4 accent-brand-700" />
               {o.label}
             </label>
           ))}
         </div>
-        {e.statuses && <p className="mt-1 text-sm text-red-700">{e.statuses}</p>}
+        {e.statuses && <p className="mt-1 text-sm text-fix-700">{e.statuses}</p>}
       </fieldset>
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton>Adımı kaydet</SubmitButton>

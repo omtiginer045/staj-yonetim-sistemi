@@ -41,19 +41,19 @@ export async function sendMail(mail: Mail): Promise<boolean> {
 export function verifyEmailMail(to: string, name: string, link: string): Mail {
   return {
     to,
-    subject: "Staj Yönetim Sistemi: e-posta adresinizi doğrulayın",
-    text: `Merhaba ${name},\n\nKaydınızı tamamlamak için aşağıdaki bağlantıyı açın (24 saat geçerlidir):\n\n${link}\n\nBu kaydı siz yapmadıysanız bu e-postayı dikkate almayın.\n`,
+    subject: "Staj Yönetim Sistemi: e-posta adresini doğrula",
+    text: `Merhaba ${name},\n\nKaydını tamamlamak için aşağıdaki bağlantıyı aç (24 saat geçerlidir):\n\n${link}\n\nBu kaydı sen yapmadıysan bu e-postayı dikkate alma.\n`,
   };
 }
 
 export function setPasswordMail(to: string, name: string, link: string, invited: boolean): Mail {
   const intro = invited
-    ? "Staj Yönetim Sistemi'nde sizin için bir hesap açıldı. Şifrenizi belirlemek için"
-    : "Şifrenizi yenilemek için";
+    ? "Staj Yönetim Sistemi'nde senin için bir hesap açıldı. Şifreni belirlemek için"
+    : "Şifreni yenilemek için";
   return {
     to,
-    subject: invited ? "Staj Yönetim Sistemi: hesabınız açıldı" : "Staj Yönetim Sistemi: şifre yenileme",
-    text: `Merhaba ${name},\n\n${intro} aşağıdaki bağlantıyı açın (48 saat geçerlidir):\n\n${link}\n\nBu isteği siz yapmadıysanız bu e-postayı dikkate almayın.\n`,
+    subject: invited ? "Staj Yönetim Sistemi: hesabın açıldı" : "Staj Yönetim Sistemi: şifre yenileme",
+    text: `Merhaba ${name},\n\n${intro} aşağıdaki bağlantıyı aç (48 saat geçerlidir):\n\n${link}\n\nBu isteği sen yapmadıysan bu e-postayı dikkate alma.\n`,
   };
 }
 
@@ -69,6 +69,6 @@ export function notificationMail(
   return {
     to,
     subject: `Staj Yönetim Sistemi: ${notification.title}`,
-    text: `Merhaba ${name},\n\n${notification.body}${link}\n\nBildirim tercihlerinizi ${base}/bildirimler sayfasından değiştirebilirsiniz.\n`,
+    text: `Merhaba ${name},\n\n${notification.body}${link}\n\nBildirim tercihlerini ${base}/bildirimler sayfasından değiştirebilirsin.\n`,
   };
 }

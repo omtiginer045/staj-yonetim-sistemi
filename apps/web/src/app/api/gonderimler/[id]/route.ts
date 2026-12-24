@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/yetki";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
-  if (!user) return new Response("Giriş yapın.", { status: 401 });
+  if (!user) return new Response("Giriş yap.", { status: 401 });
   const { id } = await params;
   const dispatch = await prisma.officeDispatch.findUnique({ where: { id }, select: { id: true, unitId: true, storageKey: true, fileName: true } });
   if (!dispatch || user.role !== "COMMISSION" || dispatch.unitId !== user.unitId) return new Response("Dosya bulunamadı.", { status: 404 });

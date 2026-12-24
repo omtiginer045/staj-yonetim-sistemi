@@ -13,9 +13,9 @@ export async function danismanSec(_: ActionState, formData: FormData): Promise<A
   const advisor = advisorId
     ? await prisma.user.findFirst({ where: { id: advisorId, unitId: user.unitId, role: "ADVISOR", isActive: true } })
     : null;
-  if (!advisor) return { message: "Danışmanınızı listeden seçin." };
+  if (!advisor) return { message: "Danışmanını listeden seç." };
   const current = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { advisorId: true } });
-  if (current.advisorId === advisor.id) return { message: "Danışmanınız zaten bu kişi." };
+  if (current.advisorId === advisor.id) return { message: "Danışmanın zaten bu kişi." };
   await prisma.$transaction([
     prisma.user.update({ where: { id: user.id }, data: { advisorId: advisor.id } }),
     prisma.advisorChange.create({
@@ -24,5 +24,5 @@ export async function danismanSec(_: ActionState, formData: FormData): Promise<A
   ]);
   await audit(user.id, "danisman.secildi", { type: "user", id: user.id }, { from: current.advisorId, to: advisor.id });
   refresh();
-  return { ok: true, message: `Danışmanınız ${advisor.name} olarak kaydedildi.` };
+  return { ok: true, message: `Danışmanın ${advisor.name} olarak kaydedildi.` };
 }

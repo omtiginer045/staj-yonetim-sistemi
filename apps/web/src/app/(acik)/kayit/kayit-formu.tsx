@@ -10,7 +10,7 @@ export function RegisterForm({ advisors }: { advisors: { value: string; label: s
     return (
       <div className="space-y-4">
         <ResultMessage state={state} />
-        <Link href="/giris" className="font-medium text-teal-800 underline-offset-2 hover:underline">
+        <Link href="/giris" className="font-medium text-brand-800 underline-offset-2 hover:underline">
           Giriş sayfasına dön
         </Link>
       </div>
@@ -41,11 +41,11 @@ export function RegisterForm({ advisors }: { advisors: { value: string; label: s
         hint="12 haneli, ör. 202313709045"
       />
       <Select
-        label="Danışmanınız"
+        label="Danışmanın"
         name="advisorId"
         required
         defaultValue={v.advisorId ?? ""}
-        placeholder="Seçin"
+        placeholder="Seç"
         options={advisors}
         error={e.advisorId}
       />

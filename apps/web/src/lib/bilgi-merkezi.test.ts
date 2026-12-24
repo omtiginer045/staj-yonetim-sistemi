@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { filterDocuments, parseDocumentFilter, periodText, stepForStatus, stepNotice } from "./bilgi-merkezi";
+import { filterDocuments, parseDocumentFilter, periodText, stepForStatus, stepPhases, stepNotice } from "./bilgi-merkezi";
 
 const data = JSON.parse(readFileSync(new URL("../../../../data/bilgi_merkezi.json", import.meta.url), "utf8")) as {
   steps: { number: number; statuses: string[] }[];
@@ -72,12 +72,24 @@ describe("periodText", () => {
 
 describe("stepNotice (öğrenciye süreç iletisi)", () => {
   it("adım, tamamlanma ve başvurusuzluk iletileri", () => {
-    expect(stepNotice(9, "COMMISSION_REVIEW")).toBe("Şu an 9. adımdasınız.");
-    expect(stepNotice("done", "APPROVED")).toBe("Staj süreciniz tamamlandı.");
-    expect(stepNotice(null, null)).toBe("Henüz bir staj başvurunuz yok; süreç 1. adımdan başlar.");
+    expect(stepNotice(9, "COMMISSION_REVIEW")).toBe("Şu an 9. adımdasın.");
+    expect(stepNotice("done", "APPROVED")).toBe("Staj sürecin tamamlandı.");
+    expect(stepNotice(null, null)).toBe("Henüz bir staj başvurun yok; süreç 1. adımdan başlar.");
   });
 
-  it("stajı var ama durumu hiçbir adıma bağlı değilse 'başvurunuz yok' demez", () => {
-    expect(stepNotice(null, "DRAFT")).toBe("Başvurunuzun durumu: Taslak.");
+  it("stajı var ama durumu hiçbir adıma bağlı değilse 'başvurun yok' demez", () => {
+    expect(stepNotice(null, "DRAFT")).toBe("Başvurunun durumu: Taslak.");
+  });
+});
+
+describe("sürecin bölümleri (ana sayfa ve Bilgi Merkezi)", () => {
+  const steps = Array.from({ length: 18 }, (_, i) => ({ number: i + 1 }));
+  it("adımlar dört bölüme ayrılır; sonradan eklenen adım son bölüme girer", () => {
+    expect(stepPhases(steps).map((p) => [p.name, p.steps[0].number, p.steps.at(-1)?.number])).toEqual([
+      ["Hazırlık", 1, 7], ["Başvuru", 8, 10], ["Staj", 11, 16], ["Teslim", 17, 18],
+    ]);
+  });
+  it("adımı olmayan bölüm gösterilmez", () => {
+    expect(stepPhases([{ number: 9 }]).map((p) => p.name)).toEqual(["Başvuru"]);
   });
 });

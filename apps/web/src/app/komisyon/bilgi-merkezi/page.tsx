@@ -27,10 +27,10 @@ async function Editor() {
       <Card title="Duyurular">
         <div className="space-y-4">
           {announcements.map((a) => (
-            <details key={a.id} className="rounded-lg border border-slate-200 p-4">
-              <summary className="cursor-pointer font-medium text-slate-900">
+            <details key={a.id} className="rounded-lg border border-ink-200 p-4">
+              <summary className="cursor-pointer font-medium text-ink-900">
                 {a.title}{" "}
-                <span className="text-sm font-normal text-slate-500">
+                <span className="text-sm font-normal text-ink-500">
                   · {formatInstant(a.createdAt)} · {a.isPublished ? "yayında" : "yayında değil"}
                 </span>
               </summary>
@@ -40,23 +40,23 @@ async function Editor() {
               </div>
             </details>
           ))}
-          <div className="rounded-lg border border-dashed border-slate-300 p-4">
-            <h3 className="mb-3 font-semibold text-slate-900">Yeni duyuru</h3>
+          <div className="rounded-lg border border-dashed border-ink-300 p-4">
+            <h3 className="mb-3 font-semibold text-ink-900">Yeni duyuru</h3>
             <AnnouncementEditor />
           </div>
         </div>
       </Card>
 
       <Card title="Süreç adımları">
-        <p className="mb-4 text-sm text-slate-600">
-          Her adımın altındaki durumlar, öğrenciye Bilgi Merkezi&apos;nde &quot;şu an bu adımdasınız&quot; işaretini gösterir. Bir durum yalnızca bir
+        <p className="mb-4 text-sm text-ink-600">
+          Her adımın altındaki durumlar, öğrenciye Bilgi Merkezi&apos;nde &quot;şu an bu adımdasın&quot; işaretini gösterir. Bir durum yalnızca bir
           adıma bağlanabilir. Onaylandı, danışmana aktarıldı ve not bekleniyor durumlarında süreç tamamlanmış sayılır.
         </p>
         <div className="space-y-3">
           {steps.map((step) => (
-            <details key={step.id} className="rounded-lg border border-slate-200 p-4">
-              <summary className="cursor-pointer font-medium text-slate-900">
-                {step.number}. {step.title} <span className="text-sm font-normal text-slate-500">· {step.tag}</span>
+            <details key={step.id} className="rounded-lg border border-ink-200 p-4">
+              <summary className="cursor-pointer font-medium text-ink-900">
+                {step.number}. {step.title} <span className="text-sm font-normal text-ink-500">· {step.tag}</span>
               </summary>
               <div className="mt-4">
                 <StepEditor step={step} statusOptions={STATUS_OPTIONS} />
@@ -76,7 +76,7 @@ export default function InfoCenterEditorPage() {
         subtitle={
           <>
             Değişiklikler hemen{" "}
-            <Link href="/bilgi-merkezi" className="font-medium text-teal-800 underline-offset-2 hover:underline">
+            <Link href="/bilgi-merkezi" className="font-medium text-brand-800 underline-offset-2 hover:underline">
               Bilgi Merkezi
             </Link>
             &apos;nde görünür.

@@ -30,7 +30,7 @@ describe("video linki (GR-44)", () => {
     expect(videoUrlProblem(" http://example.com/video ")).toBeNull();
   });
   it("boş, şemasız ya da başka şema", () => {
-    expect(videoUrlProblem("")).toContain("bağlantısını yazın");
+    expect(videoUrlProblem("")).toContain("bağlantısını yaz");
     expect(videoUrlProblem("youtu.be/abc")).toContain("Geçerli");
     expect(videoUrlProblem("ftp://x.com/a")).toContain("http");
     expect(videoUrlProblem("https://localhost/a")).toContain("Geçerli");
@@ -51,9 +51,9 @@ describe("staj onayı (GR-50)", () => {
     expect(approveInternshipProblem(ready)).toBeNull();
   });
   it("eksikler", () => {
-    expect(approveInternshipProblem({ ...ready, hasRecordSheet: false })).toBe("Önce sicil fişini yükleyin.");
+    expect(approveInternshipProblem({ ...ready, hasRecordSheet: false })).toBe("Önce sicil fişini yükle.");
     expect(approveInternshipProblem({ ...ready, videoUrl: null })).toContain("videosunun");
-    expect(approveInternshipProblem({ ...ready, logbookAcceptedAt: null })).toBe("Önce defteri kabul edin.");
+    expect(approveInternshipProblem({ ...ready, logbookAcceptedAt: null })).toBe("Önce defteri kabul et.");
     expect(approveInternshipProblem({ ...ready, status: "LOGBOOK_REVIEW" })).not.toBeNull();
   });
 });
@@ -75,7 +75,7 @@ describe("not girildi (rapor 12, karar 7)", () => {
   const base = { status: "TRANSFERRED" as const, gradedAt: null, advisorId: "d1" };
   it("kendi öğrencisinin aktarılmış stajında bir kez", () => {
     expect(gradeProblem(base, "d1")).toBeNull();
-    expect(gradeProblem(base, "d2")).toContain("sizin öğrencinize");
+    expect(gradeProblem(base, "d2")).toContain("senin öğrencine");
     expect(gradeProblem({ ...base, status: "APPROVED" }, "d1")).toContain("aktarılmamış");
     expect(gradeProblem({ ...base, gradedAt: new Date() }, "d1")).toContain("zaten");
   });

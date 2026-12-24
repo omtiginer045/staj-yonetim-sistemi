@@ -21,12 +21,12 @@ async function AdvisorHome() {
   return (
     <Card title={`Aktarılan stajlar (${internships.length}${waiting ? `, ${waiting} not bekliyor` : ""})`}>
       {internships.length === 0 ? (
-        <p className="text-slate-600">Size aktarılmış staj yok.</p>
+        <p className="text-ink-600">Sana aktarılmış staj yok.</p>
       ) : (
         <div className="space-y-4">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-sm">
-              <thead className="border-b border-slate-200 text-slate-500">
+              <thead className="border-b border-ink-200 text-ink-500">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Öğrenci</th>
                   <th className="py-2 pr-3 font-medium">Numara</th>
@@ -35,7 +35,7 @@ async function AdvisorHome() {
                   <th className="py-2 font-medium">Not</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-ink-100">
                 {internships.map((i) => (
                   <tr key={i.id} className="align-top">
                     <td className="py-2 pr-3">{i.student.name}</td>
@@ -43,14 +43,14 @@ async function AdvisorHome() {
                     <td className="py-2 pr-3 tabular-nums">{formatDate(i.startDate)} – {formatDate(i.endDate)}</td>
                     <td className="py-2 pr-3">{i.companyName}</td>
                     <td className="py-2">
-                      {i.gradedAt ? <span className="text-emerald-800">girildi ({formatInstant(i.gradedAt)})</span> : <GradedButton internshipId={i.id} />}
+                      {i.gradedAt ? <span className="text-ok-800">girildi ({formatInstant(i.gradedAt)})</span> : <GradedButton internshipId={i.id} />}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <a href="/api/danisman/excel" className="inline-block text-sm font-semibold text-teal-800 underline-offset-2 hover:underline">
+          <a href="/api/danisman/excel" className="inline-block text-sm font-semibold text-brand-800 underline-offset-2 hover:underline">
             Listeyi Excel olarak indir (GR-53)
           </a>
         </div>
@@ -62,7 +62,7 @@ async function AdvisorHome() {
 export default function AdvisorPage() {
   return (
     <>
-      <PageTitle subtitle="Notu OBS'ye girdikten sonra &quot;Not girildi&quot; deyin; öğrencinize bildirim gider.">Öğrencilerim</PageTitle>
+      <PageTitle subtitle="Notu OBS'ye girdikten sonra &quot;Not girildi&quot; de; öğrencine bildirim gider.">Öğrencilerim</PageTitle>
       <Suspense fallback={<Loading />}>
         <AdvisorHome />
       </Suspense>

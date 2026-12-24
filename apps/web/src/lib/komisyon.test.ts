@@ -70,11 +70,11 @@ describe("onay ve ret (GR-22)", () => {
   });
   it("ret: gerekçe ve evrak seçimi zorunlu, evrak istenenlerden olmalı", () => {
     const ok = { status: "COMMISSION_REVIEW" as const };
-    expect(rejectProblem(ok, "Kaşe okunmuyor, yeniden taratın.", ["EK1"], ["EK1"])).toBeNull();
+    expect(rejectProblem(ok, "Kaşe okunmuyor, yeniden tarat.", ["EK1"], ["EK1"])).toBeNull();
     expect(rejectProblem(ok, "kısa", ["EK1"], ["EK1"])).toContain("en az 10");
-    expect(rejectProblem(ok, "Kaşe okunmuyor, yeniden taratın.", [], ["EK1"])).toContain("en az bir evrak");
-    expect(rejectProblem(ok, "Kaşe okunmuyor, yeniden taratın.", ["EK2"], ["EK1"])).toContain("istenmiyor");
-    expect(rejectProblem({ status: "SENT_TO_OFFICE" }, "Kaşe okunmuyor, yeniden taratın.", ["EK1"], ["EK1"])).not.toBeNull();
+    expect(rejectProblem(ok, "Kaşe okunmuyor, yeniden tarat.", [], ["EK1"])).toContain("en az bir evrak");
+    expect(rejectProblem(ok, "Kaşe okunmuyor, yeniden tarat.", ["EK2"], ["EK1"])).toContain("istenmiyor");
+    expect(rejectProblem({ status: "SENT_TO_OFFICE" }, "Kaşe okunmuyor, yeniden tarat.", ["EK1"], ["EK1"])).not.toBeNull();
   });
 });
 

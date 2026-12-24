@@ -315,6 +315,8 @@ Kurallar ayarlar tablosundan okunur, kodda sabit yazılmaz.
 
 - Arayüz dili Türkçe. Kod, değişken ve tablo adları İngilizce; madde numaraları kuralların numaralarıyla aynı.
 - Mobil uyumlu.
+- **Görünüm (rapor 14b):** renkler `apps/web/src/app/globals.css` içindeki adlardan gelir, Tailwind'in hazır renkleri (teal, slate…) kullanılmaz: `brand` eylem, `wait` (sarı) bekleyen iş, `ok` (yeşil) tamam, `fix` (pembe) düzeltme, `ink` yazı, `navy` menü, `ground` zemin. İskelet `components/kabuk.tsx` (yan menü, telefonda alt menü), ortak parçalar `components/ui.tsx`. Açık sayfalar `src/app/(acik)/` altında.
+- Kullanıcıya **"sen"** diye hitap edilir (KVKK metni ve staj bürosuna giden e-posta resmî kalır).
 - **PWA (GR-73, 14. adım):** manifest ve simgeler Next'in metadata dosyalarıyla (`next/og` ile kodda çizilir, bağımlılıksız). `public/sw.js` yalnızca `/_next/static/`, `/simge/` ve çerezsiz alınmış `/cevrimdisi`'yi önbelleğe alır; sayfa gezintisi her zaman ağdan, ağ yoksa `/cevrimdisi`. **Oturumlu sayfa, API, sunucu eylemi, RSC ve belge önbelleğe alınmaz** (KVKK, ortak demo hesabı). Service worker yalnızca üretimde kaydolur; geliştirmede kayıtlı olanı ve önbelleği siler. Yerelde denemek için `.claude/launch.json`'da `web-prod` (`npm run start`, önce `next build`). Web push yok (Telegram var).
 - Hata mesajı öğrenciye maddeyi ve gerekçeyi söyler: "Madde 7, firma telefonu: 612 1400 kısa numara; 10 haneli numara yazılmalı."
 
@@ -346,6 +348,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 12. ✅ Defter, sicil fişi, danışmana aktarım
 13. ✅ Chatbot
 14. ✅ Durum çizelgesi, PWA ve yayın kontrolü (canlıda uçtan uca deneme ve PWA doğrulaması 21.12.2026; rapor 14)
+    Arayüz yenileme (rapor 14b): ✅ ortak parçalar, ana sayfa, giriş, öğrenci, Bilgi Merkezi; sırada komisyon ve danışman ekranlarının yerleşimi
 15. Zorunlu eksikler: GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı), GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25), GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme)
 16. Ollama sağlayıcısı (FO-06, kabul kriteri 8)
 17. Zaman kalırsa: GitHub Actions CI; chatbot cevabına geri bildirim

@@ -21,7 +21,7 @@ function Chip({ label, active, to }: { label: string; active: boolean; to: strin
       href={to}
       scroll={false}
       aria-current={active ? "true" : undefined}
-      className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-medium ${active ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
+      className={`inline-flex min-h-10 items-center rounded-lg px-3.5 text-[0.95rem] font-semibold ${active ? "bg-brand-700 text-white" : "bg-ink-50 text-ink-700 hover:bg-ink-100"}`}
     >
       {label}
     </Link>
@@ -36,43 +36,40 @@ export function Documents({ documents, filter }: { documents: Doc[]; filter: Doc
     <Card title="Evraklar">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="w-20 text-sm text-slate-600">Staj türü</span>
+          <span className="w-20 text-sm text-ink-600">Staj türü</span>
           {kindChips.map(([label, kind]) => (
             <Chip key={label} label={label} active={filter.kind === kind} to={href({ ...filter, kind })} />
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="w-20 text-sm text-slate-600">Ücret</span>
+          <span className="w-20 text-sm text-ink-600">Ücret</span>
           {paidChips.map(([label, paid]) => (
             <Chip key={label} label={label} active={filter.paid === paid} to={href({ ...filter, paid })} />
           ))}
         </div>
       </div>
-      <ul className="mt-5 divide-y divide-slate-100">
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {list.map((doc) => (
-          <li key={doc.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+          <li key={doc.id} className="flex flex-col justify-between gap-4 rounded-[0.35rem_1.6rem_0.35rem_0.35rem] bg-ink-50 p-5">
             <div className="min-w-0">
-              <p className="font-semibold text-slate-900">
-                <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">{doc.shortName}</span>
-                {doc.title}
-              </p>
-              <p className="mt-1 text-sm text-slate-600">
-                Form kodu: {doc.formCode ?? "—"} · Sürüm: {doc.version ?? "—"}
-                {doc.paidOnly && " · Yalnızca ücretli stajda"}
+              <h3 className="text-xl font-bold [font-stretch:118%]">{doc.shortName}</h3>
+              <p className="mt-1 font-medium">{doc.title}</p>
+              <p className="mt-1 text-sm text-ink-600">
+                {[doc.formCode, doc.version, doc.paidOnly && "yalnızca ücretli stajda"].filter(Boolean).join(", ")}
               </p>
             </div>
             <a
               href={doc.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 shrink-0 items-center rounded-lg border border-slate-300 px-3 text-sm font-medium text-teal-800 hover:bg-teal-50"
+              className="inline-flex min-h-11 w-fit items-center rounded-lg bg-white px-4 font-semibold text-brand-800 ring-[1.5px] ring-brand-700 ring-inset hover:bg-brand-50"
             >
-              İndir ↗
+              İndir<span className="sr-only">: {doc.title}</span>
             </a>
           </li>
         ))}
       </ul>
-      {list.length === 0 && <p className="mt-4 text-slate-600">Bu seçim için evrak yok.</p>}
+      {list.length === 0 && <p className="mt-4 text-ink-600">Bu seçim için evrak yok.</p>}
     </Card>
   );
 }

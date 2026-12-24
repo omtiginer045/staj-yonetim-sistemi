@@ -43,7 +43,7 @@ describe("formatDay", () => {
 
 describe("öğrenci metinleri", () => {
   it("başvuru alındı", () => {
-    expect(studentMessage(ctx("DRAFT", "AI_CHECK")).title).toBe("Başvurunuz alındı");
+    expect(studentMessage(ctx("DRAFT", "AI_CHECK")).title).toBe("Başvurun alındı");
   });
   it("denetimde yanlış maddeler tek tek, maddeyle ve gerekçeyle", () => {
     const m = studentMessage(ctx("AI_CHECK", "NEEDS_FIX", {
@@ -58,7 +58,7 @@ describe("öğrenci metinleri", () => {
   });
   it("denetim sonucu yoksa (belge okunamadı) not gösterilir", () => {
     const m = studentMessage(ctx("AI_CHECK", "NEEDS_FIX", { note: "Belge okunamadı: dosya bozuk." }));
-    expect(m.title).toBe("Belgeniz denetlenemedi");
+    expect(m.title).toBe("Belgen denetlenemedi");
     expect(m.body).toContain("Belge okunamadı: dosya bozuk.");
   });
   it("EK-1A: kural seti tanımlı değil, reddedilmedi", () => {
@@ -70,11 +70,11 @@ describe("öğrenci metinleri", () => {
     expect(studentMessage(ctx("COMMISSION_REVIEW", "NEEDS_FIX", { note: "Kaşe okunmuyor." })).body).toContain("Gerekçe: Kaşe okunmuyor.");
   });
   it("aktarım: GR-52'deki metin", () => {
-    expect(studentMessage(ctx("APPROVED", "TRANSFERRED")).body).toBe("Staj komisyonu tamamladı, danışmanınızın not girişi bekleniyor.");
+    expect(studentMessage(ctx("APPROVED", "TRANSFERRED")).body).toBe("Staj komisyonu tamamladı, danışmanının not girişi bekleniyor.");
   });
   it("bilinmeyen geçiş genel metinle bildirilir (her durum değişikliği, GR-70)", () => {
     const m = studentMessage(ctx("TRANSFERRED", "GRADE_PENDING", { note: "Not girildi." }));
-    expect(m.title).toBe("Başvurunuzun durumu değişti");
+    expect(m.title).toBe("Başvurunun durumu değişti");
     expect(m.body).toContain("Danışmana aktarıldı → Danışman notu bekleniyor");
     expect(m.body).toContain("Not girildi.");
   });
@@ -100,7 +100,7 @@ describe("alıcılar", () => {
     }));
     expect(list[1].title).toBe("İtirazlı başvuru: ogrenci (202213709001)");
     expect(list[1].body).toContain("• Madde 19, kaşe: Kaşe ıslak, taramada soluk çıktı.");
-    expect(list[0].body).toContain("İtiraz ettiğiniz maddeler: 19.");
+    expect(list[0].body).toContain("İtiraz ettiğin maddeler: 19.");
   });
   it("aktarımda danışmana da gider", () => {
     const list = buildNotifications(ctx("APPROVED", "TRANSFERRED"));
@@ -121,7 +121,7 @@ describe("alıcılar", () => {
     expect(sgk[0].body).toContain("20.07.2026");
     expect(buildNotifications({ type: "CHAT_UNANSWERED", question: "Defter elle mi yazılır?", commission: [person("k", "COMMISSION")] })[0].title)
       .toBe("Chatbot bir soruyu cevaplayamadı");
-    expect(buildNotifications({ type: "CHAT_ANSWERED", question: "Defter?", student: s })[0].title).toBe("Sorunuz cevaplandı");
+    expect(buildNotifications({ type: "CHAT_ANSWERED", question: "Defter?", student: s })[0].title).toBe("Sorduğun soru cevaplandı");
     const unanswered = buildNotifications({ type: "CHAT_UNANSWERED", question: "Defter?", commission: [person("k", "COMMISSION")] })[0];
     expect(unanswered.link).toBe("/komisyon/chatbot");
   });
@@ -129,11 +129,11 @@ describe("alıcılar", () => {
     const s = person("ogrenci", "STUDENT");
     const build = (result?: "cevaplandi" | "dogrulandi" | "duzeltildi") =>
       buildNotifications({ type: "CHAT_ANSWERED", question: "Defter elle mi?", student: s, result, answer: "Bilgisayarla yazılır." })[0];
-    expect(build().title).toBe("Sorunuz cevaplandı");
+    expect(build().title).toBe("Sorduğun soru cevaplandı");
     expect(build("dogrulandi").title).toBe("Chatbot'un cevabı doğrulandı");
     const fixed = build("duzeltildi");
     expect(fixed.title).toBe("Chatbot'un cevabı düzeltildi");
-    expect(fixed.body).toBe("Staj komisyonu chatbot'un sorunuza verdiği cevabı inceledi ve düzeltti; doğru cevap aşağıda.\nSoru: \"Defter elle mi?\"\nCevap: Bilgisayarla yazılır.");
+    expect(fixed.body).toBe("Staj komisyonu chatbot'un sorduğun soruya verdiği cevabı inceledi ve düzeltti; doğru cevap aşağıda.\nSoru: \"Defter elle mi?\"\nCevap: Bilgisayarla yazılır.");
     expect(fixed.link).toBe("/ogrenci/sorularim");
   });
 });
@@ -142,19 +142,19 @@ describe("komisyon olayları (11. adım)", () => {
   it("komisyon reddi yeniden yüklenecek evrakları söyler", () => {
     const m = studentMessage(ctx("COMMISSION_REVIEW", "NEEDS_FIX", { note: "EK-2'de imza yok.", fixDocuments: ["EK-2 İşsizlik Fonu Katkısı Bilgi Formu"] }));
     expect(m.body).toContain("Gerekçe: EK-2'de imza yok.");
-    expect(m.body).toContain("Yeniden yüklemeniz gereken evraklar: EK-2 İşsizlik Fonu Katkısı Bilgi Formu.");
+    expect(m.body).toContain("Yeniden yüklemen gereken evraklar: EK-2 İşsizlik Fonu Katkısı Bilgi Formu.");
   });
   it("düzeltilen başvuru doğrudan komisyona döner: öğrenci ve komisyon bildirim alır", () => {
     const list = buildNotifications(ctx("DRAFT", "COMMISSION_REVIEW"));
-    expect(list.map((n) => n.title)).toEqual(["Düzeltilen başvurunuz komisyona iletildi", "Düzeltilen başvuru: ogrenci (202213709001)", "Düzeltilen başvuru: ogrenci (202213709001)"]);
+    expect(list.map((n) => n.title)).toEqual(["Düzeltilen başvurun komisyona iletildi", "Düzeltilen başvuru: ogrenci (202213709001)", "Düzeltilen başvuru: ogrenci (202213709001)"]);
   });
   it("SGK kontrolü başlangıç tarihini söyler", () => {
     expect(studentMessage(ctx("SENT_TO_OFFICE", "SGK_CHECK")).body).toContain("20.07.2026 tarihinde başlıyor");
   });
   it("onay ve onay belgesi öğrenciye gider", () => {
     const base = { internship: ctx("DRAFT", "AI_CHECK").internship, student: person("ogrenci", "STUDENT") };
-    expect(buildNotifications({ type: "COMMISSION_APPROVED", ...base })[0].title).toBe("Başvurunuz komisyon tarafından onaylandı");
-    expect(buildNotifications({ type: "APPROVAL_LETTER", ...base })[0]).toMatchObject({ title: "Onay belgeniz hazır", link: "/ogrenci/basvuru" });
+    expect(buildNotifications({ type: "COMMISSION_APPROVED", ...base })[0].title).toBe("Başvurun komisyon tarafından onaylandı");
+    expect(buildNotifications({ type: "APPROVAL_LETTER", ...base })[0]).toMatchObject({ title: "Onay belgen hazır", link: "/ogrenci/basvuru" });
   });
 });
 
@@ -162,7 +162,7 @@ describe("not girildi (12. adım)", () => {
   it("öğrenciye bildirim gider", () => {
     const n = buildNotifications({ type: "GRADE_ENTERED", internship: ctx("DRAFT", "AI_CHECK").internship, student: person("ogrenci", "STUDENT") });
     expect(n).toHaveLength(1);
-    expect(n[0].title).toBe("Danışmanınız staj notunuzu girdi");
+    expect(n[0].title).toBe("Danışmanın staj notunu girdi");
   });
   it("sayfa reddi notu ve tam defter yüklemesi", () => {
     const m = studentMessage(ctx("LOGBOOK_REVIEW", "LOGBOOK_PENDING", { note: "Reddedilen sayfalar: 6, 13. İmza yok." }));

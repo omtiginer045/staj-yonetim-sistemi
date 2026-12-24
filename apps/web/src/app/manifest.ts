@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/panel",
     scope: "/",
     display: "standalone",
-    background_color: "#f8fafc",
+    background_color: "#e3eaf6",
     theme_color: THEME_COLOR,
     icons: [
       { src: "/simge/192", sizes: "192x192", type: "image/png", purpose: "any" },

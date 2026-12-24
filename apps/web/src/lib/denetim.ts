@@ -74,12 +74,12 @@ export function parseServiceResponse(json: unknown): ServiceResult {
 /** retry: öğrenci "yeniden denet" diyebilir; false: belge yeniden yüklenmeli. */
 export function errorForStatus(status: number): { message: string; retry: boolean } {
   if (status === 503 || status === 429) {
-    return { message: "Denetim sırada: model şu an yoğun ya da istek sınırı doldu. Birkaç dakika sonra yeniden deneyin.", retry: true };
+    return { message: "Denetim sırada: model şu an yoğun ya da istek sınırı doldu. Birkaç dakika sonra yeniden dene.", retry: true };
   }
   if (status === 422 || status === 413) {
-    return { message: "Belge okunamadı: dosya bozuk ya da okunabilir bir PDF değil. Belgeyi yeniden yükleyin.", retry: false };
+    return { message: "Belge okunamadı: dosya bozuk ya da okunabilir bir PDF değil. Belgeyi yeniden yükle.", retry: false };
   }
-  return { message: "Denetim servisine şu an ulaşılamıyor. Birkaç dakika sonra yeniden deneyin.", retry: true };
+  return { message: "Denetim servisine şu an ulaşılamıyor. Birkaç dakika sonra yeniden dene.", retry: true };
 }
 
 const iso = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
@@ -147,12 +147,12 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
   const url = process.env.DENETIM_API_URL;
   const key = process.env.DENETIM_API_KEY;
   if (!url || !key) {
-    await recordError(doc.id, "Denetim servisi ayarlanmamış (DENETIM_API_URL, DENETIM_API_KEY). Komisyona bildirin.", doc.internshipId, false);
+    await recordError(doc.id, "Denetim servisi ayarlanmamış (DENETIM_API_URL, DENETIM_API_KEY). Komisyona bildir.", doc.internshipId, false);
     return;
   }
   const file = await getFile(doc.storageKey);
   if (!file) {
-    await recordError(doc.id, "Belge dosyası bulunamadı. Belgeyi yeniden yükleyin.", doc.internshipId, true);
+    await recordError(doc.id, "Belge dosyası bulunamadı. Belgeyi yeniden yükle.", doc.internshipId, true);
     return;
   }
 

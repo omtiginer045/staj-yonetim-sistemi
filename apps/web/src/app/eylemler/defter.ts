@@ -39,8 +39,8 @@ async function unitInternship(user: CurrentUser, id: unknown) {
 
 async function readPdf(formData: FormData): Promise<{ bytes: Uint8Array; name: string } | { problem: string }> {
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { problem: "Bir PDF dosyası seçin." };
-  if (file.size > MAX_UPLOAD_BYTES) return { problem: "Dosya en çok 4 MB olabilir. Daha düşük çözünürlükte (150 dpi, gri tonlama) tarayın." };
+  if (!(file instanceof File) || file.size === 0) return { problem: "Bir PDF dosyası seç." };
+  if (file.size > MAX_UPLOAD_BYTES) return { problem: "Dosya en çok 4 MB olabilir. Daha düşük çözünürlükte (150 dpi, gri tonlama) tara." };
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") return { problem: "Yalnızca PDF dosyası yüklenebilir." };
   return { bytes, name: file.name.split(/[\\/]/).pop()!.replace(/[^\p{L}\p{N}._ -]/gu, "_").slice(0, 120) || "defter.pdf" };
@@ -76,10 +76,10 @@ function videoFrom(formData: FormData): { url: string } | { problem: string } {
 /** GR-40, GR-44: defter (tek PDF) ve video linki. Demoda dosya yüklenmez. */
 export async function defterYukle(_: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireActionUser(["STUDENT"]);
-  if (user.unitIsDemo) return { message: "Demo ortamında dosya yüklenmez; örnek defterlerden birini seçin." };
+  if (user.unitIsDemo) return { message: "Demo ortamında dosya yüklenmez; örnek defterlerden birini seç." };
   const internship = await ownInternship(user, formData.get("internshipId"));
   if (!internship || !LOGBOOK_UPLOAD_STATUSES.includes(internship.status)) return { message: "Bu aşamada defter yüklenmez." };
-  if (formData.get("consent") !== "on") return { message: "Yüklemeden önce aydınlatma metnini onaylayın.", values: { videoUrl: String(formData.get("videoUrl") ?? "") } };
+  if (formData.get("consent") !== "on") return { message: "Yüklemeden önce aydınlatma metnini onayla.", values: { videoUrl: String(formData.get("videoUrl") ?? "") } };
   const video = videoFrom(formData);
   if ("problem" in video) return { message: video.problem, errors: { videoUrl: video.problem }, values: { videoUrl: String(formData.get("videoUrl") ?? "") } };
   const pdf = await readPdf(formData);
@@ -88,7 +88,7 @@ export async function defterYukle(_: ActionState, formData: FormData): Promise<A
   await prisma.internship.update({ where: { id: internship.id }, data: { videoUrl: video.url } });
   await saveLogbook(user, internship, await putFile(pdf.bytes, "application/pdf"), pdf.name);
   refresh();
-  return { ok: true, message: "Defteriniz yüklendi; yapay zekâ özeti ve kontrolü birkaç dakika içinde hazır olur." };
+  return { ok: true, message: "Defterin yüklendi; yapay zekâ özeti ve kontrolü birkaç dakika içinde hazır olur." };
 }
 
 /** Demo: sahte defterlerden biri seçilir (yayına gerçek belge girmez). */
@@ -97,7 +97,7 @@ export async function demoDefterSec(_: ActionState, formData: FormData): Promise
   if (!user.unitIsDemo) return { message: "Örnek defterler yalnızca demo ortamındadır." };
   const internship = await ownInternship(user, formData.get("internshipId"));
   if (!internship || !LOGBOOK_UPLOAD_STATUSES.includes(internship.status)) return { message: "Bu aşamada defter yüklenmez." };
-  if (formData.get("consent") !== "on") return { message: "Önce aydınlatma metnini onaylayın.", values: { videoUrl: String(formData.get("videoUrl") ?? "") } };
+  if (formData.get("consent") !== "on") return { message: "Önce aydınlatma metnini onayla.", values: { videoUrl: String(formData.get("videoUrl") ?? "") } };
   const video = videoFrom(formData);
   if ("problem" in video) return { message: video.problem, errors: { videoUrl: video.problem }, values: { videoUrl: String(formData.get("videoUrl") ?? "") } };
   const sample = await prisma.demoSample.findFirst({ where: { id: String(formData.get("sampleId") ?? ""), unitId: user.unitId, kind: "LOGBOOK" } });
@@ -117,7 +117,7 @@ export async function defterYenidenDenet(_: ActionState, formData: FormData): Pr
   const internship = user.role === "STUDENT" ? await ownInternship(user, formData.get("internshipId")) : await unitInternship(user, formData.get("internshipId"));
   if (!internship) return { message: "Staj bulunamadı." };
   const doc = await prisma.document.findFirst({ where: { internshipId: internship.id, kind: "LOGBOOK" }, orderBy: { createdAt: "desc" } });
-  if (!doc || !canRetryCheck(doc)) return { message: "Denetim sürüyor; biraz bekleyin." };
+  if (!doc || !canRetryCheck(doc)) return { message: "Denetim sürüyor; biraz bekle." };
   after(() => runLogbookCheck(doc.id));
   refresh();
   return { ok: true, message: "Defter denetimi yeniden başlatıldı." };
@@ -140,7 +140,7 @@ export async function sayfaReddet(_: ActionState, formData: FormData): Promise<A
     if (ok) await tx.internship.update({ where: { id: internship.id }, data: { rejectedPages: parsed.pages } });
     return ok;
   });
-  if (!moved) return { message: "Staj bu arada değişti; sayfayı yenileyin." };
+  if (!moved) return { message: "Staj bu arada değişti; sayfayı yenile." };
   await audit(actor.id, "defter.sayfa_reddi", { type: "internship", id: internship.id }, { pages: parsed.pages });
   refresh();
   return { ok: true, message: `Sayfa ${parsed.pages.join(", ")} reddedildi; öğrenci defteri yeniden yükleyecek.` };
@@ -156,10 +156,10 @@ export async function defterKabulEt(_: ActionState, formData: FormData): Promise
     if (ok) await tx.internship.update({ where: { id: internship.id }, data: { logbookAcceptedAt: new Date(), rejectedPages: [] } });
     return ok;
   });
-  if (!moved) return { message: "Staj bu arada değişti; sayfayı yenileyin." };
+  if (!moved) return { message: "Staj bu arada değişti; sayfayı yenile." };
   await audit(actor.id, "defter.kabul", { type: "internship", id: internship.id });
   refresh();
-  return { ok: true, message: "Defter kabul edildi. Sicil fişini yükleyip stajı onaylayabilirsiniz." };
+  return { ok: true, message: "Defter kabul edildi. Sicil fişini yükleyip stajı onaylayabilirsin." };
 }
 
 async function saveRecordSheet(actor: CurrentUser, internshipId: string, bytes: Uint8Array, fileName: string) {
@@ -171,7 +171,7 @@ async function saveRecordSheet(actor: CurrentUser, internshipId: string, bytes: 
 /** GR-45: komisyon elden aldığı sicil fişini yükler. Sicil fişini yalnızca komisyon görür (rapor 12, karar 5). */
 export async function sicilFisiYukle(_: ActionState, formData: FormData): Promise<ActionState> {
   const actor = await requireActionUser(["COMMISSION"]);
-  if (actor.unitIsDemo) return { message: "Demo ortamında dosya yüklenmez; örnek sicil fişini ekleyin." };
+  if (actor.unitIsDemo) return { message: "Demo ortamında dosya yüklenmez; örnek sicil fişini ekle." };
   const internship = await unitInternship(actor, formData.get("internshipId"));
   if (!internship || !RECORD_UPLOAD_STATUSES.includes(internship.status)) return { message: "Bu aşamada sicil fişi yüklenmez." };
   const pdf = await readPdf(formData);
@@ -214,10 +214,10 @@ export async function stajiOnayla(_: ActionState, formData: FormData): Promise<A
   const problem = approveInternshipProblem({ ...internship, hasRecordSheet });
   if (problem) return { message: problem };
   const moved = await prisma.$transaction((tx) => changeStatus(tx, internship.id, ["RECORD_PENDING"], "APPROVED", actor.id, "Staj komisyonca onaylandı."));
-  if (!moved) return { message: "Staj bu arada değişti; sayfayı yenileyin." };
+  if (!moved) return { message: "Staj bu arada değişti; sayfayı yenile." };
   await audit(actor.id, "staj.onaylandi", { type: "internship", id: internship.id });
   refresh();
-  return { ok: true, message: "Staj onaylandı. Başvurular listesindeki \"Danışmana aktarılacak\" filtresinden toplu aktarabilirsiniz." };
+  return { ok: true, message: "Staj onaylandı. Başvurular listesindeki \"Danışmana aktarılacak\" filtresinden toplu aktarabilirsin." };
 }
 
 /** GR-50, GR-52: seçilen onaylı stajlar danışmana aktarılır (APPROVED → TRANSFERRED); danışmana ve öğrenciye bildirim. */

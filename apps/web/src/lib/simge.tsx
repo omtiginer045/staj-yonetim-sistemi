@@ -1,8 +1,8 @@
-// Uygulama simgesi (GR-73, PWA): teal zemin üzerinde beyaz "S". Dosya yerine next/og ile kodda çizilir
+// Uygulama simgesi (GR-73, PWA): lacivert zemin üzerinde beyaz "S". Dosya yerine next/og ile kodda çizilir
 // (bağımlılıksız). Sekme simgesi, Apple simgesi ve manifestin simgeleri aynı çizimi kullanır.
 import { ImageResponse } from "next/og";
 
-export const THEME_COLOR = "#0f766e";
+export const THEME_COLOR = "#17225c";
 
 /**
  * rounded: köşeleri yuvarlatılmış (sekme ve "any" simgeleri). Yuvarlatılmamışlar tam kare dolar: Apple ve Android

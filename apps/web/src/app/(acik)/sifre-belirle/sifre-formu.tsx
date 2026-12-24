@@ -11,7 +11,7 @@ export function SetPasswordForm({ token }: { token: string }) {
     return (
       <div className="space-y-4">
         <ResultMessage state={state} />
-        <Link href="/giris" className="font-medium text-teal-800 underline-offset-2 hover:underline">
+        <Link href="/giris" className="font-medium text-brand-800 underline-offset-2 hover:underline">
           Giriş yap
         </Link>
       </div>

@@ -8,7 +8,7 @@ import { Card, Loading, Notice, PageTitle } from "@/components/ui";
 
 async function Verify({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token } = await searchParams;
-  if (!token) return <Notice tone="error">Bağlantı eksik. E-postadaki bağlantıyı açın.</Notice>;
+  if (!token) return <Notice tone="error">Bağlantı eksik. E-postadaki bağlantıyı aç.</Notice>;
   return (
     <ActionForm action={epostaDogrula}>
       <input type="hidden" name="token" value={token} />
@@ -26,7 +26,7 @@ export default function VerifyPage({ searchParams }: PageProps<"/dogrula">) {
           <Verify searchParams={searchParams as Promise<{ token?: string }>} />
         </Suspense>
         <p className="mt-4 text-sm">
-          <Link href="/giris" className="text-teal-800 underline-offset-2 hover:underline">
+          <Link href="/giris" className="text-brand-800 underline-offset-2 hover:underline">
             Giriş sayfası
           </Link>
         </p>
