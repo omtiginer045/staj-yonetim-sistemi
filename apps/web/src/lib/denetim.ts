@@ -7,6 +7,8 @@ import { statusAfterCheck, type ReadFields } from "./basvuru.ts";
 import { prisma } from "./db.ts";
 import { getFile } from "./depolama.ts";
 import { changeStatus } from "./staj-durumu.ts";
+import { loadPublishedCalendar } from "./takvim.ts";
+import { calendarPayload } from "./takvim-taslagi.ts";
 
 export const RULESET_VERSION = "1"; // prisma/seed.ts ile aynı
 const REQUEST_TIMEOUT_MS = 280_000; // FO-07 hedefi 60 sn; model yoğunken servisin yeniden denemeleri uzayabilir
@@ -82,21 +84,6 @@ export function errorForStatus(status: number): { message: string; retry: boolea
   return { message: "Denetim servisine şu an ulaşılamıyor. Birkaç dakika sonra yeniden dene.", retry: true };
 }
 
-const iso = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
-
-/** Takvim tablolarını denetim servisinin beklediği biçime (data/akademik_takvim.json) çevirir. */
-export function calendarPayload(
-  years: { name: string; springMakeupStart: Date | null; springMakeupEnd: Date | null; nextFallStart: Date | null }[],
-  holidays: { name: string; start: Date; end: Date; halfDay: boolean }[],
-) {
-  return {
-    academic_years: years
-      .filter((y) => y.springMakeupEnd)
-      .map((y) => ({ name: y.name, spring_makeup_exams: { start: iso(y.springMakeupStart), end: iso(y.springMakeupEnd) }, next_fall_start: iso(y.nextFallStart) })),
-    holidays: holidays.map((h) => ({ name: h.name, start: iso(h.start), end: iso(h.end), half_day: h.halfDay })),
-  };
-}
-
 /** Aynı birimin başka başvurularındaki işaret özetleri. Aynı başvurunun önceki sürümleri ve demoda aynı
  * örnekten üretilmiş belgeler gönderilmez (CLAUDE.md, madde 19, 20, 22). */
 async function knownMarks(document: { id: string; internshipId: string; sampleName: string | null; unitId: string }) {
@@ -158,9 +145,8 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
 
   let result: ServiceResult;
   try {
-    const [years, holidays, marks] = await Promise.all([
-      prisma.academicYear.findMany({ orderBy: { name: "asc" } }),
-      prisma.holiday.findMany({ orderBy: { start: "asc" } }),
+    const [calendar, marks] = await Promise.all([
+      loadPublishedCalendar(doc.internship.unitId),
       knownMarks({ id: doc.id, internshipId: doc.internshipId, sampleName: doc.sampleName, unitId: doc.internship.unitId }),
     ]);
     const response = await fetch(`${url.replace(/\/$/, "")}/denetim`, {
@@ -168,7 +154,7 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
       headers: { "Content-Type": "application/json", "X-API-Key": key },
       body: JSON.stringify({
         belge: Buffer.from(file.data).toString("base64"),
-        baglam: { yukleme_zamani: doc.uploadedAt.toISOString(), takvim: calendarPayload(years, holidays), bilinen_isaretler: marks },
+        baglam: { yukleme_zamani: doc.uploadedAt.toISOString(), takvim: calendarPayload(calendar), bilinen_isaretler: marks },
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

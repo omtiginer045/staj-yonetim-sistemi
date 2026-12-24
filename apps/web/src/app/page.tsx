@@ -25,7 +25,7 @@ async function LiveInfo() {
   await io();
   const unitId = await viewerUnitId(null);
   if (!unitId) return null;
-  const [data, calendar] = await Promise.all([loadInfoCenter(unitId), loadCalendar()]);
+  const [data, calendar] = await Promise.all([loadInfoCenter(unitId), loadCalendar(unitId)]);
   const phases = stepPhases(data.steps);
   return (
     <div className="mx-auto max-w-6xl space-y-14 px-4 py-14 sm:px-6 sm:py-16">

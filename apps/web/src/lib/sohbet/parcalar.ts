@@ -24,6 +24,8 @@ export type RuleSettings = {
   termLastDay: number;
   workdays: number;
   minDaysBefore: number;
+  /** Komisyonun girdiği son teslim günü (isteğe bağlı). */
+  logbookDeadline?: string | null;
 };
 
 /** Kaynaklar çeliştiğinde öncelikli parça (CLAUDE.md: denetim kuralları kazanır; talimat da bu sırayı söyler). */
@@ -41,7 +43,8 @@ export function rulesChunk(s: RuleSettings): Chunk {
       "Yaz stajı bahar dönemi bütünleme sınavları bittikten sonra başlar ve sonraki güz yarıyılı başlamadan biter (madde 26).",
       `EK-1 bu sisteme staj başlangıcından en az ${s.minDaysBefore} gün önce yüklenmelidir; formdaki firma onay tarihi yükleme tarihinden sonra olamaz (madde 21).`,
       "Başvuru bu sistemden yapılır: EK-1 yüklenir, yapay zekâ formu denetler, hata yoksa başvuru komisyon onayına gider; hatalı madde varsa öğrenciye hangi madde ve neden gösterilir.",
-    ].join("\n"),
+      s.logbookDeadline ? `Staj defteri ve sicil fişinin son teslim tarihi: ${dmy(s.logbookDeadline)}.` : "",
+    ].filter(Boolean).join("\n"),
   };
 }
 

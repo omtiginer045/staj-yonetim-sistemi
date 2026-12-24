@@ -1,12 +1,12 @@
 // İlk veri: birimler, ayarlar, kontrol maddeleri, akademik takvim, ilk komisyon hesabı ve demo verisi.
 // Ortam değişkenleri .env.local'den Node bayrağıyla (--env-file-if-exists) yüklenir; yayında ortamdan gelir.
 // Çalıştırma: npm run db:seed (tekrar çalıştırılabilir; var olan kayıtlar güncellenir, demo verisi yeniden kurulur).
-import { readFileSync } from "node:fs";
 import { createPrismaClient } from "../src/lib/db.ts";
 import { expiresAt, hashToken, newToken, tokenLink } from "../src/lib/token.ts";
 import { seedSettings } from "./ayarlar.ts";
 import { seedInfoCenter } from "./bilgi-merkezi-verisi.ts";
 import { clearDemo, DEMO_UNIT, seedDemo } from "./demo-verisi.ts";
+import { seedCalendar } from "./takvim-verisi.ts";
 import { seedKnowledge } from "./kaynak-verisi.ts";
 
 const prisma = createPrismaClient();
@@ -42,44 +42,6 @@ const CHECK_ITEMS: [number, string, "RULE" | "MODEL" | "MODEL_PDF"][] = [
   [26, "Staj tarihleri uygun mu (20 iş günü, takvim)", "RULE"],
 ];
 
-type Range = { start: string; end: string } | null;
-type CalendarJson = {
-  academic_years: {
-    name: string;
-    spring_final_exams: Range;
-    spring_makeup_exams: Range;
-    summer_school: Range;
-    summer_school_exams: Range;
-    next_fall_start: string | null;
-  }[];
-  holidays: { name: string; start: string; end: string; half_day: boolean }[];
-};
-
-const day = (iso: string | null | undefined) => (iso ? new Date(`${iso}T00:00:00Z`) : null);
-
-async function seedCalendar() {
-  const data = JSON.parse(readFileSync(new URL("../../../data/akademik_takvim.json", import.meta.url), "utf8")) as CalendarJson;
-  for (const y of data.academic_years) {
-    const fields = {
-      springFinalStart: day(y.spring_final_exams?.start), springFinalEnd: day(y.spring_final_exams?.end),
-      springMakeupStart: day(y.spring_makeup_exams?.start), springMakeupEnd: day(y.spring_makeup_exams?.end),
-      summerSchoolStart: day(y.summer_school?.start), summerSchoolEnd: day(y.summer_school?.end),
-      summerSchoolExamsStart: day(y.summer_school_exams?.start), summerSchoolExamsEnd: day(y.summer_school_exams?.end),
-      nextFallStart: day(y.next_fall_start),
-    };
-    await prisma.academicYear.upsert({ where: { name: y.name }, update: fields, create: { name: y.name, ...fields } });
-  }
-  for (const h of data.holidays) {
-    const start = day(h.start)!;
-    await prisma.holiday.upsert({
-      where: { name_start: { name: h.name, start } },
-      update: { end: day(h.end)!, halfDay: h.half_day },
-      create: { name: h.name, start, end: day(h.end)!, halfDay: h.half_day },
-    });
-  }
-  return { years: data.academic_years.length, holidays: data.holidays.length };
-}
-
 async function seedAdmin(unitId: string) {
   const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
   if (!email) return "SEED_ADMIN_EMAIL tanımlı değil; ilk komisyon hesabı oluşturulmadı.";
@@ -112,15 +74,15 @@ async function main() {
       create: { number, title, decisionType, rulesetVersion: RULESET_VERSION },
     });
   }
-  const calendar = await seedCalendar();
   await clearDemo(prisma);
   await seedDemo(prisma);
   await seedSettings(prisma, main.id, { reset: false });
+  const calendar = await seedCalendar(prisma, main.id, { reset: false });
   const info = await seedInfoCenter(prisma, main.id);
   const knowledge = await seedKnowledge(prisma, main.id);
   const admin = await seedAdmin(main.id);
   console.log(`Birimler: ${MAIN_UNIT.shortName}, ${DEMO_UNIT.shortName} · kontrol maddesi: ${CHECK_ITEMS.length}`
-    + ` · akademik yıl: ${calendar.years} · tatil: ${calendar.holidays}`
+    + ` · takvim: ${calendar ? `${calendar.years} yıl, ${calendar.holidays} tatil yazıldı` : "var olan takvim korundu"}`
     + ` · bilgi merkezi: ${info.steps ? `${info.steps} adım, ${info.documents} evrak yazıldı` : "var olan içerik korundu"}`
     + ` · chatbot kaynağı: ${knowledge} parça`);
   console.log(admin);

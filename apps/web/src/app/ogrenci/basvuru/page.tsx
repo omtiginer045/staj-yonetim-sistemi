@@ -23,12 +23,14 @@ import {
   type ReadFields,
 } from "@/lib/basvuru";
 import { loadInfoSettings } from "@/lib/bilgi-merkezi-veri";
+import { formatIso } from "@/lib/is-gunu";
 import { prisma } from "@/lib/db";
 import { canRetryCheck } from "@/lib/denetim";
 import { KVKK_TEXT, KVKK_TEXT_VERSION } from "@/lib/kvkk";
 import { formatInstant, todayIsoInTurkey } from "@/lib/tarih";
 import { LOGBOOK_STATUSES, LOGBOOK_UPLOAD_STATUSES } from "@/lib/defter-kurallari";
 import { SGK_MARK_STATUSES } from "@/lib/takip";
+import { onlyCalendarMissing } from "@/lib/takvim-taslagi";
 import { requireUser } from "@/lib/yetki";
 import {
   ApplicationForm,
@@ -196,6 +198,7 @@ async function Application() {
             })()}
           </Notice>
         )}
+        {internship.status === "LOGBOOK_PENDING" && settings.logbookDeadline && <Notice tone="info">Defter ve sicil fişi için son teslim tarihi: {formatIso(settings.logbookDeadline)}.</Notice>}
         {internship.status === "LOGBOOK_REVIEW" && <Notice tone="info">Defterin komisyonun incelemesinde. Eksik gördüğün bir şey varsa düzeltilmiş defteri yeniden yükleyebilirsin.</Notice>}
         {internship.videoUrl && (
           <p className="text-sm text-ink-700">
@@ -424,6 +427,7 @@ async function Application() {
   if (internship.status === "NEEDS_FIX") {
     const wrong = result?.items.filter((i) => !i.passed) ?? [];
     const right = result?.items.filter((i) => i.passed) ?? [];
+    const calendarOnly = onlyCalendarMissing(wrong);
     const readable = Boolean(result?.rulesetDefined && wrong.length);
     return (
       <div className="space-y-6">
@@ -431,7 +435,15 @@ async function Application() {
         {mainDoc?.checkError && !result && <Notice tone="error">{mainDoc.checkError}</Notice>}
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="space-y-6">
-            <section className="rounded-2xl bg-fix-100 p-4 text-fix-900 sm:p-7">
+            {calendarOnly && (
+              <section className="rounded-2xl bg-wait-200 p-5 text-wait-950 sm:p-7">
+                <h2 className="text-2xl font-bold">Akademik takvim bekleniyor</h2>
+                <p className="mt-2">
+                  Belgende düzeltmen gereken bir şey yok; diğer {right.length} madde doğru. Staj tarihlerin, komisyon o yazın takvimini girince yeniden denetlenecek ve bildirim alacaksın.
+                </p>
+              </section>
+            )}
+            {!calendarOnly && <section className="rounded-2xl bg-fix-100 p-4 text-fix-900 sm:p-7">
               <h2 className="text-2xl font-bold sm:text-[1.7rem]">{readable ? `${wrong.length} maddeyi düzeltip yeniden yükle` : "Belgeni düzeltip yeniden yükle"}</h2>
               {readable && <p className="mt-2">Diğer {right.length} madde doğru. Hatalı yerleri firmaya düzelttir, {DOCUMENT_NAMES[main]} belgesini yeniden yükle.</p>}
               <div className="mt-5">
@@ -440,7 +452,7 @@ async function Application() {
               <div className="mt-5">
                 <StartFix internshipId={internship.id} label="Düzeltilmiş belgeyi yükle" />
               </div>
-            </section>
+            </section>}
             {wrong.length > 0 && (
               <details className="rounded-2xl bg-white p-5 sm:p-7">
                 <summary className="cursor-pointer text-lg font-bold">Yapay zekâ yanılıyorsa itiraz et</summary>

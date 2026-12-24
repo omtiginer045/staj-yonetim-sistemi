@@ -9,6 +9,7 @@ import { deleteFiles } from "../src/lib/depolama.ts";
 import { formatDay, LINKS } from "../src/lib/bildirim/sablonlar.ts";
 import { clearDemoApplications, seedDemoApplications } from "./demo-basvurulari.ts";
 import { seedDemoChat } from "./demo-sohbet.ts";
+import { seedCalendar } from "./takvim-verisi.ts";
 import { seedKnowledge } from "./kaynak-verisi.ts";
 
 export const DEMO_UNIT = { shortName: "DEMO", name: "Demo (sahte veri)" };
@@ -27,6 +28,7 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
   // Chatbot: demo biriminin günlük toplamı daha düşük (ortak hesaplar ücretsiz katmanı bitirmesin; 13. adım).
   await prisma.setting.update({ where: { unitId_key: { unitId: unit.id, key: "sohbet.birim_gunluk" } }, data: { value: 200 } });
   await seedInfoCenter(prisma, unit.id);
+  await seedCalendar(prisma, unit.id, { reset: true });
   await seedKnowledge(prisma, unit.id);
   await seedDemoSamples(prisma, unit.id);
   await seedDemoLogbooks(prisma, unit.id); // 12. adım: sahte defterler

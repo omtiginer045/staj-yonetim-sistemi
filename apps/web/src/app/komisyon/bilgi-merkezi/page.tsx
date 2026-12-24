@@ -20,7 +20,7 @@ async function Editor() {
   ]);
   return (
     <div className="space-y-6">
-      <Card title="Başvuru dönemleri ve kaynaklar">
+      <Card title="Dönemler, teslim tarihi ve kaynaklar">
         <SettingsEditor settings={settings} />
       </Card>
 

@@ -125,6 +125,8 @@ export function studentMessage(ctx: StatusChangeContext): Message {
         };
       }
       return { title: "Belgen denetlenemedi", body: `${note ?? "Belge okunamadı."}\n\nBelgeyi yeniden yükleyip başvuruyu tekrar gönder.` };
+    case "NEEDS_FIX>AI_CHECK":
+      return { title: "Belgen yeniden denetleniyor", body: "Akademik takvim güncellendiği için komisyon belgeni yeniden denetime gönderdi. Bir şey yapman gerekmiyor; sonuç gelince bildirim alacaksın." };
     case "NEEDS_FIX>DRAFT":
       return { title: "Düzeltmeye başladın", body: "Başvurun taslağa döndü. Hatalı belgeyi yeniden yükleyip başvuruyu tekrar gönder." };
     case "NEEDS_FIX>COMMISSION_REVIEW":

@@ -45,7 +45,7 @@ async function InfoCenter({ searchParams }: { searchParams: SearchParams }) {
   const isStudent = user?.role === "STUDENT";
   const [data, calendar, internship, params, faq] = await Promise.all([
     loadInfoCenter(unitId),
-    loadCalendar(),
+    loadCalendar(unitId),
     isStudent ? prisma.internship.findFirst({ where: { studentId: user.id }, orderBy: { updatedAt: "desc" }, select: { status: true } }) : null,
     searchParams,
     // GR-09: komisyonun doğrulayıp "SSS'de göster" dediği chatbot cevapları (13. adım).

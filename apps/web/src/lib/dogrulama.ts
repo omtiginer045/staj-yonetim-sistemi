@@ -127,6 +127,7 @@ export const infoSettingsSchema = z
     termLastDay: z.coerce.number().int("Tam sayı yaz.").min(1, "1 ile 28 arasında olmalı.").max(28, "1 ile 28 arasında olmalı (her ayda olan bir gün)."),
     yonerge: httpsUrl,
     elKitabi: httpsUrl,
+    logbookDeadline: z.string().trim().default("").refine((v) => v === "" || isIsoDate(v), "Geçerli bir tarih gir ya da boş bırak."),
   })
   .refine((data) => data.summerStart <= data.summerEnd, { path: ["summerEnd"], message: "Yaz başvuru dönemi başlangıçtan sonra bitmeli." });
 

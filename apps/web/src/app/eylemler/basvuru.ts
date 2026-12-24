@@ -77,8 +77,8 @@ function failed(message: string, formData: FormData): ActionState {
   return { message, values: enteredValues(formData) };
 }
 
-async function workdaysFor(start: string, end: string, saturdayWork: boolean) {
-  return countWorkdays(start, end, await loadCalendar(), saturdayWork);
+async function workdaysFor(unitId: string, start: string, end: string, saturdayWork: boolean) {
+  return countWorkdays(start, end, await loadCalendar(unitId), saturdayWork);
 }
 
 /** Başvuru formu (GR-11, GR-12): yeni taslak açar ya da taslağı günceller. */
@@ -93,7 +93,7 @@ export async function basvuruKaydet(_: ActionState, formData: FormData): Promise
     companyName: data.companyName, companyCity: data.companyCity, companyPhone: data.companyPhone, companyEmail: data.companyEmail,
     engineerName: data.engineerName, engineerTitle: data.engineerTitle,
     startDate: day(data.startDate), endDate: day(data.endDate),
-    workdays: await workdaysFor(data.startDate, data.endDate, data.saturdayWork),
+    workdays: await workdaysFor(user.unitId, data.startDate, data.endDate, data.saturdayWork),
   };
 
   const id = formData.get("internshipId");
@@ -192,7 +192,7 @@ export async function ornekSec(_: ActionState, formData: FormData): Promise<Acti
     const me = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { advisorId: true } });
     if (!me.advisorId) return { message: "Danışman seçmeden başvuru yapılamaz. Profilinden danışmanını seç." };
     const prefill = prefillFromSample(sample.fields as Record<string, unknown>);
-    const workdays = prefill.startDate && prefill.endDate ? await workdaysFor(prefill.startDate, prefill.endDate, prefill.saturdayWork) : null;
+    const workdays = prefill.startDate && prefill.endDate ? await workdaysFor(user.unitId, prefill.startDate, prefill.endDate, prefill.saturdayWork) : null;
     internship = await prisma.$transaction(async (tx) => {
       const created = await tx.internship.create({
         data: {

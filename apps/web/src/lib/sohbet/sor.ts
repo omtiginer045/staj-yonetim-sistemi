@@ -36,7 +36,7 @@ export async function runChat(input: {
   const now = input.now ?? new Date();
   const [{ chunks, workdays }, calendar, history] = await Promise.all([
     loadChunks(input.user.unitId),
-    loadCalendar(),
+    loadCalendar(input.user.unitId),
     input.useHistory === false ? [] : loadHistory(input.user.id, now),
   ]);
   const selected = selectChunks(chunks, input.question, contextBudget(process.env.CHAT_CONTEXT_CHARS));
