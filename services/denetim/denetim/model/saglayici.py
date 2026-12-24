@@ -6,6 +6,7 @@ Kodun başka hiçbir yerinde model SDK'sı doğrudan çağrılmaz (CLAUDE.md, "M
 from typing import Protocol
 
 from denetim.defter.sema import LogbookMarks, LogbookReading
+from denetim.kurallar.form_surumleri import DEFAULT_HEADER_VERSIONS, HeaderVersion
 from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement
 from denetim.model.okuma import Ek1Reading
 from denetim.sohbet.sema import ChatReading
@@ -35,8 +36,9 @@ class VisionProvider(Protocol):
         """Sayfa görüntülerinden (JPEG) EK-1 alanlarının ham değerlerini okur (kural maddeleri için)."""
         ...
 
-    def judge(self, pages: list[bytes]) -> Ek1Judgement:
-        """Model maddelerinde (0, 9, 10, 25) karar verir; kaşe ve imzaların (19, 20, 22) var olup olmadığını ve yerini yazar."""
+    def judge(self, pages: list[bytes], header_versions: tuple[HeaderVersion, ...] = DEFAULT_HEADER_VERSIONS) -> Ek1Judgement:
+        """Talimat build_judge_prompt(header_versions) ile kurulur: madde 25 yalnızca yürürlükteki sürümleri kabul eder.
+        Model maddelerinde (0, 9, 10, 25) karar verir; kaşe ve imzaların (19, 20, 22) var olup olmadığını ve yerini yazar."""
         ...
 
     def judge_marks(self, crops: dict[str, bytes]) -> Ek1MarksJudgement:

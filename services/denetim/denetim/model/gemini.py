@@ -10,7 +10,8 @@ from pydantic import BaseModel, ValidationError
 
 from denetim.defter.istem import LOGBOOK_MARKS_PROMPT, LOGBOOK_PROMPT
 from denetim.defter.sema import LogbookMarks, LogbookReading
-from denetim.model.istem import EXTRACTION_PROMPT, JUDGE_PROMPT, MARKS_PROMPT
+from denetim.kurallar.form_surumleri import DEFAULT_HEADER_VERSIONS, HeaderVersion
+from denetim.model.istem import EXTRACTION_PROMPT, MARKS_PROMPT, build_judge_prompt
 from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement
 from denetim.model.okuma import Ek1Reading
 from denetim.model.saglayici import ProviderBusyError, ProviderError
@@ -63,8 +64,8 @@ class GeminiProvider:
     def extract_fields(self, pages: list[bytes]) -> Ek1Reading:
         return self._structured(pages, EXTRACTION_PROMPT, Ek1Reading)
 
-    def judge(self, pages: list[bytes]) -> Ek1Judgement:
-        return self._structured(pages, JUDGE_PROMPT, Ek1Judgement)
+    def judge(self, pages: list[bytes], header_versions: tuple[HeaderVersion, ...] = DEFAULT_HEADER_VERSIONS) -> Ek1Judgement:
+        return self._structured(pages, build_judge_prompt(header_versions), Ek1Judgement)
 
     def judge_marks(self, crops: dict[str, bytes]) -> Ek1MarksJudgement:
         contents: list = []

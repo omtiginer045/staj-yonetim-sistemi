@@ -7,10 +7,12 @@ import { statusAfterCheck, type ReadFields } from "./basvuru.ts";
 import { prisma } from "./db.ts";
 import { getFile } from "./depolama.ts";
 import { changeStatus } from "./staj-durumu.ts";
+import { HEADER_FORM, headerPayload } from "./form-surumleri.ts";
+import { withTitle } from "./kural-seti.ts";
+import { loadFormVersions, loadRuleset } from "./kurallar-veri.ts";
 import { loadPublishedCalendar } from "./takvim.ts";
 import { calendarPayload } from "./takvim-taslagi.ts";
 
-export const RULESET_VERSION = "1"; // prisma/seed.ts ile aynı
 const REQUEST_TIMEOUT_MS = 280_000; // FO-07 hedefi 60 sn; model yoğunken servisin yeniden denemeleri uzayabilir
 /** Bu süreden eski, sonuçlanmamış bir denetim takılmış sayılır; yeniden başlatılabilir. */
 export const STALE_AFTER_MS = 5 * 60_000;
@@ -143,10 +145,13 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
     return;
   }
 
+  const ruleset = await loadRuleset(doc.internship.unitId);
+  const openItems = new Map(ruleset.items.filter((i) => i.isActive).map((i) => [i.number, i]));
   let result: ServiceResult;
   try {
-    const [calendar, marks] = await Promise.all([
+    const [calendar, forms, marks] = await Promise.all([
       loadPublishedCalendar(doc.internship.unitId),
+      loadFormVersions(doc.internship.unitId, HEADER_FORM),
       knownMarks({ id: doc.id, internshipId: doc.internshipId, sampleName: doc.sampleName, unitId: doc.internship.unitId }),
     ]);
     const response = await fetch(`${url.replace(/\/$/, "")}/denetim`, {
@@ -154,7 +159,7 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
       headers: { "Content-Type": "application/json", "X-API-Key": key },
       body: JSON.stringify({
         belge: Buffer.from(file.data).toString("base64"),
-        baglam: { yukleme_zamani: doc.uploadedAt.toISOString(), takvim: calendarPayload(calendar), bilinen_isaretler: marks },
+        baglam: { yukleme_zamani: doc.uploadedAt.toISOString(), takvim: calendarPayload(calendar), bilinen_isaretler: marks, form_surumleri: headerPayload(forms), aktif_maddeler: [...openItems.keys()] },
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -165,6 +170,11 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
       return;
     }
     result = parseServiceResponse(await response.json());
+    // Eski sürüm bir servis kapalı maddeleri de döndürebilir: sonuç yalnızca açık maddelerden kurulur (GR-82).
+    result.items = result.items.flatMap((i) => {
+      const item = openItems.get(i.item);
+      return item ? [{ ...i, reason: withTitle(i.reason, item) }] : [];
+    });
   } catch (error) {
     console.error("[denetim] istek başarısız:", error instanceof Error ? error.message : error);
     await recordError(doc.id, errorForStatus(0).message, doc.internshipId, false);
@@ -176,7 +186,7 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
     const saved = await tx.checkResult.create({
       data: {
         documentId: doc.id,
-        rulesetVersion: RULESET_VERSION,
+        rulesetVersion: ruleset.version,
         provider: result.provider,
         model: result.model,
         promptVersions: result.promptVersions,

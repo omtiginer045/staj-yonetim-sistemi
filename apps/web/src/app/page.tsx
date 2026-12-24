@@ -79,7 +79,7 @@ export default function Home() {
           <div>
             <h1 className="text-[2.35rem] leading-[1.04] font-extrabold sm:text-6xl lg:text-5xl xl:text-[3.6rem]">Staj formundaki hatayı firmaya dönmeden bul</h1>
             <p className="mt-6 max-w-xl text-lg text-navy-text sm:text-xl">
-              EK-1&apos;ini yükle, yapay zekâ 25 maddeyi yaklaşık yarım dakikada kontrol etsin. Komisyon onayından not girişine kadar her şeyi buradan izle.
+              EK-1&apos;ini yükle, yapay zekâ bütün maddeleri yaklaşık yarım dakikada kontrol etsin. Komisyon onayından not girişine kadar her şeyi buradan izle.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link href="/panel" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-wait-200 px-6 font-bold text-wait-950 hover:bg-wait-100 focus-visible:outline-white">

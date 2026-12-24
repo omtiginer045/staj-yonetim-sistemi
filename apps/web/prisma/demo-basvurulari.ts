@@ -66,7 +66,7 @@ export async function seedDemoApplications(prisma: PrismaClient, unitId: string)
     prisma.user.findFirst({ where: { unitId, role: "COMMISSION" }, orderBy: { createdAt: "asc" } }),
     prisma.user.findFirst({ where: { unitId, role: "ADVISOR" }, orderBy: { createdAt: "asc" } }),
     prisma.demoSample.findMany({ where: { unitId, kind: "EK1", knownErrors: "" }, orderBy: { sortOrder: "asc" }, take: 5 }),
-    prisma.checkItem.findMany({ where: { isActive: true, rulesetVersion: "1" }, orderBy: { number: "asc" } }),
+    prisma.checkItem.findMany({ where: { unitId, isActive: true, rulesetVersion: "1" }, orderBy: { number: "asc" } }),
   ]);
   if (!commission || !samples.length || !items.length) return 0;
   const logbookSamples = await prisma.demoSample.findMany({ where: { unitId, kind: "LOGBOOK" } });

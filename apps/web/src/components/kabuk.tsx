@@ -28,6 +28,8 @@ const NAV: Record<Role, NavItem[]> = {
     { href: "/komisyon/arsiv", label: "Arşiv" },
     { href: "/komisyon/chatbot", label: "Chatbot" },
     { href: "/komisyon/takvim", label: "Takvim" },
+    { href: "/komisyon/sablonlar", label: "Şablonlar" },
+    { href: "/komisyon/maddeler", label: "Kontrol maddeleri" },
     { href: "/komisyon/kullanicilar", label: "Kullanıcılar" },
     { href: "/komisyon/bilgi-merkezi", label: "İçerik" },
     { href: "/komisyon/ayarlar", label: "Ayarlar" },

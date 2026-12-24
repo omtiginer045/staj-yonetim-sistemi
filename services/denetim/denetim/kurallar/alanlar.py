@@ -7,6 +7,7 @@ doğru/yanlış kararını kural doğrulayıcıları verir. Okunamayan ya da bo�
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 
+from denetim.kurallar.form_surumleri import DEFAULT_HEADER_VERSIONS, HeaderVersion
 from denetim.takvim.veri import AcademicCalendar
 
 # Türkiye 2016'dan beri yıl boyu UTC+3 kullanır.
@@ -74,10 +75,17 @@ class CheckContext:
     calendar: AcademicCalendar = field(default_factory=AcademicCalendar)
     # Başka belgelerdeki kaşe ve imza görüntülerinin özetleri (birebir tekrar denetimi).
     known_marks: tuple[KnownMark, ...] = ()
+    # EK-1 başlık kutusunun sürümleri, pasifler dahil (madde 25, GR-81).
+    header_versions: tuple[HeaderVersion, ...] = DEFAULT_HEADER_VERSIONS
+    # Komisyonun açık tuttuğu maddeler (GR-82); None: hepsi. Madde 0 her zaman denetlenir.
+    active_items: frozenset[int] | None = None
 
     def __post_init__(self) -> None:
         if self.uploaded_at.tzinfo is None:
             raise ValueError("uploaded_at saat dilimi bilgisi içermelidir.")
+
+    def is_active(self, item: int) -> bool:
+        return item == 0 or self.active_items is None or item in self.active_items
 
     @property
     def upload_date(self) -> date:

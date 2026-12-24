@@ -1,6 +1,7 @@
 // Chatbot'un veritabanı okumaları (yalnızca sunucuda; seed ve değerlendirme betiği de kullanır, next/* yok).
 import { prisma } from "../db.ts";
-import { loadInfoSettings } from "../bilgi-merkezi-veri.ts";
+import { documentVersion, loadInfoSettings } from "../bilgi-merkezi-veri.ts";
+import { toVersionInfo } from "../kurallar-veri.ts";
 import { loadPublishedCalendar } from "../takvim.ts";
 import { todayIsoInTurkey } from "../tarih.ts";
 import type { StatusInput } from "./karar.ts";
@@ -22,7 +23,7 @@ export async function loadChunks(unitId: string): Promise<{ chunks: Chunk[]; wor
     loadInfoSettings(unitId),
     numberSetting(unitId, CHAT_SETTING_KEYS.minDays, 20),
     prisma.infoStep.findMany({ where: { unitId }, orderBy: { number: "asc" } }),
-    prisma.infoDocument.findMany({ where: { unitId }, orderBy: { sortOrder: "asc" } }),
+    prisma.infoDocument.findMany({ where: { unitId }, orderBy: { sortOrder: "asc" }, include: { versions: true } }),
     prisma.announcement.findMany({ where: { unitId, isPublished: true }, orderBy: { createdAt: "desc" } }),
     loadPublishedCalendar(unitId),
     prisma.knowledgeChunk.findMany({ where: { unitId }, orderBy: [{ source: "asc" }, { sortOrder: "asc" }] }),
@@ -37,7 +38,7 @@ export async function loadChunks(unitId: string): Promise<{ chunks: Chunk[]; wor
     rulesChunk({ summer: settings.summer, termLastDay: settings.termLastDay, workdays: settings.workdays, minDaysBefore: minDays, logbookDeadline: settings.logbookDeadline }),
     ...calendarChunks(calendar.years, calendar.holidays),
     ...stepChunks(steps),
-    ...[documentsChunk(docs)].filter((c): c is Chunk => c !== null),
+    ...[documentsChunk(docs.map((d) => ({ ...d, ...documentVersion(d, d.versions.map(toVersionInfo)) })))].filter((c): c is Chunk => c !== null),
     ...announcementChunks(announcements),
     ...verifiedChunks(verified.map((v) => ({ id: v.id, question: v.kbQuestion ?? v.question, answer: v.reviewedAnswer! }))),
     ...knowledgeChunks(knowledge, { yonerge: settings.yonerge, elKitabi: settings.elKitabi }),

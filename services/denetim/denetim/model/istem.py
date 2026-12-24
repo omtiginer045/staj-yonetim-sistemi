@@ -1,7 +1,8 @@
 """Model talimatları. Metin değişirse ilgili sürüm artırılır (önbellek anahtarına girer).
 
 - EXTRACTION_PROMPT / PROMPT_VERSION: alan çıkarımı (extract_fields), kural maddeleri için.
-- JUDGE_PROMPT / JUDGE_PROMPT_VERSION: model maddeleri (judge): 0, 9, 10, 25 ve kaşe/imzaların yeri.
+- JUDGE_PROMPT / JUDGE_PROMPT_VERSION: model maddeleri (judge): 0, 9, 10, 25 ve kaşe/imzaların yeri. Madde 25'in
+  sürüm satırları yürürlükteki form sürümlerinden kurulur (build_judge_prompt, GR-81); varsayılan iki sürümle metin sabittir.
 - MARKS_PROMPT / MARKS_PROMPT_VERSION: kaşe ve imza kesitleri (judge_marks): ıslaklık ve yapıştırma.
 Model talimatları docs/denetim_kurallari.md'deki madde tanımlarından ve ortak tanımlardan ("Islak",
 "Resim olarak yapıştırılmamış") yazılır; belgeye özgü ipucu eklenmez.
@@ -9,6 +10,8 @@ Model talimatları docs/denetim_kurallari.md'deki madde tanımlarından ve ortak
 Sürüm geçmişi (judge): 1 → kaşe/imza için var mı, ıslak mı, yapıştırılmış görünüyor mu ve yeri tek çağrıda
 (rapor 06). 2 → kaşe/imza için yalnızca var mı ve yeri; ıslaklık ve yapıştırma kesitlerle ayrı çağrıda.
 """
+
+from denetim.kurallar.form_surumleri import DEFAULT_HEADER_VERSIONS, HeaderVersion
 
 PROMPT_VERSION = "1"
 JUDGE_PROMPT_VERSION = "2"
@@ -32,7 +35,7 @@ Kurallar:
 7. "BÖLÜM STAJ KOMİSYON YETKİLİSİ ONAYI" kutusunu okuma.
 """
 
-JUDGE_PROMPT = """\
+_JUDGE_TEMPLATE = """\
 Ekteki görüntüler, Balıkesir Üniversitesi staj kabul formu olarak yüklenmiş bir belgenin sayfalarıdır.
 Bir staj komisyonu üyesi gibi aşağıdaki maddeleri değerlendir ve şemadaki alanları doldur.
 Her maddede önce ilgili yeri oku, gerekçeni yaz, kararı en son ver. Gerekçeler Türkçe ve kısa olsun.
@@ -55,10 +58,7 @@ Madde 10 — Mühendis sayısı ve alanları girilmiş mi?
 - Doğru örnekler: "2 (Bilgisayar Mühendisi)", "10 Elektronik, 20 Makine".
 
 Madde 25 — Form başlık kutusundaki bilgiler değiştirilmemiş mi?
-Sağ üstteki başlık kutusunun beş alanı, formun iki geçerli sürümünden birinin değerlerini eksiksiz taşımalıdır:
-- İlk sürüm: Doküman No KDYS.FR.0296; İlk Yayın Tarihi 19.03.2025; Revizyon Tarihi boş; Revizyon No 00; Sayfa No 1/1.
-- Güncel sürüm: Doküman No KDYS.FR.0296; İlk Yayın Tarihi 19.03.2025; Revizyon Tarihi 08.07.2026; Revizyon No 01; Sayfa No 1/1.
-İki sürümün değerleri karıştırılmışsa (ör. Revizyon No 01 ama Revizyon Tarihi boş), bir alan farklıysa ya da
+%%BASLIK%%
 sonradan elle eklenmiş ya da değiştirilmişse madde yanlıştır.
 
 Madde 19, 20 ve 22 — Kaşe ve imzaların yeri
@@ -71,6 +71,42 @@ Her işaret için:
 - present: işaret orada var mı. İmzayı kaşe, kaşeyi imza sayma. Kaşenin üstüne atılmış imza, kaşeden ayrı bir işarettir.
 - page ve box_2d: işaretin bulunduğu sayfa ve onu sıkıca çevreleyen kutu ([ymin, xmin, ymax, xmax], 0-1000 arası).
 """
+
+def _header_rules(versions: tuple[HeaderVersion, ...]) -> str:
+    """Madde 25'in yürürlükteki sürümlere göre değişen satırları."""
+    active = sorted((v for v in versions if v.active), key=lambda v: v.revision_no)
+    if not active:
+        raise ValueError("Yürürlükte en az bir EK-1 sürümü olmalı.")
+    lines = [
+        f"Doküman No {v.document_no}; İlk Yayın Tarihi {v.first_issue}; Revizyon Tarihi {v.revision_date or 'boş'};"
+        f" Revizyon No {v.revision_no}; Sayfa No {v.page_no}."
+        for v in active
+    ]
+    if len(active) == 1:
+        return (
+            "Sağ üstteki başlık kutusunun beş alanı, formun geçerli sürümünün değerlerini eksiksiz taşımalıdır:\n"
+            f"- Geçerli sürüm: {lines[0]}\n"
+            "Bir alan farklıysa ya da"
+        )
+    names = ["İlk sürüm", *(f"Ara sürüm {v.revision_no}" for v in active[1:-1]), "Güncel sürüm"]
+    two = len(active) == 2
+    mixed = (
+        "İki sürümün değerleri karıştırılmışsa (ör. Revizyon No 01 ama Revizyon Tarihi boş), bir alan farklıysa ya da"
+        if two else "Sürümlerin değerleri birbirine karıştırılmışsa, bir alan farklıysa ya da"
+    )
+    return "\n".join([
+        "Sağ üstteki başlık kutusunun beş alanı, formun iki geçerli sürümünden birinin değerlerini eksiksiz taşımalıdır:"
+        if two else "Sağ üstteki başlık kutusunun beş alanı, formun geçerli sürümlerinden birinin değerlerini eksiksiz taşımalıdır:",
+        *(f"- {name}: {line}" for name, line in zip(names, lines, strict=True)),
+        mixed,
+    ])
+
+
+def build_judge_prompt(versions: tuple[HeaderVersion, ...]) -> str:
+    return _JUDGE_TEMPLATE.replace("%%BASLIK%%", _header_rules(versions))
+
+
+JUDGE_PROMPT = build_judge_prompt(DEFAULT_HEADER_VERSIONS)
 
 MARKS_PROMPT = """\
 Yukarıdaki görüntüler, bir staj kabul formundaki kaşe ve imzaların yakından, belgenin kendi çözünürlüğüyle

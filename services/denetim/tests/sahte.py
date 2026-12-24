@@ -127,7 +127,8 @@ class FakeProvider:
     def extract_fields(self, pages):
         return self._answer("extract_fields", pages, self.readings, perfect_reading)
 
-    def judge(self, pages):
+    def judge(self, pages, header_versions=None):
+        self.header_versions = header_versions
         return self._answer("judge", pages, self.judgements, perfect_judgement)
 
     def judge_marks(self, crops):
