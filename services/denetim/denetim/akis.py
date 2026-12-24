@@ -56,12 +56,12 @@ class CheckReport:
         }
 
 
-def mark_crops(pdf: bytes, judgement: Ek1Judgement, structure: PdfStructure) -> dict[str, bytes]:
-    """Modelin var dediği her işaretin kesiti. Yeri bildirilmemişse sayfanın tamamı gönderilir."""
+def mark_crops(pdf: bytes, judgement: Ek1Judgement, structure: PdfStructure, context: CheckContext) -> dict[str, bytes]:
+    """Yalnızca açık maddelerin işaretleri. Modelin var dediği her işaretin kesiti. Yeri bildirilmemişse sayfanın tamamı gönderilir."""
     crops = {}
-    for kind in MARK_ITEMS.values():
+    for item, kind in MARK_ITEMS.items():
         location = getattr(judgement, kind)
-        if not location.present:
+        if not location.present or not context.is_active(item):
             continue
         located = mark_rect(location, structure)
         if located:
@@ -74,16 +74,16 @@ def mark_crops(pdf: bytes, judgement: Ek1Judgement, structure: PdfStructure) -> 
 def check_document(pdf: bytes, context: CheckContext, provider: VisionProvider) -> CheckReport:
     pages = render_pages(pdf)
     structure = inspect_pdf(pdf)
-    judgement = provider.judge(pages)
+    judgement = provider.judge(pages, context.header_versions)
     form_type = judgement.form_type.form_type
     if form_type == "EK-1A":
         return CheckReport(form_type, False, [form_type_result(judgement)], judgement=judgement, structure=structure)
 
     reading = provider.extract_fields(pages)
-    crops = mark_crops(pdf, judgement, structure)
+    crops = mark_crops(pdf, judgement, structure, context)
     marks_judgement = provider.judge_marks(crops) if crops else Ek1MarksJudgement()
     items = run_rule_checks(to_fields(reading), context) + judge_items(
-        judgement, marks_judgement, structure, context.known_marks
+        judgement, marks_judgement, structure, context.known_marks, context.header_versions
     )
     evidence = mark_evidence(judgement, structure)
     marks = [
@@ -92,6 +92,6 @@ def check_document(pdf: bytes, context: CheckContext, provider: VisionProvider) 
         for image in evidence[kind].images
     ]
     return CheckReport(
-        form_type, True, sorted(items, key=lambda r: r.item), marks,
+        form_type, True, sorted((r for r in items if context.is_active(r.item)), key=lambda r: r.item), marks,
         judgement=judgement, marks_judgement=marks_judgement, reading=reading, structure=structure,
     )

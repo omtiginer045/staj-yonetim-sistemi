@@ -16,24 +16,27 @@ datasource db {
 
 /// Bölüm (FO-09: ayarlar, içerik ve kontrol maddeleri birim bazında). Demo birimi demo verisini yalıtır.
 model Unit {
-  id            String           @id @default(cuid())
-  name          String
-  shortName     String           @unique
-  isDemo        Boolean          @default(false)
-  createdAt     DateTime         @default(now())
-  users         User[]
-  settings      Setting[]
-  internships   Internship[]
-  infoSteps     InfoStep[]
-  infoDocuments InfoDocument[]
-  announcements Announcement[]
-  demoSamples   DemoSample[]
-  dispatches    OfficeDispatch[]
-  knowledge     KnowledgeChunk[]
-  chatQuestions ChatQuestion[]
-  academicYears AcademicYear[]
-  holidays      Holiday[]
-  calendarDraft CalendarDraft?
+  id             String           @id @default(cuid())
+  name           String
+  shortName      String           @unique
+  isDemo         Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  users          User[]
+  settings       Setting[]
+  internships    Internship[]
+  infoSteps      InfoStep[]
+  infoDocuments  InfoDocument[]
+  announcements  Announcement[]
+  demoSamples    DemoSample[]
+  dispatches     OfficeDispatch[]
+  knowledge      KnowledgeChunk[]
+  chatQuestions  ChatQuestion[]
+  academicYears  AcademicYear[]
+  holidays       Holiday[]
+  calendarDraft  CalendarDraft?
+  checkItems     CheckItem[]
+  /// GR-82: yürürlükteki kural seti sürümü (check_items.rulesetVersion). Panelden her yayımlama yeni sürüm açar.
+  rulesetVersion String           @default("1")
 
   @@map("units")
 }
@@ -287,13 +290,15 @@ enum DecisionType {
 /// Kontrol maddeleri (GR-82). Numaralar kural belgesindekilerle aynı; 23 ve 24 kaldırıldı, boşluk kalır.
 model CheckItem {
   id             String       @id @default(cuid())
+  unitId         String
+  unit           Unit         @relation(fields: [unitId], references: [id], onDelete: Cascade)
   number         Int
   title          String
   decisionType   DecisionType
   isActive       Boolean      @default(true)
   rulesetVersion String
 
-  @@unique([number, rulesetVersion])
+  @@unique([unitId, rulesetVersion, number])
   @@map("check_items")
 }
 
@@ -441,9 +446,28 @@ model InfoDocument {
   url       String
   kinds     InternshipKind[]
   paidOnly  Boolean          @default(false)
+  versions  FormVersion[]
 
   @@index([unitId, sortOrder])
   @@map("info_documents")
+}
+
+/// GR-81: evrak şablonunun sürümleri. Yürürlükteki sürümün dosyası Bilgi Merkezi'nden indirilir (dosya yoksa evrakın
+/// kendi adresi). EK-1'de header, başlık kutusunun beş değeridir ve denetim isteğiyle gider (madde 25).
+model FormVersion {
+  id          String       @id @default(cuid())
+  documentId  String
+  document    InfoDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  label       String // "Rev. 01"
+  publishedOn DateTime?    @db.Date
+  isActive    Boolean      @default(true)
+  header      Json? // src/lib/form-surumleri.ts FormHeader
+  storageKey  String?
+  fileName    String?
+  createdAt   DateTime     @default(now())
+
+  @@unique([documentId, label])
+  @@map("form_versions")
 }
 
 /// Duyurular (GR-07).

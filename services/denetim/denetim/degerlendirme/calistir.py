@@ -23,6 +23,7 @@ from denetim.degerlendirme.veri import CALENDAR_FILE, EvalDocument
 from denetim.kurallar.alanlar import CheckContext, KnownMark
 from denetim.kurallar.sonuc import ItemResult
 from denetim.model.istem import JUDGE_PROMPT_VERSION, MARKS_PROMPT_VERSION, PROMPT_VERSION
+from denetim.kurallar.form_surumleri import DEFAULT_HEADER_VERSIONS
 from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement
 from denetim.model.okuma import Ek1Reading
 from denetim.model.saglayici import ProviderError, VisionProvider
@@ -124,7 +125,10 @@ class CachedProvider:
     def extract_fields(self, pages: list[bytes]) -> Ek1Reading:
         return self._call(EXTRACTION, self._pdf, "reading", Ek1Reading, self._provider.extract_fields, pages)
 
-    def judge(self, pages: list[bytes]) -> Ek1Judgement:
+    def judge(self, pages: list[bytes], header_versions=DEFAULT_HEADER_VERSIONS) -> Ek1Judgement:
+        # Değerlendirme kural belgesindeki iki sürümle yapılır; önbellek anahtarı bu yüzden sürüm taşımaz.
+        if header_versions != DEFAULT_HEADER_VERSIONS:
+            raise ValueError("Değerlendirme yalnızca varsayılan form sürümleriyle çalışır.")
         return self._call(JUDGEMENT, self._pdf, "judgement", Ek1Judgement, self._provider.judge, pages)
 
     def judge_marks(self, crops: dict[str, bytes]) -> Ek1MarksJudgement:

@@ -112,3 +112,24 @@ def test_internal_value_error_is_not_reported_as_unreadable_pdf(client):
     use_provider(FakeProvider(["ek1_01.pdf"], judgements={"ek1_01.pdf": ValueError("beklenmeyen hata")}))
     with pytest.raises(ValueError):
         post(client, "ek1_01.pdf")
+
+
+VERSIONS = [
+    {"dokuman_no": "KDYS.FR.0296", "ilk_yayin": "19.03.2025", "revizyon_tarihi": None, "revizyon_no": "00", "sayfa_no": "1/1", "yururlukte": False},
+    {"dokuman_no": "KDYS.FR.0296", "ilk_yayin": "19.03.2025", "revizyon_tarihi": "08.07.2026", "revizyon_no": "01", "sayfa_no": "1/1", "yururlukte": True},
+]
+
+
+def test_form_versions_and_active_items_reach_the_check(client):
+    """GR-81, GR-82: panelden gelen sürümler ve açık maddeler."""
+    provider = FakeProvider(["ek1_01.pdf"])
+    use_provider(provider)
+    body = post(client, "ek1_01.pdf", payload("ek1_01.pdf", form_surumleri=VERSIONS, aktif_maddeler=[1, 25])).json()
+    assert [m["madde"] for m in body["maddeler"]] == [0, 1, 25]
+    assert [(v.revision_no, v.active) for v in provider.header_versions] == [("00", False), ("01", True)]
+
+
+def test_at_least_one_active_form_version(client):
+    use_provider(FakeProvider(["ek1_01.pdf"]))
+    closed = [{**v, "yururlukte": False} for v in VERSIONS]
+    assert post(client, "ek1_01.pdf", payload("ek1_01.pdf", form_surumleri=closed)).status_code == 422

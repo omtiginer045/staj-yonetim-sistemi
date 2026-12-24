@@ -1,5 +1,7 @@
 // Staj Bilgi Merkezi içeriğini veritabanından okur (yalnızca sunucuda). İçerik birim bazındadır (FO-09).
 import { prisma } from "./db.ts";
+import { currentVersion, versionText, type VersionInfo } from "./form-surumleri.ts";
+import { toVersionInfo } from "./kurallar-veri.ts";
 import { MAIN_UNIT } from "./ortam.ts";
 import type { CurrentUser } from "./yetki.ts";
 
@@ -29,13 +31,20 @@ export async function loadInfoSettings(unitId: string): Promise<InfoSettings> {
   };
 }
 
+/** Evrakın gösterilen sürümü ve indirme adresi (GR-81): yürürlükteki son sürümün dosyası varsa o, yoksa evrakın adresi. */
+export function documentVersion(doc: { url: string; version: string | null }, versions: VersionInfo[]): { url: string; version: string | null } {
+  const current = currentVersion(versions);
+  return { url: current?.hasFile ? `/api/sablonlar/${current.id}` : doc.url, version: versionText(versions) ?? doc.version };
+}
+
 export async function loadInfoCenter(unitId: string) {
-  const [steps, documents, announcements, settings] = await Promise.all([
+  const [steps, rows, announcements, settings] = await Promise.all([
     prisma.infoStep.findMany({ where: { unitId }, orderBy: { number: "asc" } }),
-    prisma.infoDocument.findMany({ where: { unitId }, orderBy: { sortOrder: "asc" } }),
+    prisma.infoDocument.findMany({ where: { unitId }, orderBy: { sortOrder: "asc" }, include: { versions: true } }),
     prisma.announcement.findMany({ where: { unitId, isPublished: true }, orderBy: { createdAt: "desc" } }),
     loadInfoSettings(unitId),
   ]);
+  const documents = rows.map(({ versions, ...d }) => ({ ...d, ...documentVersion(d, versions.map(toVersionInfo)) }));
   return { steps, documents, announcements, settings };
 }
 

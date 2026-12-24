@@ -196,6 +196,10 @@ Madde 23 ve 24 **kaldırıldı**; uygulama. Numaralar korunur (23, 24 boşluk ol
 
 Maddeler veritabanında tutulur (no, başlık, tür, aktif mi, kural seti sürümü). Her denetim sonucu hangi kural seti sürümüyle üretildiğini kaydeder.
 
+**Panelden yönetim (15b, rapor 15b):**
+- **Kontrol maddeleri (GR-82, `/komisyon/maddeler`):** birim bazında açılır, kapatılır, başlığı değişir; her yayımlama yeni kural seti sürümüdür (`Unit.rulesetVersion`). Madde 0 kapatılamaz; kural mantığı ve yeni madde panelden eklenmez. Açık maddeler istekle gider (`aktif_maddeler`). Kurallar `src/lib/kural-seti.ts`, veri `src/lib/kurallar-veri.ts`.
+- **Form sürümleri (GR-81, `/komisyon/sablonlar`):** `form_versions`; EK-1'in başlık kutusu değerleri istekle gider (`form_surumleri`). Madde 25'in talimatı yürürlükteki sürümlerden kurulur (`build_judge_prompt`), karar modelin; kod yalnızca pasif sürümü tanıyıp reddeder (`denetim/kurallar/form_surumleri.py`). Varsayılan iki sürümün metni testte sabittir; şablon değişirse `JUDGE_PROMPT_VERSION` artar. Boş form `/api/sablonlar/[id]`'den herkese açık iner.
+
 ### Ortak tanımlar (doğrulayıcılar bunları paylaşır)
 
 Her biri tek bir yardımcı fonksiyon olarak yazılır; maddeler bunları çağırır.
@@ -350,7 +354,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 13. ✅ Chatbot
 14. ✅ Durum çizelgesi, PWA ve yayın kontrolü (canlıda uçtan uca deneme ve PWA doğrulaması 21.12.2026; rapor 14)
     Arayüz yenileme (rapor 14b): ✅
-15. Zorunlu eksikler: ✅ GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı; rapor 15a), GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25), GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme)
+15. Zorunlu eksikler: ✅ GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı; rapor 15a), ✅ GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25) ve GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme; rapor 15b)
 16. Ollama sağlayıcısı (FO-06, kabul kriteri 8)
 17. Zaman kalırsa: GitHub Actions CI; chatbot cevabına geri bildirim
 18. Sunumdan önce son kısa yayın kontrolü

@@ -15,6 +15,7 @@ yanlış kararını doğruya çeviremez. Hangi resmin hangi işarete düştüğ�
 from dataclasses import dataclass
 
 from denetim.kurallar.alanlar import KnownMark
+from denetim.kurallar.form_surumleri import DEFAULT_HEADER_VERSIONS, HeaderVersion, matching_version
 from denetim.kurallar.maddeler import LABELS
 from denetim.kurallar.sonuc import ItemResult
 from denetim.model.karar import Ek1Judgement, Ek1MarksJudgement, ItemJudgement, MarkAssessment, MarkLocation
@@ -174,11 +175,24 @@ def form_type_result(judgement: Ek1Judgement) -> ItemResult:
     return ItemResult(item=0, passed=passed, reason=_reason(0, detail.strip()), read_value=read or None, decision_type="model")
 
 
+def header_result(judgement: ItemJudgement, versions: tuple[HeaderVersion, ...]) -> ItemResult:
+    """Madde 25: karar modelin. Okunan değerler yürürlükten kaldırılmış bir sürümle aynıysa madde yanlıştır ve
+    gerekçe sürümü söyler (GR-81)."""
+    result = _model_result(25, judgement)
+    version = matching_version(judgement.read_value, versions)
+    if version is None or version.active:
+        return result
+    current = max((v for v in versions if v.active), key=lambda v: v.revision_no)
+    detail = f"Formun {version.label} sürümü yürürlükten kaldırıldı; {current.label} sürümünü Bilgi Merkezi'nden indirip doldur."
+    return ItemResult(item=25, passed=False, reason=_reason(25, detail), read_value=result.read_value, decision_type="model")
+
+
 def judge_items(
     judgement: Ek1Judgement,
     marks: Ek1MarksJudgement,
     structure: PdfStructure,
     known: tuple[KnownMark, ...] = (),
+    header_versions: tuple[HeaderVersion, ...] = DEFAULT_HEADER_VERSIONS,
 ) -> list[ItemResult]:
     """Model maddelerinin (0, 9, 10, 19, 20, 22, 25) sonuçları, madde sırasıyla."""
     evidence = mark_evidence(judgement, structure, known)
@@ -186,7 +200,7 @@ def judge_items(
         form_type_result(judgement),
         _model_result(9, judgement.employee_count),
         _model_result(10, judgement.engineer_count),
-        _model_result(25, judgement.header_box),
+        header_result(judgement.header_box, header_versions),
     ]
     results += [
         _mark_result(item, getattr(judgement, kind), getattr(marks, kind), evidence[kind]) for item, kind in MARK_ITEMS.items()

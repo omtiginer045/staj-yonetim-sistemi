@@ -36,8 +36,8 @@ async function commissionOf(unitId: string): Promise<Recipient[]> {
   return rows.map(toRecipient);
 }
 
-async function itemTitles(rulesetVersion: string): Promise<Map<number, string>> {
-  const rows = await prisma.checkItem.findMany({ where: { rulesetVersion }, select: { number: true, title: true } });
+async function itemTitles(unitId: string, rulesetVersion: string): Promise<Map<number, string>> {
+  const rows = await prisma.checkItem.findMany({ where: { unitId, rulesetVersion }, select: { number: true, title: true } });
   return new Map(rows.map((r) => [r.number, r.title]));
 }
 
@@ -90,7 +90,7 @@ async function loadContext(event: EventRow): Promise<EventContext | null> {
       select: { rulesetVersion: true, rulesetDefined: true, formType: true, items: { where: { passed: false }, orderBy: { item: "asc" }, select: { item: true, reason: true } } },
     });
     if (result) {
-      const titles = await itemTitles(result.rulesetVersion);
+      const titles = await itemTitles(internship.unitId, result.rulesetVersion);
       check = {
         rulesetDefined: result.rulesetDefined,
         formType: result.formType,
@@ -107,7 +107,7 @@ async function loadContext(event: EventRow): Promise<EventContext | null> {
         prisma.objection.findMany({ where: { checkResultId: latest.checkResultId }, orderBy: { item: "asc" }, select: { item: true, reason: true } }),
         prisma.checkResult.findUnique({ where: { id: latest.checkResultId }, select: { rulesetVersion: true } }),
       ]);
-      const titles = await itemTitles(result?.rulesetVersion ?? "");
+      const titles = await itemTitles(internship.unitId, result?.rulesetVersion ?? "");
       objections = rows.map((o) => ({ item: o.item, title: titles.get(o.item) ?? `Madde ${o.item}`, reason: o.reason }));
     }
   }

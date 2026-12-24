@@ -27,6 +27,7 @@ import { demoApprovalLetter } from "@/lib/sahte-pdf";
 import { changeStatus } from "@/lib/staj-durumu";
 import { todayIsoInTurkey } from "@/lib/tarih";
 import { buildXlsx, XLSX_CONTENT_TYPE } from "@/lib/xlsx";
+import { resetRules } from "@/lib/kurallar-veri";
 import { MAIN_UNIT } from "@/lib/ortam";
 import { loadPublishedCalendar, replaceCalendar } from "@/lib/takvim";
 import { requireActionUser, type CurrentUser } from "@/lib/yetki";
@@ -239,6 +240,7 @@ export async function demoBasvurulariniYenidenKur(): Promise<ActionState> {
   const actor = await requireActionUser(["COMMISSION"]);
   if (!actor.unitIsDemo) return { message: "Bu işlem yalnızca demo ortamında yapılabilir." };
   const count = await seedDemoApplications(prisma, actor.unitId);
+  await resetRules(prisma, actor.unitId);
   // Takvim de sıfırlanır (GR-80): yayında data/ dosyası olmadığı için ana birimin yayımdaki takvimi kopyalanır.
   const main = await prisma.unit.findUnique({ where: { shortName: MAIN_UNIT }, select: { id: true } });
   if (main) {
@@ -250,5 +252,5 @@ export async function demoBasvurulariniYenidenKur(): Promise<ActionState> {
   }
   await audit(actor.id, "demo.basvurular_yeniden_kuruldu", { type: "unit", id: actor.unitId }, { count });
   refresh();
-  return { ok: true, message: `${count} demo başvurusu, gönderim geçmişi ve takvim baştan kuruldu.` };
+  return { ok: true, message: `${count} demo başvurusu, gönderim geçmişi, takvim, form sürümleri ve maddeler baştan kuruldu.` };
 }

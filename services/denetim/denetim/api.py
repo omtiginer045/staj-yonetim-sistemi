@@ -10,11 +10,12 @@ import base64
 import binascii
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from denetim.akis import CheckReport, check_document
 from denetim.auth import require_api_key
 from denetim.kurallar.alanlar import CheckContext, KnownMark
+from denetim.kurallar.form_surumleri import DEFAULT_HEADER_VERSIONS, HeaderVersion
 from denetim.kurallar.ortak import parse_date
 from denetim.model import get_provider
 from denetim.model.istem import JUDGE_PROMPT_VERSION, MARKS_PROMPT_VERSION, PROMPT_VERSION
@@ -34,10 +35,29 @@ class KnownMarkIn(BaseModel):
     dhash: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
+class HeaderVersionIn(BaseModel):
+    dokuman_no: str = Field(min_length=1, max_length=40)
+    ilk_yayin: str = Field(min_length=1, max_length=20)
+    revizyon_tarihi: str | None = Field(None, max_length=20)
+    revizyon_no: str = Field(min_length=1, max_length=10)
+    sayfa_no: str = Field(min_length=1, max_length=10)
+    yururlukte: bool
+
+
 class Context(BaseModel):
     yukleme_zamani: AwareDatetime
     takvim: dict = Field(default_factory=dict)
     bilinen_isaretler: list[KnownMarkIn] = Field(default_factory=list)
+    # Gönderilmezse kural belgesindeki iki sürüm ve bütün maddeler (GR-81, GR-82).
+    form_surumleri: list[HeaderVersionIn] | None = Field(None, max_length=20)
+    aktif_maddeler: list[int] | None = Field(None, max_length=60)
+
+    @field_validator("form_surumleri")
+    @classmethod
+    def _needs_active_version(cls, value: list[HeaderVersionIn] | None) -> list[HeaderVersionIn] | None:
+        if value is not None and not any(v.yururlukte for v in value):
+            raise ValueError("Yürürlükte en az bir form sürümü olmalı.")
+        return value
 
 
 class CheckRequest(BaseModel):
@@ -51,6 +71,11 @@ def context_from_payload(payload: dict) -> CheckContext:
         uploaded_at=data.yukleme_zamani,
         calendar=calendar_from_dict(data.takvim),
         known_marks=tuple(KnownMark(m.belge, m.tur, m.dhash) for m in data.bilinen_isaretler),
+        header_versions=DEFAULT_HEADER_VERSIONS if data.form_surumleri is None else tuple(
+            HeaderVersion(v.dokuman_no, v.ilk_yayin, v.revizyon_tarihi or None, v.revizyon_no, v.sayfa_no, v.yururlukte)
+            for v in data.form_surumleri
+        ),
+        active_items=None if data.aktif_maddeler is None else frozenset(data.aktif_maddeler),
     )
 
 
