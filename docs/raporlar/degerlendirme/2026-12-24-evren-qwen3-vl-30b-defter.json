@@ -1,0 +1,177 @@
+{
+  "saglayici": "evren",
+  "model": "qwen3-vl-30b",
+  "belgeler": {
+    "defter_01.pdf": {
+      "sure_sn": 139.9,
+      "sayfa": 22,
+      "okunan_sayfa": 22,
+      "sonuclar": [
+        {
+          "kontrol": "sayfa_sayisi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "imza",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kase",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "video_linki",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "karekod",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "link_eslesmesi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kopya_sayfa",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        }
+      ],
+      "ozet": "Bu staj defteri, Balıkesir Üniversitesi Bilgisayar Mühendisliği öğrencisi Deniz Demo'nun Kurgu Yazılım A.Ş. şirketinde 2026 yazında gerçekleştirdiği 20 günlük zorunlu stajının günlük kayıtlarını içerir. Stajın ilk günlerinde ekip tanışması, geliştirme ortamı kurulumu (Git, Docker, VS Code) ve şirket"
+    },
+    "defter_02.pdf": {
+      "sure_sn": 165.4,
+      "sayfa": 22,
+      "okunan_sayfa": 22,
+      "sonuclar": [
+        {
+          "kontrol": "sayfa_sayisi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "imza",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "6 13",
+          "bulunan": "yanlis",
+          "bulunan_sayfalar": "6 13"
+        },
+        {
+          "kontrol": "kase",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "18",
+          "bulunan": "yanlis",
+          "bulunan_sayfalar": "18"
+        },
+        {
+          "kontrol": "video_linki",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "karekod",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "link_eslesmesi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kopya_sayfa",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        }
+      ],
+      "ozet": "Staj defteri, Deniz Demo adlı öğrencinin 03.08.2026 ile 06.08.2026 tarihleri arasında Kurgu Yazılım A.Ş. şirketinde yaptığı zorunlu yaz stajının ilk dört gününü detaylı bir şekilde özetlemektedir. Stajın ilk gününde ekip tanışması, geliştirme ortamının kurulması ve şirketin kurallarının öğrenilmesi "
+    },
+    "defter_03.pdf": {
+      "sure_sn": 160.6,
+      "sayfa": 21,
+      "okunan_sayfa": 21,
+      "sonuclar": [
+        {
+          "kontrol": "sayfa_sayisi",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "",
+          "bulunan": "yanlis",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "imza",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kase",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "video_linki",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "karekod",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "link_eslesmesi",
+          "beklenen": "dogru",
+          "beklenen_sayfalar": "",
+          "bulunan": "dogru",
+          "bulunan_sayfalar": ""
+        },
+        {
+          "kontrol": "kopya_sayfa",
+          "beklenen": "yanlis",
+          "beklenen_sayfalar": "9 10",
+          "bulunan": "yanlis",
+          "bulunan_sayfalar": "9 10"
+        }
+      ],
+      "ozet": "Bu staj defteri, Balıkesir Üniversitesi Bilgisayar Mühendisliği öğrencisi Deniz Demo'nun Kurgu Yazılım A.Ş. şirketinde 20 gün sürecek zorunlu yaz stajı sırasında yaptığı çalışmaları özetler. Stajın ilk günlerinde şirketin geliştirme ortamı, Git, Docker ve VS Code gibi araçlarla ilgili bilgiler edini"
+    }
+  }
+}

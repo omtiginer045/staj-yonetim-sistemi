@@ -15,6 +15,7 @@ from denetim.defter.istem import LOGBOOK_MARKS_PROMPT_VERSION, LOGBOOK_PROMPT_VE
 from denetim.defter.karar import daily_pages, evaluate
 from denetim.defter.sayfalar import mark_crops, open_logbook, page_hashes, page_images
 from denetim.defter.sema import LogbookMarks
+from denetim.kilit import require_document_permission
 from denetim.model.saglayici import ProviderBusyError, ProviderError, VisionProvider
 from denetim.pdf.sayfalar import UnreadablePdfError
 
@@ -30,6 +31,7 @@ class LogbookContext(BaseModel):
 
 class LogbookRequest(BaseModel):
     belge: str  # base64
+    demo: bool = False  # yalnızca demo biriminin sahte belgesi; bildirilmezse gerçek sayılır (denetim/kilit.py)
     baglam: LogbookContext = Field(default_factory=LogbookContext)
 
 
@@ -41,6 +43,7 @@ def _provider() -> VisionProvider:
 
 @router.post("/defter", dependencies=[Depends(require_api_key)])
 def review(request: LogbookRequest, provider: VisionProvider = Depends(_provider)) -> dict:
+    require_document_permission(request.demo, provider)
     try:
         pdf = base64.b64decode(request.belge, validate=True)
     except (binascii.Error, ValueError) as exc:

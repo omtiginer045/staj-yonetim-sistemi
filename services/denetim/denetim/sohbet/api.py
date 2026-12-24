@@ -61,5 +61,5 @@ def answer(request: ChatRequest, provider: VisionProvider = Depends(_provider)) 
         # Gönderilmeyen bir kimlik modelin uydurmasıdır; atılır.
         "kaynaklar": [s for s in dict.fromkeys(reading.sources) if s in known],
         "hesap": {"baslangic": calc.start, "cumartesi": calc.saturday} if calc else None,
-        "model": {"saglayici": provider.name, "model": provider.model, "istem_surumu": CHAT_PROMPT_VERSION},
+        "model": {"saglayici": provider.name, "model": getattr(provider, "chat_model", provider.model), "istem_surumu": CHAT_PROMPT_VERSION},
     }

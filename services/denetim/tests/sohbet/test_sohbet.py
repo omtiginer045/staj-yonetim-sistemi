@@ -101,3 +101,24 @@ def test_provider_errors(client, error, code):
 @pytest.mark.parametrize("changes", [{"soru": ""}, {"soru": "x" * 1001}, {"bugun": "20.12.2026"}, {"gecmis": [{"soru": "a", "cevap": "b"}] * 5}])
 def test_rejects_invalid_requests(client, changes):
     assert ask(client, FakeChatProvider(ChatReading(sources=[], kind="konu_disi")), **changes).status_code == 422
+
+
+def test_response_names_the_chat_model_when_it_differs(monkeypatch):
+    """EVREN_CHAT_MODEL: kayıtta cevabı üreten model görünür, belge modeli değil."""
+    from types import SimpleNamespace
+
+    from fastapi.testclient import TestClient
+
+    from denetim.main import app
+    from denetim.sohbet.api import _provider
+    from denetim.sohbet.sema import ChatReading
+
+    monkeypatch.setenv("DENETIM_API_KEY", "k")
+    reading = ChatReading.model_construct(kind="bilinmiyor", answer=None, sources=[], calculation=None)
+    provider = SimpleNamespace(name="evren", model="gorsel", chat_model="sohbet", answer_question=lambda prompt: reading)
+    app.dependency_overrides[_provider] = lambda: provider
+    try:
+        response = TestClient(app).post("/sohbet", headers={"X-API-Key": "k"}, json={"soru": "s", "parcalar": [], "bugun": "2026-12-24"})
+    finally:
+        app.dependency_overrides.clear()
+    assert response.json()["model"]["model"] == "sohbet"

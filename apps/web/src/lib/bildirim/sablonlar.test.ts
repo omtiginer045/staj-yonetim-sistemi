@@ -66,6 +66,12 @@ describe("öğrenci metinleri", () => {
     expect(m.body).toContain("EK-1A");
     expect(m.body).toContain("reddedilmedi");
   });
+  it("belge modele gönderilmediyse 'hata bulunmadı' denmez", () => {
+    const m = studentMessage(ctx("AI_CHECK", "COMMISSION_REVIEW", { check: null, note: "Belge yapay zekâya gönderilmedi." }));
+    expect(m.title).toBe("Belgen komisyona iletildi");
+    expect(m.body).toContain("Belge yapay zekâya gönderilmedi.");
+    expect(m.body).not.toContain("doğru buldu");
+  });
   it("komisyon reddi gerekçeyi taşır", () => {
     expect(studentMessage(ctx("COMMISSION_REVIEW", "NEEDS_FIX", { note: "Kaşe okunmuyor." })).body).toContain("Gerekçe: Kaşe okunmuyor.");
   });
