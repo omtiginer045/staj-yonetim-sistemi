@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canRetryCheck, errorForStatus, parseServiceResponse } from "./denetim";
+import { LOCKED_TEXT, canRetryCheck, errorForStatus, isLocked, parseServiceResponse } from "./denetim";
 
 const response = {
   belge_turu: "EK-1",
@@ -49,5 +49,14 @@ describe("canRetryCheck", () => {
   });
   it("süren denetim yeniden başlatılmaz", () => {
     expect(canRetryCheck({ checkStartedAt: new Date(now - 60_000), checkError: null }, now)).toBe(false);
+  });
+});
+
+describe("gerçek belge kilidi (KVKK)", () => {
+  it("yalnızca 451 kilittir; metin belgenin gönderilmediğini söyler", () => {
+    expect(isLocked(451)).toBe(true);
+    expect([401, 422, 429, 502, 503].some(isLocked)).toBe(false);
+    expect(LOCKED_TEXT).toContain("gönderilmedi");
+    expect(LOCKED_TEXT).toContain("elle");
   });
 });

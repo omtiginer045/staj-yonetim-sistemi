@@ -108,7 +108,10 @@ export function studentMessage(ctx: StatusChangeContext): Message {
         body: "Başvurun yapay zekâ denetimine gönderildi. Sonuç genellikle birkaç dakika içinde başvuru sayfanda olur; ayrıca bildirim alırsın.",
       };
     case "AI_CHECK>COMMISSION_REVIEW":
-      if (check && !check.rulesetDefined) {
+      if (!check) {
+        return { title: "Belgen komisyona iletildi", body: `${note ?? "Belge yapay zekâ ile denetlenmedi."} Senin bir şey yapman gerekmiyor.` };
+      }
+      if (!check.rulesetDefined) {
         return {
           title: "Belgen komisyona iletildi",
           body: `Belge ${check.formType ?? "bilinmeyen form"} olarak tanındı. Bu form için yapay zekâ kural seti henüz tanımlı değil; başvurun reddedilmedi, komisyon belgeyi elle inceleyecek.`,

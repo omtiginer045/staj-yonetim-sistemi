@@ -163,7 +163,7 @@ def client(monkeypatch):
 
 
 def post(client, name: str, **context):
-    body = {"belge": base64.b64encode((DOC_DIR / name).read_bytes()).decode(), "baglam": {"is_gunu": 20, "video_linki": VIDEO_LINK} | context}
+    body = {"belge": base64.b64encode((DOC_DIR / name).read_bytes()).decode(), "demo": True, "baglam": {"is_gunu": 20, "video_linki": VIDEO_LINK} | context}
     return client.post("/defter", json=body, headers={"X-API-Key": SECRET})
 
 
@@ -194,5 +194,5 @@ def test_busy_provider_is_503(client):
 
 def test_unreadable_pdf_is_422(client):
     app.dependency_overrides[_provider] = lambda: FakeLogbookProvider(perfect_reading("defter_01.pdf"), perfect_marks("defter_01.pdf"))
-    body = {"belge": base64.b64encode(b"%PDF-bozuk").decode()}
+    body = {"belge": base64.b64encode(b"%PDF-bozuk").decode(), "demo": True}
     assert client.post("/defter", json=body, headers={"X-API-Key": SECRET}).status_code == 422

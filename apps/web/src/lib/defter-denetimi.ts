@@ -3,7 +3,7 @@
 // arka planda çalışır (after); hata olursa belgeye yazılır, öğrenci "yeniden denet" ile tekrar başlatabilir.
 import { z } from "zod";
 import { prisma } from "./db.ts";
-import { STALE_AFTER_MS, errorForStatus } from "./denetim.ts";
+import { LOCKED_TEXT, STALE_AFTER_MS, errorForStatus, isLocked } from "./denetim.ts";
 import { getFile } from "./depolama.ts";
 
 const REQUEST_TIMEOUT_MS = 280_000;
@@ -60,7 +60,7 @@ async function recordError(documentId: string, message: string) {
 export async function runLogbookCheck(documentId: string, { claimed = false }: { claimed?: boolean } = {}): Promise<void> {
   const doc = await prisma.document.findUnique({
     where: { id: documentId },
-    select: { id: true, kind: true, storageKey: true, internship: { select: { workdays: true, videoUrl: true } } },
+    select: { id: true, kind: true, storageKey: true, internship: { select: { workdays: true, videoUrl: true, unit: { select: { isDemo: true } } } } },
   });
   if (!doc || doc.kind !== "LOGBOOK") return;
   if (!claimed && !(await claim(doc.id))) return;
@@ -83,10 +83,15 @@ export async function runLogbookCheck(documentId: string, { claimed = false }: {
       headers: { "Content-Type": "application/json", "X-API-Key": key },
       body: JSON.stringify({
         belge: Buffer.from(file.data).toString("base64"),
+        demo: doc.internship.unit.isDemo,
         baglam: { is_gunu: doc.internship.workdays, video_linki: doc.internship.videoUrl },
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
+    if (isLocked(response.status)) {
+      await recordError(doc.id, LOCKED_TEXT);
+      return;
+    }
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 300);
       console.error("[defter] servis hatası", response.status, detail);

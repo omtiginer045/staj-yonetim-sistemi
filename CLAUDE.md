@@ -35,7 +35,7 @@ Denetim kurallarında yazmayan bir şeyi kural gibi uygulama. Emin değilsen sor
 | E-posta | Nodemailer (SMTP); geliştirmede Mailpit |
 | Telegram | Telegram Bot API |
 | Denetim servisi | Python, FastAPI; PDF işleme (ör. PyMuPDF), algısal hash |
-| Görsel dil modeli | Yayında ve varsayılan: **Gemini Flash** (Google AI Studio, ücretsiz katman). İkinci sağlayıcı: Ollama ile yerel model |
+| Görsel dil modeli | Yayında ve varsayılan: **Gemini Flash** (Google AI Studio, ücretsiz katman). İkinci sağlayıcı: **EVREN** (Türkiye, OpenAI uyumlu API). Ollama ertelendi |
 
 - Web uygulaması veritabanının **tek sahibidir**. Denetim servisi veritabanına yazmaz; PDF alır, madde listesini JSON olarak döndürür.
 - Servisler arası istekler paylaşılan bir gizli anahtarla (`DENETIM_API_KEY`) doğrulanır.
@@ -62,7 +62,7 @@ docker-compose.yml            yerel PostgreSQL + Mailpit
 services/denetim/             FastAPI denetim servisi (Python); POST /denetim: denetim/api.py
   denetim/kurallar/           ortak tanımlar + madde doğrulayıcıları (saf fonksiyonlar)
   denetim/takvim/             iş günü hesabı
-  denetim/model/              VisionProvider ve sağlayıcılar (gemini; ollama sunumdan önce)
+  denetim/model/              VisionProvider ve sağlayıcılar (gemini, evren)
   denetim/defter/             POST /defter: defter özeti ve kontrolleri (şema, istem, kod kararları, sayfa kesitleri)
   denetim/sohbet/             POST /sohbet: chatbot istemi ve şeması (modelin okuması; karar web'de)
   denetim/pdf/                PDF sayfalarını resme çevirme, PDF yapı incelemesi
@@ -88,7 +88,7 @@ test-data/sohbet/sorular.csv  chatbot değerlendirmesinin sahte soruları ve bek
 Site yayınlanacak; hoca canlı adres üzerinden inceleyecek.
 - Web: Vercel, https://staj-yonetim-sistemi-web.vercel.app/ (Root Directory `apps/web`, Application Preset **Next.js**; `main`'e her merge yeniden yayınlar, her PR önizleme adresi alır). Veritabanı ve dosya depolama: ücretsiz katmanı olan bir yönetilen PostgreSQL ve S3 uyumlu depolama.
 - Denetim servisi: Docker ile paketlenir; Python barındırabilen bir platformda çalışır.
-- **Yayındaki sürüm yalnızca sahte belgelerle çalışır** ve Gemini Flash kullanır. Yerel model (Ollama) karşılaştırma deneylerinde kullanılır.
+- **Yayındaki sürüm yalnızca sahte belgelerle çalışır** ve Gemini Flash kullanır. EVREN'e geçiş yalnızca ayarla yapılır (rapor 16).
 - Ortam değişkenleri: `.env.example` her iki parça için güncel tutulur.
 
 ## Giriş
@@ -243,9 +243,11 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 
 ### Model
 - Varsayılan sağlayıcı: **Gemini Flash** (Google AI Studio ücretsiz katmanı). Model adı `.env` içinde (`GEMINI_MODEL`); kodda sabit yazılmaz.
-- Tüm model çağrıları tek bir sağlayıcı arayüzünden geçer (`VisionProvider.extract_fields()`, `judge()`, `judge_marks()`, `review_logbook()`, `judge_logbook_marks()`, `answer_question()`). Sağlayıcı `.env` ile seçilir (`VISION_PROVIDER=gemini|ollama`). Kodun başka yerinde doğrudan model SDK'sı çağrılmaz.
+- Tüm model çağrıları tek bir sağlayıcı arayüzünden geçer (`VisionProvider.extract_fields()`, `judge()`, `judge_marks()`, `review_logbook()`, `judge_logbook_marks()`, `answer_question()`). Sağlayıcı `.env` ile seçilir (`VISION_PROVIDER=gemini|evren`). Kodun başka yerinde doğrudan model SDK'sı çağrılmaz.
 - Ücretsiz katmanda gönderilen veriler sağlayıcı tarafından ürün geliştirmede kullanılabilir. Bu yüzden projede **yalnızca sahte belgeler** kullanılır; gerçek bir öğrencinin belgesi asla gönderilmez.
-- Gerçek kullanımda hedef mimari yerel modeldir (komisyonun sistemiyle aynı: veriler kurum dışına çıkmaz). Bu nedenle `ollama` sağlayıcısı **sunumdan önce** eklenir ve çalışır halde tutulur: FO-06 ve kabul kriteri 8, sağlayıcının yalnızca ayar değiştirilerek değiştirilmesini ister. Yerel modelin iyi sonuç vermesi şart değildir, çalışması yeterlidir.
+- Gerçek kullanımda hedef mimari yerel modeldir (komisyonun sistemiyle aynı: veriler kurum dışına çıkmaz). FO-06 ve kabul kriteri 8 (sağlayıcı yalnızca ayarla değişir) **EVREN** ile karşılanır; Ollama ertelendi (kullanıcı kararı, 24.12.2026).
+- **EVREN (16. adım, rapor 16):** `denetim/model/evren.py`, `httpx2` ile doğrudan istek. Ayarlar: `EVREN_API_KEY`, `EVREN_BASE_URL`, `EVREN_MODEL` (`qwen3-vl-30b`), `EVREN_CHAT_MODEL` (`qwen3.8-flash-next`). Şemada bütün alanlar zorunlu gönderilir (yoksa model alanı atlıyor), defter 5'er sayfalık gruplarla gider, qwen3-vl kutuları x önce döndürür. Hesap başına en çok 8 eşzamanlı istek. Ölçümde temiz belgelerin çoğunu reddetti: canlıda varsayılan Gemini kalır.
+- **Gerçek belge kilidi (KVKK):** web `demo` alanını gönderir; demo dışı belge, sağlayıcı `REAL_DOCUMENT_PROVIDERS` listesinde (varsayılan boş) değilse modele gitmez (`denetim/kilit.py`, HTTP 451), başvuru komisyona elle inceleme için geçer. EVREN'in şartları (madde 4g) kişisel veri gönderilmesini yasaklar: EVREN bu listeye yazılmaz. Chatbot soruları kilidin dışındadır.
 - Alan çıkarımında model her değeri **yazıldığı gibi** okur; düzeltmez, tamamlamaz, biçimlendirmez. Kaşeler iki yerde ayrı okunur: firma bölümü (`company_stamp`) ve İmza/Kaşe kutusu (`authority_stamp`). Talimat `denetim/model/istem.py` içindedir; metin değişirse `PROMPT_VERSION` artırılır.
 - Mevcut model: `gemini-3.5-flash-lite` (`.env`; kullanıcı kararı, 18.12.2026). `gemini-3.8-flash` aynı belgeyi kusursuz okudu ama yoğunluk nedeniyle 135 sn sürdü (FO-07: en çok 60 sn); Flash-Lite 7,5 sn. Düşünme düzeyi `GEMINI_THINKING_LEVEL=LOW`, sayfalar JPEG olarak gönderilir. 503 (yoğunluk) ve 429 (istek sınırı) hatalarında artan aralıklarla 6 kez denenir; Google bekleme süresi önerirse ona uyulur.
 - Ücretsiz katmanın istek sınırları vardır: istekler sıraya alınır, 429 hatasında bekleyip yeniden denenir, kota dolarsa öğrenciye "denetim sırada" durumu gösterilir.
@@ -265,7 +267,7 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 
 - `POST /defter` (denetim servisi): iki model çağrısı. `review_logbook`: bütün sayfalar, sayfa türü, tarih, günlük özet, son sayfadaki video linki ve karekod, genel özet, teknolojiler. `judge_logbook_marks`: günlük sayfaların alt %30'unun 200 dpi kesitlerinde imza ve kaşe var mı (tek çağrıda 20+ sayfanın imzası güvenilir gözlenemedi; rapor 12).
 - **Model gözlemler, kod karar verir** (`denetim/defter/karar.py`): günlük sayfa sayısı ≥ iş günü (kapak ve son sayfa sayılmaz), her günlük sayfada imza ve kaşe, son sayfada video linki ve karekod, link girilenle aynı, kopya sayfa (algısal özet, modelsiz). Kurallar GR-42 ve Bilgi Merkezi 14., 16. adımdan; yorumlar rapor 12'de.
-- Talimatlar `denetim/defter/istem.py`; metin değişirse `LOGBOOK_PROMPT_VERSION` / `LOGBOOK_MARKS_PROMPT_VERSION` artar. Ollama sağlayıcısı bu iki yöntemi de uygulamalı.
+- Talimatlar `denetim/defter/istem.py`; metin değişirse `LOGBOOK_PROMPT_VERSION` / `LOGBOOK_MARKS_PROMPT_VERSION` artar. Her sağlayıcı bu iki yöntemi de uygular.
 - Sahte defterler `python -m test_seti.defter` ile üretilir, elle düzenlenmez. Demo defter sonuçları `prisma/demo-defter-sonuclari.ts`'e gömülüdür (yayında test-data yoktur); `etiketler.csv` ile aynı olduğu testle denetlenir.
 
 ## Chatbot (13. adım, rapor 13)
@@ -355,6 +357,6 @@ Her adımın raporu `docs/raporlar/` altındadır.
 14. ✅ Durum çizelgesi, PWA ve yayın kontrolü (canlıda uçtan uca deneme ve PWA doğrulaması 21.12.2026; rapor 14)
     Arayüz yenileme (rapor 14b): ✅
 15. Zorunlu eksikler: ✅ GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı; rapor 15a), ✅ GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25) ve GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme; rapor 15b)
-16. Ollama sağlayıcısı (FO-06, kabul kriteri 8)
+16. ✅ EVREN sağlayıcısı (FO-06, kabul kriteri 8) ve gerçek belge kilidi (rapor 16). Ollama ertelendi
 17. Zaman kalırsa: GitHub Actions CI; chatbot cevabına geri bildirim
 18. Sunumdan önce son kısa yayın kontrolü

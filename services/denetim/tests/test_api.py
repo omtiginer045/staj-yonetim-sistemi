@@ -44,7 +44,7 @@ def post(client, name: str, body: dict | None = None, *, pdf: bytes | None = Non
     return client.post(
         "/denetim",
         headers=headers,
-        json={"belge": base64.b64encode(data).decode("ascii"), "baglam": body or payload(name)},
+        json={"belge": base64.b64encode(data).decode("ascii"), "demo": True, "baglam": body or payload(name)},
     )
 
 
@@ -84,7 +84,7 @@ def test_busy_provider_is_503(client):
 
 def test_invalid_base64_is_422(client):
     use_provider(FakeProvider(["ek1_01.pdf"]))
-    response = client.post("/denetim", headers={API_KEY_HEADER: SECRET}, json={"belge": "%%%", "baglam": payload("ek1_01.pdf")})
+    response = client.post("/denetim", headers={API_KEY_HEADER: SECRET}, json={"belge": "%%%", "demo": True, "baglam": payload("ek1_01.pdf")})
 
     assert response.status_code == 422
 

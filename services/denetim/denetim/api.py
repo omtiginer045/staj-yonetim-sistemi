@@ -14,6 +14,7 @@ from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from denetim.akis import CheckReport, check_document
 from denetim.auth import require_api_key
+from denetim.kilit import require_document_permission
 from denetim.kurallar.alanlar import CheckContext, KnownMark
 from denetim.kurallar.form_surumleri import DEFAULT_HEADER_VERSIONS, HeaderVersion
 from denetim.kurallar.ortak import parse_date
@@ -62,6 +63,7 @@ class Context(BaseModel):
 
 class CheckRequest(BaseModel):
     belge: str  # base64
+    demo: bool = False  # yalnızca demo biriminin sahte belgesi; bildirilmezse gerçek sayılır (denetim/kilit.py)
     baglam: Context
 
 
@@ -113,6 +115,7 @@ def report_response(report: CheckReport, provider: VisionProvider) -> dict:
 
 @router.post("/denetim", dependencies=[Depends(require_api_key)])
 def check(request: CheckRequest, provider: VisionProvider = Depends(provider_dependency)) -> dict:
+    require_document_permission(request.demo, provider)
     try:
         pdf = base64.b64decode(request.belge, validate=True)
     except (binascii.Error, ValueError) as exc:

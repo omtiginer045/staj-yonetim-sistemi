@@ -75,6 +75,10 @@ export function parseServiceResponse(json: unknown): ServiceResult {
   };
 }
 
+/** Gerçek belge kilidi (services/denetim/denetim/kilit.py): demo dışı belge, izin verilmemiş sağlayıcıya gönderilmez. */
+export const isLocked = (status: number) => status === 451;
+export const LOCKED_TEXT = "Belge, kişisel verilerin korunması için yapay zekâya gönderilmedi; komisyon elle inceler.";
+
 /** retry: öğrenci "yeniden denet" diyebilir; false: belge yeniden yüklenmeli. */
 export function errorForStatus(status: number): { message: string; retry: boolean } {
   if (status === 503 || status === 429) {
@@ -127,7 +131,7 @@ async function recordError(documentId: string, message: string, internshipId: st
 export async function runCheck(documentId: string, { claimed = false }: { claimed?: boolean } = {}): Promise<void> {
   const doc = await prisma.document.findUnique({
     where: { id: documentId },
-    select: { id: true, internshipId: true, storageKey: true, uploadedAt: true, sampleName: true, internship: { select: { status: true, unitId: true } } },
+    select: { id: true, internshipId: true, storageKey: true, uploadedAt: true, sampleName: true, internship: { select: { status: true, unitId: true, unit: { select: { isDemo: true } } } } },
   });
   if (!doc || doc.internship.status !== "AI_CHECK") return;
   // Sahiplenme: denetim sürüyorsa (başlamış, hatasız, bayatlamamış) ikinci bir istek gönderilmez.
@@ -159,10 +163,18 @@ export async function runCheck(documentId: string, { claimed = false }: { claime
       headers: { "Content-Type": "application/json", "X-API-Key": key },
       body: JSON.stringify({
         belge: Buffer.from(file.data).toString("base64"),
+        demo: doc.internship.unit.isDemo,
         baglam: { yukleme_zamani: doc.uploadedAt.toISOString(), takvim: calendarPayload(calendar), bilinen_isaretler: marks, form_surumleri: headerPayload(forms), aktif_maddeler: [...openItems.keys()] },
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
+    if (isLocked(response.status)) {
+      await prisma.$transaction(async (tx) => {
+        await tx.document.update({ where: { id: doc.id }, data: { checkError: LOCKED_TEXT } });
+        await changeStatus(tx, doc.internshipId, ["AI_CHECK"], "COMMISSION_REVIEW", null, LOCKED_TEXT);
+      });
+      return;
+    }
     if (!response.ok) {
       const { message, retry } = errorForStatus(response.status);
       console.error("[denetim] servis hatası", response.status, (await response.text()).slice(0, 300));
