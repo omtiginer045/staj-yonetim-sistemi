@@ -98,6 +98,22 @@ export const LINK_BUTTON = {
   secondary: "inline-flex min-h-12 items-center justify-center rounded-lg px-5 font-semibold text-brand-800 ring-[1.5px] ring-brand-700 ring-inset hover:bg-brand-50",
 } as const;
 
+const CHIP = {
+  ok: "bg-ok-200 text-ok-900", wait: "bg-wait-200 text-wait-900", fix: "bg-fix-100 text-fix-700", neutral: "bg-ink-100 text-ink-700",
+} as const;
+
+export function Chip({ tone = "neutral", children }: { tone?: keyof typeof CHIP; children: ReactNode }) {
+  return <span className={`inline-block w-fit rounded-md px-2.5 py-1 text-sm font-semibold ${CHIP[tone]}`}>{children}</span>;
+}
+
+/** Durum etiketinin rengi: düzeltme pembe, biten yeşil, birinin işini bekleyen sarı, kendiliğinden ilerleyen gri. */
+export function statusTone(status: string): keyof typeof CHIP {
+  if (status === "NEEDS_FIX") return "fix";
+  if (["APPROVED", "TRANSFERRED", "GRADE_PENDING"].includes(status)) return "ok";
+  if (["SENT_TO_OFFICE", "IN_INTERNSHIP", "AI_CHECK"].includes(status)) return "neutral";
+  return "wait";
+}
+
 export const ROLE_NAMES = { STUDENT: "Öğrenci", COMMISSION: "Komisyon", ADVISOR: "Danışman" } as const;
 
 export { STATUS_NAMES } from "@/lib/durumlar";

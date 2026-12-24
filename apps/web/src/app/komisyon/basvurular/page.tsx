@@ -2,7 +2,7 @@
 // başvurular seçilip tek Excel ekiyle staj bürosuna gönderilir.
 import Link from "next/link";
 import { Suspense } from "react";
-import { Card, Loading, Notice, PageTitle, STATUS_NAMES } from "@/components/ui";
+import { Card, Loading, Notice, PageTitle, STATUS_NAMES, statusTone } from "@/components/ui";
 import type { Prisma } from "@/generated/prisma/client";
 import { formatDay } from "@/lib/bildirim/sablonlar";
 import { prisma } from "@/lib/db";
@@ -90,6 +90,7 @@ async function Applications({ searchParams }: { searchParams: Promise<Record<str
       company: i.companyName,
       period: `${formatDay(start)} – ${formatDay(iso(i.endDate))}`,
       statusName: STATUS_NAMES[i.status],
+      tone: statusTone(i.status),
       approved: Boolean(i.approvedAt) && i.status === "COMMISSION_REVIEW",
       objection: i.hasObjection,
       selectable: transferMode ? i.status === "APPROVED" : i.status === "COMMISSION_REVIEW" && Boolean(i.approvedAt),
@@ -113,7 +114,7 @@ async function Applications({ searchParams }: { searchParams: Promise<Record<str
         <DispatchTable
           rows={rows}
           mode={transferMode ? "aktarim" : "buro"}
-          recipient={transferMode ? "Seçilen stajlar öğrencilerin danışmanlarına aktarılır; danışmana ve öğrenciye bildirim gider (GR-50, GR-52)." : recipient}
+          recipient={transferMode ? "Seçilen stajlar öğrencilerin danışmanlarına aktarılır; danışmana ve öğrenciye bildirim gider." : recipient}
         />
         {settings.method === "eposta" && !settings.email && (
           <div className="mt-4">

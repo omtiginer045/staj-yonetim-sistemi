@@ -287,7 +287,7 @@ Kanallar: **site içi** (her zaman açık), **e-posta**, **Telegram**. WhatsApp 
 - Demo biriminde e-posta gönderilmez; gönderim "atlandı" kaydedilir ve `/bildirimler`'de e-postanın metni önizlenir. Demoda Telegram açıktır (ortak hesap: "başvurumu sıfırla" bağlantıyı kaldırır).
 - Telegram: yayın botu webhook'la (`/api/telegram`, `TELEGRAM_WEBHOOK_SECRET`), geliştirme botu yerelde `npm run telegram:dinle` ile. Geliştirme makinesinin ağında Telegram'a IPv6 ile ulaşılamıyor: Telegram'a istek atan yerel süreçler `--dns-result-order=ipv4first` ile çalışır (betiklerde var; web sunucusu için `.claude/launch.json`'daki `web-ipv4`). PR önizlemeleri Vercel girişi istediği için Telegram'a açık değildir. Yalnızca öğrenci bağlar; bot engellenirse bağlantı kaldırılır.
 - `olay.ts` `next/server`'ı içe aktarır: `changeStatus` düz Node betiklerinden (seed) çağrılamaz.
-- **Durum çizelgesi (14. adım, rapor 14):** öğrencinin başvuru sayfasında ve komisyonun inceleme sayfasında bütün yol (`statusChart`, `src/lib/durum-cizelgesi.ts`): tamamlanan aşamalar o duruma son giriş tarihiyle, şu anki aşama "sıradaki iş" ipucuyla (`STATUS_HINTS`, `src/lib/durumlar.ts`; chatbot da kullanır), gelecek aşamalar yalnızca `takip.ts` kurallarıyla hesaplanabiliyorsa tahmini tarihli (SGK, başlangıç, defter). NEEDS_FIX yolda yoktur, döndüğü aşama işaretlenir; yurt dışında SGK yoktur; son aşama `gradedAt` ("Not girildi"). Yanında GR-71'in geçmişi ("Geçmiş") durur. Komisyon ana sayfasında durum dağılımı (`statusDistribution`), her satır süzülmüş listeye gider.
+- **Durum çizelgesi (14. adım, rapor 14):** öğrencinin başvuru sayfasında ve komisyonun inceleme sayfasında bütün yol (`statusChart`, `src/lib/durum-cizelgesi.ts`): tamamlanan aşamalar o duruma son giriş tarihiyle, şu anki aşama "sıradaki iş" ipucuyla (`STATUS_HINTS`, `src/lib/durumlar.ts`; chatbot da kullanır), gelecek aşamalar yalnızca `takip.ts` kurallarıyla hesaplanabiliyorsa tahmini tarihli (SGK, başlangıç, defter). NEEDS_FIX yolda yoktur, döndüğü aşama işaretlenir; yurt dışında SGK yoktur; son aşama `gradedAt` ("Not girildi"). Yanında GR-71'in geçmişi ("Geçmiş") durur. Komisyon panelinde bütün aşamalar tek şeritte (`pipelineStages`) ve karar bekleyenler listesi (`decisionBadge`); her aşama süzülmüş listeye gider (rapor 14b).
 
 ## KVKK ve güvenlik
 
@@ -348,7 +348,7 @@ Her adımın raporu `docs/raporlar/` altındadır.
 12. ✅ Defter, sicil fişi, danışmana aktarım
 13. ✅ Chatbot
 14. ✅ Durum çizelgesi, PWA ve yayın kontrolü (canlıda uçtan uca deneme ve PWA doğrulaması 21.12.2026; rapor 14)
-    Arayüz yenileme (rapor 14b): ✅ ortak parçalar, ana sayfa, giriş, öğrenci, Bilgi Merkezi; sırada komisyon ve danışman ekranlarının yerleşimi
+    Arayüz yenileme (rapor 14b): ✅
 15. Zorunlu eksikler: GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı), GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25), GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme)
 16. Ollama sağlayıcısı (FO-06, kabul kriteri 8)
 17. Zaman kalırsa: GitHub Actions CI; chatbot cevabına geri bildirim

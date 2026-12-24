@@ -1,4 +1,4 @@
-# Aşama 14b: Arayüz yenileme, birinci bölüm
+# Aşama 14b: Arayüz yenileme
 
 Tarih: 24.12.2026 · Kullanıcının isteği: beyaz ve düz görünen siteye modern bir arayüz. Maketler önce görsel olarak sunuldu, onaydan sonra uygulandı.
 
@@ -33,6 +33,18 @@ Tarih: 24.12.2026 · Kullanıcının isteği: beyaz ve düz görünen siteye mod
 - Render denetim servisini de yeniden kurar (chatbot talimatı).
 - Demo veritabanındaki örnek chatbot cevapları ve eski bildirimler yazıldıkları hâliyle ("siz") kalır.
 
+## İkinci bölüm: komisyon ve danışman (24.12.2026)
+
+Birinci bölüm PR #20 ile yayına alındı. İkinci bölümde:
+
+- **Komisyon paneli:** on iki aşama tek şeritte (`pipelineStages`, `src/lib/komisyon.ts`; 14. adımın çubuklu durum dağılımının ve sayaçların yerine). Sarı karar bekleyen, mavi toplu iş bekleyen, pembe düzeltmede, yeşil danışmanda. "Karar bekleyenler" listesinde itirazlılar önce, her satırda yapay zekâ sonucunun özeti (`decisionBadge`). Büroya gönderim, aktarım ve cevaplanmamış soru yanda; kullanıcı sayıları kartı kaldırıldı (menüde Kullanıcılar var).
+- **Başvuru inceleme:** geniş ekranda belgeler solda sekmelerle sayfanın içinde (`belgeler.tsx`), karar ve sonuç sağda. Karar kutusu kaydırınca da görünür; defter kabulü ve sayfa reddi de aynı kutuda. Öğrencinin itirazı ilgili maddenin altında. Dar ekranda belgeler bağlantı olarak açılır.
+- **Danışman:** not bekleyenler ve notu girilenler ayrı listelerde; telefonda tablo kaydırmak gerekmez.
+- **Ortak:** madde listeleri (`maddeler.tsx`) ve durum etiketleri (`Chip`, `statusTone`) öğrenci ve komisyonda aynı. Ekrandaki metinlerden gereksinim numaraları (GR-xx) kaldırıldı; kod yorumlarında duruyor.
+- **Belge görüntüleme kaydı:** inceleme sayfası geniş ekranda açılınca seçili belge de yüklendiği için `belge.goruntulendi` kaydı o anda yazılır (FO-04).
+
+Doğrulama: `vitest` 268 test, `eslint`, `tsc`, `next build` temiz; denetim servisi değişmedi. Tarayıcıda demo komisyon ve danışmanla: panel, itirazlı başvuru, defter incelemesi, ret formunun açılması, onay (sonra demo verisi yeniden kuruldu), başvuru listesi, danışman; 375 px'te yatay taşma yok. Şema, ortam değişkeni ve paket değişikliği yok.
+
 ## Kalanlar
 
-- İkinci bölüm: komisyon panelinde aşama şeridi ve karar listesi, incelemede belge ile sonucun yan yana gösterimi, danışman, arşiv, ayarlar ve kullanıcılar.
+- Arşiv, chatbot denetimi, kullanıcılar, içerik ve ayarlar yeni renkleri ve menüyü kullanır; yerleşimleri değişmedi.

@@ -14,9 +14,9 @@ export type LogbookCheckView = {
 };
 
 const TONE = {
-  dogru: "border-ok-200 bg-ok-50 text-ok-900",
-  yanlis: "border-fix-200 bg-fix-50 text-fix-900",
-  bilinmiyor: "border-wait-200 bg-wait-50 text-wait-900",
+  dogru: "bg-ok-50 text-ok-900",
+  yanlis: "bg-fix-100 text-fix-900",
+  bilinmiyor: "bg-wait-200 text-wait-950",
 } as const;
 const MARK = { dogru: "✓", yanlis: "✗", bilinmiyor: "?" } as const;
 
@@ -33,7 +33,7 @@ export function LogbookResult({ check, highlight = [] }: { check: LogbookCheckVi
     <div className="space-y-5">
       <ul className="space-y-2">
         {check.checks.map((c) => (
-          <li key={c.kod} className={`rounded-lg border px-4 py-2 text-sm ${TONE[c.sonuc]}`}>
+          <li key={c.kod} className={`rounded-lg px-4 py-2 text-[0.95rem] ${TONE[c.sonuc]}`}>
             <span className="mr-2 font-bold" aria-hidden>{MARK[c.sonuc]}</span>
             <span className="font-semibold">{c.baslik}:</span> {c.gerekce}
           </li>
@@ -41,7 +41,7 @@ export function LogbookResult({ check, highlight = [] }: { check: LogbookCheckVi
       </ul>
 
       <div>
-        <h3 className="mb-1 text-sm font-semibold text-ink-900">Özet (GR-41)</h3>
+        <h3 className="mb-1 text-sm font-semibold text-ink-900">Özet</h3>
         <p className="text-sm text-ink-700">{check.summary.genel}</p>
         {check.summary.teknolojiler.length > 0 && (
           <p className="mt-2 flex flex-wrap gap-1 text-xs">

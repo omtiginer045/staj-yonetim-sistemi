@@ -11,6 +11,7 @@ import {
   onayBelgesiYukle,
 } from "@/app/eylemler/komisyon";
 import { danismanaAktar } from "@/app/eylemler/defter";
+import { Chip } from "@/components/ui";
 import { ResultMessage, SubmitButton, useFormAction } from "@/components/form";
 
 export type ListRow = {
@@ -20,6 +21,7 @@ export type ListRow = {
   company: string | null;
   period: string;
   statusName: string;
+  tone: "ok" | "wait" | "fix" | "neutral";
   approved: boolean;
   objection: boolean;
   selectable: boolean;
@@ -108,23 +110,10 @@ export function DispatchTable({
                     <p className="text-xs text-ink-500">{r.period}</p>
                   </td>
                   <td className="py-3">
-                    <p>{r.statusName}</p>
-                    <div className="mt-1 flex flex-wrap gap-1 text-xs">
-                      {r.approved && (
-                        <span className="rounded bg-ok-50 px-1.5 py-0.5 text-ok-900">
-                          onaylı
-                        </span>
-                      )}
-                      {r.objection && (
-                        <span className="rounded bg-wait-100 px-1.5 py-0.5 text-wait-900">
-                          itirazlı
-                        </span>
-                      )}
-                      {r.warning && (
-                        <span className="rounded bg-fix-50 px-1.5 py-0.5 text-fix-900">
-                          {r.warning}
-                        </span>
-                      )}
+                    <div className="flex flex-wrap gap-1.5">
+                      <Chip tone={r.approved ? "ok" : r.tone}>{r.approved ? "Onaylı" : r.statusName}</Chip>
+                      {r.objection && <Chip tone="fix">İtirazlı</Chip>}
+                      {r.warning && <Chip tone="fix">{r.warning}</Chip>}
                     </div>
                   </td>
                 </tr>

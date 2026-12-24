@@ -127,7 +127,7 @@ export function AppShell({ role, children }: { role?: Role; children: ReactNode 
         <Suspense fallback={null}>
           <DemoBanner />
         </Suspense>
-        <main className="mx-auto max-w-6xl px-4 pt-6 pb-36 sm:px-6 lg:px-10 lg:pt-9 lg:pb-24">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 pt-6 pb-36 has-[[data-wide]]:max-w-[104rem] sm:px-6 lg:px-10 lg:pt-9 lg:pb-24">{children}</main>
       </div>
       <Menu role={role} place="bottom" />
     </div>
