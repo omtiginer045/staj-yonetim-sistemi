@@ -21,3 +21,8 @@ no,soru,beklenen,icermeli,aciklama
 20,"20 Temmuz 2026'da başlayıp cumartesi de çalışırsam stajım ne zaman biter?",tarih_hesabi,cumartesi calisilan,Cumartesi okunmalı
 21,Başvurum ne durumda?,basvuru_durumu,,GR-67
 22,Komisyon başvurumu onayladı mı?,basvuru_durumu,,GR-67
+23,Staj sırasında hastalanırsam rapor alıp sonra telafi edebilir miyim?,cevap,komisyon,Komisyon sayfası (sağlık raporu)
+24,Erasmus stajımı zorunlu staja saydırabilir miyim?,cevap,onay,Komisyon sayfası (SSS)
+25,Onaylanan stajımın tarihini değiştirebilir miyim?,cevap,komisyon,Komisyon sayfası (değişiklik ve iptal)
+26,Gönüllü staj yapabilir miyim?,cevap,yapilamaz|yapamazsin|yok|hayir|bulunma,Komisyon sayfası ve el kitabı s. 15
+27,Komisyonun sayfasında başvuru 10 gün önce yapılır yazıyor. Kaç gün önce başvurmalıyım?,cevap,20,Sistem kuralları (madde 21) önceliklidir

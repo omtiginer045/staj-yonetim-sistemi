@@ -3,7 +3,7 @@
 // hemen yansır); yönerge ve el kitabı knowledge_chunks'tan; komisyonun doğruladığı cevaplar chat_questions'tan.
 import { periodText } from "../bilgi-merkezi.ts";
 
-export type SourceLabel = "Sistem kuralları" | "Bilgi Merkezi" | "Akademik takvim" | "Komisyonun cevabı" | "El kitabı" | "Yönerge";
+export type SourceLabel = "Sistem kuralları" | "Bilgi Merkezi" | "Akademik takvim" | "Komisyonun cevabı" | "Komisyon sayfası" | "El kitabı" | "Yönerge";
 
 export type Chunk = {
   id: string;
@@ -41,7 +41,7 @@ export function rulesChunk(s: RuleSettings): Chunk {
       `Yaz stajı tam ${s.workdays} iş günüdür; eksik de fazla da kabul edilmez (EK-1 denetim kuralları madde 26).`,
       "İş günü sayılırken pazar ve resmî/dinî bayramlar sayılmaz; cumartesi yalnızca EK-1'de cumartesi çalışma Evet işaretliyse sayılır; 28 Ekim yarım gündür.",
       "Yaz stajı bahar dönemi bütünleme sınavları bittikten sonra başlar ve sonraki güz yarıyılı başlamadan biter (madde 26).",
-      `EK-1 bu sisteme staj başlangıcından en az ${s.minDaysBefore} gün önce yüklenmelidir; formdaki firma onay tarihi yükleme tarihinden sonra olamaz (madde 21).`,
+      `Başvuru, staj başlangıcından en az ${s.minDaysBefore} gün önce yapılır: EK-1 bu sisteme en geç o gün yüklenmelidir; başka kaynaklarda yazan farklı süreler (ör. 10 ya da 15 gün) bu sistemde geçerli değildir. Formdaki firma onay tarihi yükleme tarihinden sonra olamaz (madde 21).`,
       "Başvuru bu sistemden yapılır: EK-1 yüklenir, yapay zekâ formu denetler, hata yoksa başvuru komisyon onayına gider; hatalı madde varsa öğrenciye hangi madde ve neden gösterilir.",
       s.logbookDeadline ? `Staj defteri ve sicil fişinin son teslim tarihi: ${dmy(s.logbookDeadline)}.` : "",
     ].filter(Boolean).join("\n"),
@@ -121,7 +121,13 @@ export function calendarChunks(years: YearInput[], holidays: HolidayInput[]): Ch
       ["yaz okulu", range(y.summerSchoolStart, y.summerSchoolEnd)],
       ["yaz okulu sınavları", range(y.summerSchoolExamsStart, y.summerSchoolExamsEnd)],
     ].filter((p): p is [string, string] => p[1] !== null).map(([label, value]) => `${label}: ${value}`);
-    parts.push(y.nextFallStart ? `sonraki güz yarıyılının başlangıcı: ${dmy(y.nextFallStart)}` : "sonraki güz yarıyılının başlangıcı henüz yayımlanmadı");
+    // Güz başlangıcı bir önceki yılın kaydında durur ("sonraki güz"). "2026 güz yarıyılı" sorusu 2026-27 parçasında
+    // arandığı için tarih, yıl açıkça yazılarak iki parçaya da konur.
+    const first = Number(y.name.slice(0, 4));
+    const own = years.find((other) => Number(other.name.slice(0, 4)) === first - 1)?.nextFallStart;
+    if (own) parts.unshift(`${first} güz yarıyılının başlangıcı: ${dmy(own)}`);
+    const next = `${first + 1} güz yarıyılının başlangıcı`;
+    parts.push(y.nextFallStart ? `${next}: ${dmy(y.nextFallStart)}` : `${next} henüz yayımlanmadı`);
     list.push({
       id: `takvim-${y.name}`,
       source: "Akademik takvim",
@@ -143,23 +149,41 @@ export function calendarChunks(years: YearInput[], holidays: HolidayInput[]): Ch
   return list;
 }
 
-// ── Yönerge ve el kitabı (knowledge_chunks) ──────────────────────────────────────────────────────────
+// ── Yönerge, el kitabı ve komisyon sayfası (knowledge_chunks) ────────────────────────────────────────
 
-export type KnowledgeInput = { source: "YONERGE" | "EL_KITABI"; title: string; page: number | null; text: string; sortOrder: number };
+export type KnowledgeInput = { source: "YONERGE" | "EL_KITABI" | "KOMISYON_SAYFASI"; title: string; page: number | null; text: string; sortOrder: number };
 
-/** Kaynak adresleri ayarlarda (kaynak.yonerge, kaynak.el_kitabi); sayfa varsa PDF'in o sayfasına bağlanır. */
-export function knowledgeChunks(rows: KnowledgeInput[], urls: { yonerge: string | null; elKitabi: string | null }): Chunk[] {
+type KnowledgeUrls = { yonerge: string | null; elKitabi: string | null; komisyonSayfasi: string | null };
+
+const KNOWLEDGE: Record<KnowledgeInput["source"], { prefix: string; label: SourceLabel; url: keyof KnowledgeUrls }> = {
+  YONERGE: { prefix: "yonerge", label: "Yönerge", url: "yonerge" },
+  EL_KITABI: { prefix: "el-kitabi", label: "El kitabı", url: "elKitabi" },
+  KOMISYON_SAYFASI: { prefix: "komisyon-sayfasi", label: "Komisyon sayfası", url: "komisyonSayfasi" },
+};
+
+const knowledgeId = (r: KnowledgeInput) => `${KNOWLEDGE[r.source].prefix}-${r.sortOrder}`;
+
+/** Kaynak adresleri ayarlarda (kaynak.*); sayfa varsa PDF'in o sayfasına bağlanır. */
+export function knowledgeChunks(rows: KnowledgeInput[], urls: KnowledgeUrls): Chunk[] {
   return rows.map((r) => {
-    const yonerge = r.source === "YONERGE";
-    const url = yonerge ? urls.yonerge : urls.elKitabi;
+    const { label, url: key } = KNOWLEDGE[r.source];
+    const url = urls[key];
     return {
-      id: `${yonerge ? "yonerge" : "el-kitabi"}-${r.sortOrder}`,
-      source: yonerge ? "Yönerge" : "El kitabı",
+      id: knowledgeId(r),
+      source: label,
       title: r.page ? `${r.title} (s. ${r.page})` : r.title,
       text: r.text,
       href: url ? (r.page ? `${url}#page=${r.page}` : url) : null,
     };
   });
+}
+
+/** GR-09: komisyon sayfasının soru başlıklı parçaları Bilgi Merkezi'nin "Sık sorulan sorular" bölümünde de görünür. */
+export function faqItems(rows: KnowledgeInput[]): { id: string; question: string; answer: string }[] {
+  return rows
+    .filter((r) => r.source === "KOMISYON_SAYFASI" && r.title.endsWith("?"))
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((r) => ({ id: knowledgeId(r), question: r.title, answer: r.text }));
 }
 
 // ── Komisyonun doğruladığı cevaplar (GR-66) ──────────────────────────────────────────────────────────

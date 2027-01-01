@@ -142,7 +142,7 @@ Gereksinimler modüllere göre numaralanmıştır. **Öncelik:** Z = zorunlu (MV
 | No | Gereksinim | Öncelik |
 | --- | --- | --- |
 | GR-60 | Chatbot her sayfada sağ altta açılabilir olmalı. | Z |
-| GR-61 | Yalnızca staj yönergesi, el kitabı, Bilgi Merkezi içeriği, akademik takvim ve resmî tatillerden cevap üretmeli. | Z |
+| GR-61 | Yalnızca staj yönergesi, el kitabı, staj komisyonunun soru-cevap sayfası, Bilgi Merkezi içeriği, akademik takvim ve resmî tatillerden cevap üretmeli. | Z |
 | GR-62 | Tarih sorularında tarihi uydurmamalı, akademik takvimden hesaplamalı; takvimde olmayan bir tarihi bilmediğini söylemeli. | Z |
 | GR-63 | Staj dışı soruları (örneğin e-posta sorunları) "konu dışı" diyerek reddetmeli. | Z |
 | GR-64 | Cevaplayamadığı soruyu komisyona bildirim olarak düşürmeli; komisyon cevapladığında öğrenciye "sorunuz cevaplandı" bildirimi gitmeli. | Z |
@@ -240,6 +240,9 @@ Ayrıca el kitabı mühürün zorunlu olmadığını söylerken bölüm sayfası
 - [x] Başvuru evrakı kontrol listesi: komisyon 25 maddelik denetim kurallarını paylaştı (`docs/denetim_kurallari.md`).
 - [ ] Geçerli teslim süresi hangisi?
 - [ ] Defter elle mi yazılmalı, bilgisayarla mı?
+- [ ] Başvuru staj başlangıcından en az 20 gün önce mi (denetim kuralları madde 21), 10 gün önce mi ([komisyonun sayfası](https://staj.civa.gen.tr/bilgi))? Sistem 20 günü uygular.
+- [ ] 2027 yaz başvurusunun son günü 15 Temmuz mu, 16 Temmuz mu (komisyonun sayfası)?
+- [ ] Fiziksel defter elden teslim edilecek mi, yoksa yalnızca istenirse mi (komisyonun sayfası)?
 - [ ] Proje bireysel mi, ekip mi? Teslim tarihi ve teslim şekli (demo, rapor, GitHub, sunum) nedir?
 - [ ] Teknoloji seçimi serbest mi?
 - [ ] Firma online onayı kapsamda mı, yoksa yalnızca gelecek vizyonu olarak mı anlatılacak?

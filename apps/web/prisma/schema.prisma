@@ -664,6 +664,7 @@ model LogbookCheck {
 enum KnowledgeSource {
   YONERGE // Mühendislik-Mimarlık Fakültesi Staj Yönergesi
   EL_KITABI // Bilgisayar Mühendisliği Staj İşlemleri (el kitabı)
+  KOMISYON_SAYFASI // Staj komisyonunun bilgi ve sık sorulan sorular sayfası (17a); soru başlıkları Bilgi Merkezi'nde SSS
 }
 
 /// Yönerge ve el kitabının parçaları. İlk veri data/kaynaklar/*.md (PDF'lerden çıkarılıp elle gözden geçirildi);
