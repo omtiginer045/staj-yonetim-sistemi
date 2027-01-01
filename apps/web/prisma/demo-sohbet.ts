@@ -8,6 +8,9 @@ import { infoCenterSettings } from "./bilgi-merkezi-verisi.ts";
 /** Seed örneklerini ziyaretçilerin sorularından ayırır: "başvurumu sıfırla" yalnızca ziyaretçinin sorularını siler. */
 export const DEMO_CHAT_PROVIDER = "demo";
 
+/** Kaynaklarda cevabı olmayan örnek; değerlendirmede de "bilinmiyor" beklenir (test-data/sohbet/sorular.csv, 15). */
+const UNANSWERED = "Staj sırasında yıllık izin kullanabilir miyim?";
+
 const daysAgo = (n: number, hour = 10) => {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() - n);
@@ -21,7 +24,7 @@ export async function seedDemoChat(prisma: PrismaClient, unitId: string, ids: { 
   const reviewed = (n: number) => ({ reviewedById: ids.commissionId, reviewedAt: daysAgo(n, 15) });
 
   const sgk = "Hayır. Yurt dışında yapılan stajlarda SGK girişi istenmez; bölüm onayı yeterlidir.";
-  const corrected = "Yaz stajı tam 20 iş günüdür; eksik de fazla da kabul edilmez (EK-1 denetim kuralları madde 26). El kitabındaki \"1 gün fazla olsa da olur\" ifadesi bu sistemde geçerli değildir; tarihleri Bilgi Merkezi'ndeki hesaplayıcıyla kontrol edin.";
+  const corrected = "Yaz stajı tam 20 iş günüdür; eksik de fazla da kabul edilmez (EK-1 denetim kuralları madde 26). El kitabındaki \"1 gün fazla olsa da olur\" ifadesi bu sistemde geçerli değildir; tarihleri Bilgi Merkezi'ndeki hesaplayıcıyla kontrol et.";
   await prisma.chatQuestion.createMany({
     data: [
       {
@@ -50,7 +53,7 @@ export async function seedDemoChat(prisma: PrismaClient, unitId: string, ids: { 
       },
       {
         ...base, createdAt: daysAgo(1),
-        question: "Staj sırasında hastalanırsam rapor alıp sonra telafi edebilir miyim?",
+        question: UNANSWERED,
         answer: UNKNOWN_TEXT_STUDENT, outcome: "UNKNOWN", sources: [], modelAnswer: null,
         note: "Model cevabın kaynaklarda olmadığını söyledi.",
       },
@@ -66,7 +69,7 @@ export async function seedDemoChat(prisma: PrismaClient, unitId: string, ids: { 
     data: {
       userId: ids.commissionId, link: LINKS.CHATBOT,
       title: "Chatbot bir soruyu cevaplayamadı",
-      body: "\"Staj sırasında hastalanırsam rapor alıp sonra telafi edebilir miyim?\"",
+      body: `"${UNANSWERED}"`,
       createdAt: daysAgo(1),
     },
   });
