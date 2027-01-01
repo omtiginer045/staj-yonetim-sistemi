@@ -122,3 +122,11 @@ def test_response_names_the_chat_model_when_it_differs(monkeypatch):
     finally:
         app.dependency_overrides.clear()
     assert response.json()["model"]["model"] == "sohbet"
+
+
+def test_talimat_kaynak_onceligi_komisyon_sayfasini_icerir():
+    prompt = build_chat_prompt("Soru?", [], [], "2027-01-01")
+    rule = prompt[prompt.index("5. Kaynaklar çelişirse"):prompt.index("6. Cevap Türkçe")]
+    order = ["Sistem kuralları", "Bilgi Merkezi", "Komisyonun cevabı", "Komisyon sayfası", "El kitabı", "Yönerge"]
+    positions = [rule.index(f'"{name}"') for name in order]
+    assert positions == sorted(positions)

@@ -24,17 +24,17 @@ type InfoCenterJson = {
     paidOnly: boolean;
   }[];
   announcements: { title: string; body: string }[];
-  resources: { yonerge: string; el_kitabi: string };
+  resources: { yonerge: string; el_kitabi: string; komisyon_sayfasi: string };
 };
 
 export function readInfoCenter(): InfoCenterJson {
   return JSON.parse(readFileSync(new URL("../../../data/bilgi_merkezi.json", import.meta.url), "utf8")) as InfoCenterJson;
 }
 
-/** Ayarlar tablosuna yazılan kaynak adresleri (yönerge ve el kitabı, GR-06). */
+/** Ayarlar tablosuna yazılan kaynak adresleri (yönerge ve el kitabı, GR-06; komisyonun sayfası, GR-09). */
 export function infoCenterSettings(): Record<string, string> {
   const { resources } = readInfoCenter();
-  return { "kaynak.yonerge": resources.yonerge, "kaynak.el_kitabi": resources.el_kitabi };
+  return { "kaynak.yonerge": resources.yonerge, "kaynak.el_kitabi": resources.el_kitabi, "kaynak.komisyon_sayfasi": resources.komisyon_sayfasi };
 }
 
 export async function seedInfoCenter(prisma: PrismaClient, unitId: string): Promise<{ steps: number; documents: number }> {

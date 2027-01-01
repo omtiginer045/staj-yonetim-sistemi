@@ -41,7 +41,7 @@ export async function loadChunks(unitId: string): Promise<{ chunks: Chunk[]; wor
     ...[documentsChunk(docs.map((d) => ({ ...d, ...documentVersion(d, d.versions.map(toVersionInfo)) })))].filter((c): c is Chunk => c !== null),
     ...announcementChunks(announcements),
     ...verifiedChunks(verified.map((v) => ({ id: v.id, question: v.kbQuestion ?? v.question, answer: v.reviewedAnswer! }))),
-    ...knowledgeChunks(knowledge, { yonerge: settings.yonerge, elKitabi: settings.elKitabi }),
+    ...knowledgeChunks(knowledge, { yonerge: settings.yonerge, elKitabi: settings.elKitabi, komisyonSayfasi: settings.komisyonSayfasi }),
   ];
   return { chunks, workdays: settings.workdays };
 }

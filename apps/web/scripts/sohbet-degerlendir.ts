@@ -37,6 +37,9 @@ function parseCsv(text: string): Record<string, string>[] {
   return body.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ""])));
 }
 
+/** Gemini ücretsiz katmanında dakikada 15 istek sınırı var: sorular en az bu aralıkla sorulur (429 sonucu bozmasın). */
+const MIN_INTERVAL_MS = 4_300;
+
 type Result = { no: number; soru: string; beklenen: string; sonuc: string; tur_dogru: boolean; icerik_dogru: boolean | null; sure_ms: number; cevap: string; not: string | null; kaynaklar: string[] };
 
 async function main() {
@@ -52,6 +55,7 @@ async function main() {
   const results: Result[] = [];
   let model: ChatRun | null = null;
   for (const q of questions) {
+    const started = Date.now();
     const run = await runChat({ user: student, question: q.soru, useHistory: false });
     if (run.provider) model = run;
     const expected = EXPECTED[q.beklenen];
@@ -63,6 +67,7 @@ async function main() {
       kaynaklar: run.sources.map((s) => s.label),
     });
     console.log(`${q.no}. ${run.outcome === expected ? "✓" : "✗"} ${run.outcome} (beklenen ${expected}) ${(run.durationMs / 1000).toFixed(1)} sn  ${q.soru}`);
+    if (q !== questions.at(-1)) await new Promise((resolve) => setTimeout(resolve, Math.max(0, MIN_INTERVAL_MS - (Date.now() - started))));
   }
   if (only !== null || !model) return;
 

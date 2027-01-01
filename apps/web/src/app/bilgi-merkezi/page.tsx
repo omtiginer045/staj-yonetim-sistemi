@@ -6,6 +6,7 @@ import { Card, Loading, Notice, PageTitle } from "@/components/ui";
 import { parseDocumentFilter, stepForStatus } from "@/lib/bilgi-merkezi";
 import { loadInfoCenter, viewerUnitId } from "@/lib/bilgi-merkezi-veri";
 import { prisma } from "@/lib/db";
+import { faqItems } from "@/lib/sohbet/parcalar";
 import { loadCalendar } from "@/lib/takvim";
 import { getCurrentUser } from "@/lib/yetki";
 import { Announcements } from "./duyurular";
@@ -43,7 +44,7 @@ async function InfoCenter({ searchParams }: { searchParams: SearchParams }) {
   if (!unitId) return <Notice tone="warning">Bilgi Merkezi içeriği henüz yüklenmedi.</Notice>;
 
   const isStudent = user?.role === "STUDENT";
-  const [data, calendar, internship, params, faq] = await Promise.all([
+  const [data, calendar, internship, params, reviewed, knowledge] = await Promise.all([
     loadInfoCenter(unitId),
     loadCalendar(unitId),
     isStudent ? prisma.internship.findFirst({ where: { studentId: user.id }, orderBy: { updatedAt: "desc" }, select: { status: true } }) : null,
@@ -55,7 +56,9 @@ async function InfoCenter({ searchParams }: { searchParams: SearchParams }) {
       take: 50,
       select: { id: true, question: true, kbQuestion: true, reviewedAnswer: true },
     }),
+    prisma.knowledgeChunk.findMany({ where: { unitId, source: "KOMISYON_SAYFASI" } }),
   ]);
+  const faq = [...reviewed.map((q) => ({ id: q.id, question: q.kbQuestion ?? q.question, answer: q.reviewedAnswer! })), ...faqItems(knowledge)];
   const filter = parseDocumentFilter({ tur: first(params.tur), ucret: first(params.ucret) });
 
   return (
@@ -90,13 +93,22 @@ async function InfoCenter({ searchParams }: { searchParams: SearchParams }) {
             <div className="divide-y divide-ink-100">
               {faq.map((f) => (
                 <details key={f.id} className="py-3">
-                  <summary className="cursor-pointer font-medium text-ink-900">{f.kbQuestion ?? f.question}</summary>
-                  <p className="mt-2 whitespace-pre-line text-sm text-ink-700">{f.reviewedAnswer}</p>
+                  <summary className="cursor-pointer font-medium text-ink-900">{f.question}</summary>
+                  <p className="mt-2 whitespace-pre-line text-sm text-ink-700">{f.answer}</p>
                 </details>
               ))}
             </div>
           )}
-          <p className="mt-3 text-xs text-ink-500">Cevapları staj komisyonu doğruladı; staj asistanı da bu cevapları kullanır.</p>
+          <p className="mt-3 text-xs text-ink-500">Cevaplar staj komisyonundan; staj asistanı da bunları kullanır.
+            {data.settings.komisyonSayfasi && (
+              <>
+                {" "}
+                <a href={data.settings.komisyonSayfasi} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-800 underline-offset-2 hover:underline">
+                  Komisyonun sayfası
+                </a>
+              </>
+            )}
+          </p>
         </Card>
       </Section>
     </div>

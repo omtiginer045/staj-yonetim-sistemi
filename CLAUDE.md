@@ -71,7 +71,7 @@ services/denetim/             FastAPI denetim servisi (Python); POST /denetim: d
   test_seti/                  sentetik EK-1 test setinin üreticisi (python -m test_seti; Docker imajına girmez); defter.py: sahte defterler (python -m test_seti.defter)
 data/akademik_takvim.json     akademik takvim ve tatiller (ilk veri; veritabanı buradan doldurulur)
 data/bilgi_merkezi.json       Staj Bilgi Merkezi ilk verisi: 17 adım, evraklar, duyuru, kaynak adresleri
-data/kaynaklar/               yönerge ve el kitabının PDF'lerden çıkarılmış metni (chatbot kaynağı; seed knowledge_chunks'a yazar)
+data/kaynaklar/               yönerge ve el kitabının PDF'lerden çıkarılmış metni, komisyonun soru-cevap sayfasından yazılan metin (chatbot kaynağı; seed knowledge_chunks'a yazar)
 docs/                         kurallar, gereksinimler, kararlar, raporlar
 test-data/ek1/sablon/         resmî boş formlar (EK-1 Rev 00 ve 01, EK-1A)
 test-data/ek1/belgeler/       SAHTE EK-1 belgeleri (PDF, test_seti ile üretilir)
@@ -273,7 +273,8 @@ Kurallarda yazmayan durumlar için verilen kararlar (büyük/küçük harf, iki 
 ## Chatbot (13. adım, rapor 13)
 
 - **Model okur ve yazar, kod karar verir.** `POST /sohbet` (denetim servisi, `answer_question()`) modelin okumasını döndürür: `tur` (cevap / konu_disi / bilinmiyor / tarih_hesabi / basvuru_durumu), cevap, kaynak kimlikleri, hesap girdisi. Gösterilecek cevabı `src/lib/sohbet/karar.ts` seçer: kaynaksız ya da kaynakta geçmeyen tarihli cevap gösterilmez ve komisyona gider (GR-61, GR-62); tarih hesabı `planSummerInternship` ile (GR-62); konu dışına sabit metin (GR-63); başvuru durumu veritabanından, modele öğrencinin verisi gitmez (GR-67).
-- Kaynaklar (GR-61): ayarlardan üretilen "Sistem kuralları" (madde 21, 26, başvuru dönemleri), Bilgi Merkezi, akademik takvim ve tatiller her soruda canlı okunur; yönerge ve el kitabı `knowledge_chunks`'tan (ilk veri `data/kaynaklar/*.md`); komisyonun doğruladığı cevaplar `chat_questions`'tan (GR-66). Çelişkide öncelik: sistem kuralları ve Bilgi Merkezi, komisyonun cevabı, el kitabı, yönerge (talimatta yazılı).
+- Kaynaklar (GR-61): ayarlardan üretilen "Sistem kuralları" (madde 21, 26, başvuru dönemleri), Bilgi Merkezi, akademik takvim ve tatiller her soruda canlı okunur; yönerge, el kitabı ve komisyonun sayfası `knowledge_chunks`'tan (ilk veri `data/kaynaklar/*.md`); komisyonun doğruladığı cevaplar `chat_questions`'tan (GR-66). Çelişkide öncelik: sistem kuralları ve Bilgi Merkezi, komisyonun cevabı, komisyon sayfası, el kitabı, yönerge (talimatta yazılı).
+- **Komisyon sayfası** (https://staj.civa.gen.tr/bilgi, rapor 17a): soru başlıklı parçaları Bilgi Merkezi'nin SSS bölümünde de görünür (`faqItems`). Sistemle çelişen bilgiler (ör. "10 gün önce"; madde 21 gereği 20 gün) ve bizde olmayan özellikler bilerek alınmadı.
 - Talimat `denetim/sohbet/istem.py`; metin değişirse `CHAT_PROMPT_VERSION` artar. Chat'te en çok 2 deneme (öğrenci bekliyor); yoğunlukta "şu an yoğun", soru komisyona gitmez. Bağlam sınırı `CHAT_CONTEXT_CHARS` (Ollama'da düşürülür).
 - Cevaplanamayan öğrenci sorusu `CHAT_UNANSWERED` üretir (GR-64). Komisyon `/komisyon/chatbot`'ta cevaplar, doğrular ya da düzeltir (GR-65); `CHAT_ANSWERED` payload'ı `sonuc` taşır. İncelenen cevap bilgi tabanına girer; "SSS'de göster" Bilgi Merkezi'nde listeler (GR-09). Günlük kota ayarlarda (`sohbet.kisi_gunluk`, `sohbet.birim_gunluk`).
 - Değerlendirme: `npm run sohbet:degerlendir` (yalnızca yerel; her soru bir model isteği), rapor `docs/raporlar/degerlendirme/<tarih>-<sağlayıcı>-<model>-sohbet.md`.
@@ -358,5 +359,5 @@ Her adımın raporu `docs/raporlar/` altındadır.
     Arayüz yenileme (rapor 14b): ✅
 15. Zorunlu eksikler: ✅ GR-80 (akademik takvim, tatiller, sınav haftaları panelden; komisyon onayı; rapor 15a), ✅ GR-81 (evrak şablonu sürümleri; pasif sürüm reddedilir, madde 25) ve GR-82 (kontrol maddelerini panelden açma, kapatma, düzenleme; rapor 15b)
 16. ✅ EVREN sağlayıcısı (FO-06, kabul kriteri 8) ve gerçek belge kilidi (rapor 16); yanlış retlerin azaltılması (rapor 16b). Ollama ertelendi
-17. Zaman kalırsa: GitHub Actions CI; chatbot cevabına geri bildirim
+17. ✅ 17a: komisyonun soru-cevap sayfası (GR-09, GR-61; rapor 17a). Zaman kalırsa: GitHub Actions CI; chatbot cevabına geri bildirim
 18. Sunumdan önce son kısa yayın kontrolü
